@@ -62,6 +62,30 @@ class Timed:
         return str(out)
 
 
+_ORTHO = str.maketrans(
+    {
+        "ٱ": "ا",
+        "آ": "ا",
+        "أ": "ا",
+        "إ": "ا",
+        "ى": "ي",
+        "ؤ": "و",
+        "ئ": "ي",
+        "\u0670": None,
+        "\u0653": None,
+        "\u0654": None,
+        "\u0655": None,
+    }
+)
+
+
+def diac_tokens(text: str) -> list[str]:
+    """Words with harakat kept, spelling conventions unified (for diacritised WER)."""
+    from tadabbur_quran_text import normalise
+
+    return normalise(text, strip_tashkeel=False).translate(_ORTHO).split()
+
+
 def expected_words(fixture: dict[str, Any], keys: list[str]) -> list[Any]:
     from tadabbur_quran_text import tokenise
     from tadabbur_speech.session import ExpectedWord
@@ -131,11 +155,17 @@ async def main() -> int:
         ops = align_tokens(exp, tokenise(heard_raw), final=True)
         errs += sum(o.status in ("wrong", "skipped", "extra") for o in ops)
         total += len(exp)
-        exp_d = tokenise(by_key[k]["text_uthmani"], strip_tashkeel=False)
-        heard_d = tokenise(heard_raw, strip_tashkeel=False)
-        errs_diac += sum(a != b for a, b in zip(exp_d, heard_d, strict=False)) + abs(
-            len(exp_d) - len(heard_d)
-        )
+        # Diacritised: same alignment, but a word only counts as right if its vowel marks match
+        # too. Spelling conventions (Uthmani wasla/dagger alef vs. modern spelling) are unified.
+        exp_d, heard_d = diac_tokens(by_key[k]["text_uthmani"]), diac_tokens(heard_raw)
+        for o in align_tokens(exp, tokenise(heard_raw), final=True):
+            if (
+                o.status != "correct"
+                or o.expected is None
+                or o.heard is None
+                or exp_d[o.expected] != heard_d[o.heard]
+            ):
+                errs_diac += 1
     wer = round(100 * errs / total, 1)
     wer_diac = round(100 * errs_diac / total, 1)
 

@@ -71,6 +71,7 @@ Everything that is skipped, mocked or waiting on someone. Updated after every mi
 | 42 | **Better evaluation data:** word-level injected mistakes (needs word timestamps), plus children, women and non-native reciters (recordings with consent) | You + Claude | v1 harness uses 2 professional reciters |
 | 43 | **GPU deploy of the speech service** (Cloud Run L4, europe-west1): needs your yes, the Tadabbur budget alert (#2) and the L4 quota checked | You | Asked at the end of M3 |
 | 44 | Revision queue (SM-2) built on recitation mistakes | Claude | M4 |
+| 46 | **Recitation precision 72.4% vs ≥ 90% target** (ml/eval Results v1). Errors are concentrated in very short repetitive ayahs (An-Nas). Next: word-level timestamps, beam search / larger Quran model (NeMo, M6), GPU 1 s step, richer eval set (#42). The UI already errs on the side of not flagging | Claude | Before launch (acceptance criterion §15) |
 | 45 | Saving recordings (opt-in `save_audio`) and "Play my recitation" in mistake detail | Claude | M5, with consents |
 
 ## 📋 Before production traffic

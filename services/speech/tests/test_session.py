@@ -89,6 +89,35 @@ async def test_starting_mid_range_does_not_flag_earlier_words() -> None:
     assert next(e["index"] for e in events if e["type"] == "word") == 4
 
 
+async def test_pauses_between_ayahs_start_new_segments_without_false_flags() -> None:
+    s = Session(engine=MockEngine(PLAIN, words_per_second=2), expected=expected())
+    events: list[dict[str, Any]] = []
+    for seconds in (2.0, 1.0, 1.5):  # 4 + 2 + 3 words, a pause after each "ayah"
+        for _ in range(int(seconds / 0.25)):
+            events += await s.feed(tone(0.25))
+        for _ in range(3):  # 0.75 s of silence
+            events += await s.feed(b"\x00\x00" * 4000)
+    events += await s.finish()
+    words = [e for e in events if e["type"] == "word"]
+    assert all(w["status"] == "correct" for w in words), words
+    assert [w["index"] for w in words] == list(range(9))
+
+
+async def test_skipping_a_whole_ayah_between_pauses_is_reported() -> None:
+    # Recites 1:2 and 1:4 but leaves out 1:3 (words 4-5), pausing after each ayah.
+    s = Session(engine=MockEngine("الحمد لله رب العالمين مالك يوم الدين", 2), expected=expected())
+    events: list[dict[str, Any]] = []
+    for seconds in (2.0, 1.5):
+        for _ in range(int(seconds / 0.25)):
+            events += await s.feed(tone(0.25))
+        for _ in range(3):
+            events += await s.feed(b"\x00\x00" * 4000)
+    events += await s.finish()
+    skipped = sorted(e["index"] for e in events if e.get("status") == "skipped")
+    assert skipped == [4, 5]
+    assert not [e for e in events if e.get("status") in ("wrong", "extra")]
+
+
 async def test_silence_is_not_transcribed() -> None:
     s = Session(engine=MockEngine(PLAIN), expected=expected())
     assert await s.feed(b"\x00\x00" * 16000 * 2) == []

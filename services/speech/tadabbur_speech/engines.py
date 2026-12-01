@@ -22,7 +22,8 @@ class ASREngine(Protocol):
 
 class MockEngine:
     """Scripted transcripts, so the Recite flow works with no model. The transcript grows with the
-    audio received (one word per `words_per_second`), like a real streaming recogniser."""
+    audio received (one word per `words_per_second`), like a real recogniser, and carries on from
+    where it was when a new segment starts (shorter buffer than last time). One per session."""
 
     name = "mock"
     model_version = "mock"
@@ -30,14 +31,36 @@ class MockEngine:
     def __init__(self, script: str = "", words_per_second: float = 2.0) -> None:
         self.script = script
         self.words_per_second = words_per_second
+        self._base = 0
+        self._last_len = 0
+        self._last_count = 0
 
     def is_ready(self) -> bool:
         return True
 
     async def transcribe(self, pcm16_mono_16k: bytes) -> str:
-        seconds = len(pcm16_mono_16k) / (2 * SAMPLE_RATE)
-        words = self.script.split()
-        return " ".join(words[: int(seconds * self.words_per_second)])
+        if len(pcm16_mono_16k) < self._last_len:  # a new segment began
+            self._base += self._last_count
+        self._last_len = len(pcm16_mono_16k)
+        seconds = _speech_seconds(pcm16_mono_16k)  # silence produces no words
+        words = self.script.split()[self._base :]
+        self._last_count = min(len(words), int(seconds * self.words_per_second))
+        return " ".join(words[: self._last_count])
+
+
+def _speech_seconds(pcm: bytes, rms_floor: int = 300) -> float:
+    """Seconds of audible audio, counted in 250 ms windows (for the mock only)."""
+    win = SAMPLE_RATE // 4 * 2
+    loud = 0
+    for i in range(0, len(pcm) - win + 1, win):
+        part = memoryview(pcm)[i : i + win]
+        n = len(part) // 2
+        total = sum(
+            int.from_bytes(part[2 * k : 2 * k + 2], "little", signed=True) ** 2
+            for k in range(0, n, 16)
+        )
+        loud += (total / max(1, n // 16)) ** 0.5 >= rms_floor
+    return loud * 0.25
 
 
 class WhisperQuranEngine:
@@ -58,20 +81,30 @@ class WhisperQuranEngine:
     def _load(self) -> None:
         try:
             import torch
-            from transformers import pipeline
+            from transformers import WhisperForConditionalGeneration, WhisperProcessor
 
             device = self._device
             if device == "auto":
                 device = "cuda:0" if torch.cuda.is_available() else "cpu"
             log.info("loading %s on %s", self._model_id, device)
-            self._pipe = pipeline(
-                "automatic-speech-recognition",
-                model=self._model_id,
-                device=device,
-                torch_dtype=torch.float16 if device.startswith("cuda") else torch.float32,
-                # Never unpickle weights: safetensors only (DECISIONS #37).
-                model_kwargs={"use_safetensors": True},
+            dtype = torch.float16 if device.startswith("cuda") else torch.float32
+            # Never unpickle weights: safetensors only (DECISIONS #37).
+            model = WhisperForConditionalGeneration.from_pretrained(
+                self._model_id, use_safetensors=True, torch_dtype=dtype
             )
+            processor: Any = WhisperProcessor.from_pretrained(self._model_id)
+            self._processor = processor
+            self._model = model.to(device).eval()
+            self._torch, self._torch_device, self._dtype = torch, device, dtype
+            tok = processor.tokenizer
+            # <|startoftranscript|><|ar|><|transcribe|><|notimestamps|>: the fine-tune's own
+            # generation config predates language settings, so the prompt is given explicitly.
+            self._prompt = [
+                tok.convert_tokens_to_ids(t)
+                for t in ("<|startoftranscript|>", "<|ar|>", "<|transcribe|>", "<|notimestamps|>")
+            ]
+            self._eos = tok.eos_token_id
+            self._pipe = True  # ready marker
             log.info("model ready")
         except Exception as e:  # surface it: /readyz reports the error instead of "loading" forever
             self.error = f"{type(e).__name__}: {e}"[:500]
@@ -80,16 +113,39 @@ class WhisperQuranEngine:
     def is_ready(self) -> bool:
         return self._pipe is not None
 
+    MAX_TOKENS = 224
+
     def _run(self, pcm: bytes) -> str:
+        """Encoder once, then greedy decoding with a KV cache. transformers' generate() resets
+        use_cache to this fine-tune's default (False), which was ~30x slower (DECISIONS #38)."""
         import numpy as np
 
+        torch = self._torch
         audio = np.frombuffer(pcm, dtype=np.int16).astype(np.float32) / 32768.0
-        with self._lock:  # one inference at a time per instance; concurrency is tuned on Cloud Run
-            out = self._pipe(
-                {"raw": audio, "sampling_rate": SAMPLE_RATE},
-                generate_kwargs={"language": "arabic", "task": "transcribe"},
-            )
-        return str(out["text"]).strip()
+        feats = self._processor(
+            audio, sampling_rate=SAMPLE_RATE, return_tensors="pt"
+        ).input_features
+        feats = feats.to(self._torch_device, dtype=self._dtype)
+        with self._lock, torch.inference_mode():
+            enc = self._model.model.encoder(feats).last_hidden_state
+            ids = torch.tensor([self._prompt], device=self._torch_device)
+            past = None
+            out: list[int] = []
+            step = ids
+            for _ in range(self.MAX_TOKENS):
+                o = self._model(
+                    encoder_outputs=(enc,),
+                    decoder_input_ids=step,
+                    past_key_values=past,
+                    use_cache=True,
+                )
+                past = o.past_key_values
+                nxt = int(o.logits[0, -1].argmax())
+                if nxt == self._eos:
+                    break
+                out.append(nxt)
+                step = torch.tensor([[nxt]], device=self._torch_device)
+        return str(self._processor.tokenizer.decode(out, skip_special_tokens=True)).strip()
 
     async def transcribe(self, pcm16_mono_16k: bytes) -> str:
         if not self.is_ready():

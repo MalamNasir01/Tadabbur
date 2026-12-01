@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-01",
+  "engine": "whisper-base-ar-quran",
+  "hardware": "CPU (developer Mac, Intel i7-8569U)",
+  "reciters": ["alafasy", "husary"],
+  "ayahs": 25,
+  "wer_percent": 0.0,
+  "diacritised_wer_percent": 14.9,
+  "detection": {
+    "precision": 72.4,
+    "recall": 78.8,
+    "f1": 75.5,
+    "tp": 63,
+    "fp": 24,
+    "fn": 17,
+    "tn": 502,
+    "sessions": 30
+  },
+  "inference_ms": {
+    "p50": 912.3,
+    "p95": 1558.0,
+    "mean": 983.2,
+    "calls": 603
+  },
+  "step_sec": 2.0
+}
