@@ -30,6 +30,15 @@
       "runtimeExecutable": "bash",
       "runtimeArgs": ["-c", "cd apps/review-admin && exec npx next dev -p 3001"],
       "port": 3001
+    },
+    {
+      "name": "speech",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "export PATH=\"$HOME/Library/Python/3.13/bin:$PATH\" MOCK_MODE=true APP_ENV=local ASR_ENGINE=${ASR_ENGINE:-whisper} HF_HUB_DISABLE_TELEMETRY=1 && cd services/speech && uv run uvicorn tadabbur_speech.main:app --host 0.0.0.0 --port 8001"
+      ],
+      "port": 8001
     }
   ]
 }

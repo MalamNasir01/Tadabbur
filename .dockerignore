@@ -1,0 +1,17 @@
+# Keep images small and free of secrets. Only what speech.Dockerfile copies is needed.
+**/node_modules
+**/.venv
+**/.env
+**/.env.*
+!**/.env.example
+**/__pycache__
+**/.mypy_cache
+**/.ruff_cache
+**/.pytest_cache
+.git
+apps
+docs
+supabase
+.cache/*
+!.cache/models
+.cache/models/**/*.bin

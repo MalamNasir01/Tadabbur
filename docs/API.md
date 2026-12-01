@@ -46,4 +46,17 @@ Bookmarks, reports (`content_reports`) and reading your own actions go straight 
 
 Jobs: `python -m tadabbur_jobs embed_passages [--verse-keys …]` and `python -m tadabbur_jobs draft_reflections --surah N | --verse-keys … [--force] [--bulk]`.
 
-Remaining endpoints (Hifz, circles, teacher, account): CLAUDE.md §10, from M3.
+## Hifz (Supabase JWT) — M3
+
+| Method | Path | Notes |
+|---|---|---|
+| POST/GET | `/v1/hifz/plans` | `{ayah_start, ayah_end, pace_ayahs_per_day}`; list includes sessions and best accuracy |
+| POST | `/v1/hifz/sessions` | `{ayah_start, ayah_end, plan_id?, mode}` → `session_id`, single-use 5-minute `token`, `ws_url` (deployed) |
+| GET | `/v1/hifz/sessions/{id}` | report: accuracy, mistakes (with word audio), counts by type, weakest ayah. Owner only |
+| GET | `/v1/hifz/mistakes?days=30` | most frequent mistaken words |
+
+## Speech service
+
+`wss://…/v1/recite?session_id=…&token=…`: binary 16 kHz mono PCM16 frames (~250 ms) and `{type: start|stop|ping}` → `{type: ready|word|position|summary|error|pong}`. `/healthz`; `/readyz` (503 while loading, with the error if loading failed).
+
+Remaining endpoints (circles, teacher, account): CLAUDE.md §10, from M4.

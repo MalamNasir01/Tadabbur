@@ -71,6 +71,8 @@ export default function RootLayout() {
             }}
           />
           <Stack.Screen name="settings" options={{ title: '' }} />
+          <Stack.Screen name="recite/[range]" options={{ title: '' }} />
+          <Stack.Screen name="report/[id]" options={{ title: '' }} />
           <Stack.Screen name="dev/components" options={{ title: 'Components' }} />
         </Stack>
         <ToastHost />

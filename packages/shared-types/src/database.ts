@@ -833,10 +833,16 @@ export type Database = {
           ayah_start_id: number;
           ended_at: string | null;
           id: string;
+          mode: string;
           model_version: string | null;
           plan_id: string | null;
           started_at: string;
+          token_expires_at: string | null;
+          token_jti: string | null;
+          token_used_at: string | null;
           user_id: string;
+          words_correct: number | null;
+          words_total: number | null;
         };
         ComputedFields: never;
         Insert: {
@@ -847,10 +853,16 @@ export type Database = {
           ayah_start_id: number;
           ended_at?: string | null;
           id?: string;
+          mode?: string;
           model_version?: string | null;
           plan_id?: string | null;
           started_at?: string;
+          token_expires_at?: string | null;
+          token_jti?: string | null;
+          token_used_at?: string | null;
           user_id?: string;
+          words_correct?: number | null;
+          words_total?: number | null;
         };
         Update: {
           accuracy?: number | null;
@@ -860,10 +872,16 @@ export type Database = {
           ayah_start_id?: number;
           ended_at?: string | null;
           id?: string;
+          mode?: string;
           model_version?: string | null;
           plan_id?: string | null;
           started_at?: string;
+          token_expires_at?: string | null;
+          token_jti?: string | null;
+          token_used_at?: string | null;
           user_id?: string;
+          words_correct?: number | null;
+          words_total?: number | null;
         };
         Relationships: [
           {

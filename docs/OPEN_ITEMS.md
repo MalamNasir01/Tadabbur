@@ -63,6 +63,17 @@ Everything that is skipped, mocked or waiting on someone. Updated after every mi
 | 39 | Share-card image and local reminders need a phone to test (Expo Go); the web preview shows the rest of the flow | You | Try via Expo Go |
 | 40 | Admin video entry (`/v1/admin/videos`) not built: no channel has given permission yet, so the "Watch a scholar explain" button stays hidden | Claude | When a channel agrees |
 
+## 🆕 Added in M3
+
+| # | Item | Owner | Notes |
+|---|---|---|---|
+| 41 | **Development build for live Recite on phones** (native PCM microphone module, e.g. `@siteed/expo-audio-studio`). Needs either EAS Build (uses build credits: your OK) or a Mac that can run Xcode / Android Studio | You (decide) | Web preview works today |
+| 42 | **Better evaluation data:** word-level injected mistakes (needs word timestamps), plus children, women and non-native reciters (recordings with consent) | You + Claude | v1 harness uses 2 professional reciters |
+| 43 | **GPU deploy of the speech service** (Cloud Run L4, europe-west1): needs your yes, the Tadabbur budget alert (#2) and the L4 quota checked | You | Asked at the end of M3 |
+| 44 | Revision queue (SM-2) built on recitation mistakes | Claude | M4 |
+| 46 | **Recitation precision 72.4% vs ≥ 90% target** (ml/eval Results v1). Errors are concentrated in very short repetitive ayahs (An-Nas). Next: word-level timestamps, beam search / larger Quran model (NeMo, M6), GPU 1 s step, richer eval set (#42). The UI already errs on the side of not flagging | Claude | Before launch (acceptance criterion §15) |
+| 45 | Saving recordings (opt-in `save_audio`) and "Play my recitation" in mistake detail | Claude | M5, with consents |
+
 ## 📋 Before production traffic
 
 | # | Item |

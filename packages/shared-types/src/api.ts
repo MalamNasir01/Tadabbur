@@ -194,6 +194,75 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/v1/hifz/plans': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Plans */
+    get: operations['list_plans_v1_hifz_plans_get'];
+    put?: never;
+    /** Create Plan */
+    post: operations['create_plan_v1_hifz_plans_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/hifz/sessions': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Create Session */
+    post: operations['create_session_v1_hifz_sessions_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/hifz/sessions/{sid}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Report */
+    get: operations['report_v1_hifz_sessions__sid__get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/hifz/mistakes': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Frequent Mistakes */
+    get: operations['frequent_mistakes_v1_hifz_mistakes_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/healthz': {
     parameters: {
       query?: never;
@@ -572,6 +641,17 @@ export interface components {
       /** Comment */
       comment?: string | null;
     };
+    /** FrequentMistake */
+    FrequentMistake: {
+      /** Verse Key */
+      verse_key: string;
+      /** Position */
+      position: number;
+      /** Expected */
+      expected: string;
+      /** Count */
+      count: number;
+    };
     /** HTTPValidationError */
     HTTPValidationError: {
       /** Detail */
@@ -596,6 +676,21 @@ export interface components {
       /** Sentences */
       sentences: components['schemas']['SentenceOut'][];
     };
+    /** MistakeOut */
+    MistakeOut: {
+      /** Type */
+      type: string;
+      /** Verse Key */
+      verse_key: string | null;
+      /** Position */
+      position: number | null;
+      /** Expected */
+      expected: string | null;
+      /** Heard */
+      heard: string | null;
+      /** Audio Url */
+      audio_url: string | null;
+    };
     /** PackOut */
     PackOut: {
       /** Pack Id */
@@ -610,6 +705,38 @@ export interface components {
       ayahs: components['schemas']['AyahOut'][];
       /** Cards */
       cards: components['schemas']['CardOut'][];
+    };
+    /** PlanIn */
+    PlanIn: {
+      /** Ayah Start */
+      ayah_start: string;
+      /** Ayah End */
+      ayah_end: string;
+      /**
+       * Pace Ayahs Per Day
+       * @default 3
+       */
+      pace_ayahs_per_day: number;
+    };
+    /** PlanOut */
+    PlanOut: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Ayah Start */
+      ayah_start: string;
+      /** Ayah End */
+      ayah_end: string;
+      /** Pace Ayahs Per Day */
+      pace_ayahs_per_day: number;
+      /** Status */
+      status: string;
+      /** Sessions */
+      sessions: number;
+      /** Best Accuracy */
+      best_accuracy: number | null;
     };
     /** QueueItem */
     QueueItem: {
@@ -635,24 +762,6 @@ export interface components {
        */
       updated_at: string;
     };
-    /** ReportOut */
-    ReportOut: {
-      /** Id */
-      id: string;
-      /** Reflection Id */
-      reflection_id: number | null;
-      /** Reason */
-      reason: string;
-      /** Details */
-      details: string | null;
-      /** Status */
-      status: string;
-      /**
-       * Created At
-       * Format: date-time
-       */
-      created_at: string;
-    };
     /** SearchHit */
     SearchHit: {
       /** Verse Key */
@@ -673,6 +782,38 @@ export interface components {
       text: string;
       /** Citations */
       citations: components['schemas']['CitationOut'][];
+    };
+    /** SessionIn */
+    SessionIn: {
+      /** Ayah Start */
+      ayah_start: string;
+      /** Ayah End */
+      ayah_end: string;
+      /** Plan Id */
+      plan_id?: string | null;
+      /**
+       * Mode
+       * @default hidden
+       * @enum {string}
+       */
+      mode: 'hidden' | 'follow';
+    };
+    /** SessionOut */
+    SessionOut: {
+      /**
+       * Session Id
+       * Format: uuid
+       */
+      session_id: string;
+      /** Token */
+      token: string;
+      /**
+       * Expires At
+       * Format: date-time
+       */
+      expires_at: string;
+      /** Ws Url */
+      ws_url: string | null;
     };
     /** SurahDetailOut */
     SurahDetailOut: {
@@ -761,6 +902,59 @@ export interface components {
       translation_en: string | null;
       /** Audio Url */
       audio_url: string | null;
+    };
+    /** ReportOut */
+    tadabbur_api__admin__ReportOut: {
+      /** Id */
+      id: string;
+      /** Reflection Id */
+      reflection_id: number | null;
+      /** Reason */
+      reason: string;
+      /** Details */
+      details: string | null;
+      /** Status */
+      status: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+    };
+    /** ReportOut */
+    tadabbur_api__hifz__ReportOut: {
+      /**
+       * Session Id
+       * Format: uuid
+       */
+      session_id: string;
+      /** Ayah Start */
+      ayah_start: string;
+      /** Ayah End */
+      ayah_end: string;
+      /**
+       * Started At
+       * Format: date-time
+       */
+      started_at: string;
+      /** Ended At */
+      ended_at: string | null;
+      /** Accuracy */
+      accuracy: number | null;
+      /** Words Total */
+      words_total: number | null;
+      /** Words Correct */
+      words_correct: number | null;
+      /** Model Version */
+      model_version: string | null;
+      /** Mistakes */
+      mistakes: components['schemas']['MistakeOut'][];
+      /** By Type */
+      by_type: {
+        [key: string]: number;
+      };
+      /** Weakest Ayah */
+      weakest_ayah: string | null;
     };
   };
   responses: never;
@@ -1036,7 +1230,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['ReportOut'][];
+          'application/json': components['schemas']['tadabbur_api__admin__ReportOut'][];
         };
       };
     };
@@ -1116,6 +1310,154 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['AskOut'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  list_plans_v1_hifz_plans_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PlanOut'][];
+        };
+      };
+    };
+  };
+  create_plan_v1_hifz_plans_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PlanIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PlanOut'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  create_session_v1_hifz_sessions_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SessionIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SessionOut'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  report_v1_hifz_sessions__sid__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        sid: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['tadabbur_api__hifz__ReportOut'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  frequent_mistakes_v1_hifz_mistakes_get: {
+    parameters: {
+      query?: {
+        days?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['FrequentMistake'][];
         };
       };
       /** @description Validation Error */

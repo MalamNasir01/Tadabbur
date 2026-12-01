@@ -54,3 +54,8 @@ export async function ensureSession(): Promise<Session> {
     throw new Error(error?.message ?? 'could not start a guest session');
   return signed.session;
 }
+
+/** Drop a session the server no longer accepts (e.g. the account was deleted). */
+export async function resetSession(): Promise<void> {
+  await supabase.auth.signOut({ scope: 'local' });
+}

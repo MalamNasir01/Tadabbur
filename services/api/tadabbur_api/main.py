@@ -11,7 +11,7 @@ from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from . import admin, content, user
+from . import admin, content, hifz, user
 from .db import session
 from .models import Ayah
 from .schemas import AyahOut, CardOut, PackOut, SearchHit, SurahDetailOut, SurahOut
@@ -28,6 +28,7 @@ app = FastAPI(title="Tadabbur API", version="0.1.0")
 app.add_middleware(GZipMiddleware, minimum_size=1024)
 app.include_router(admin.router)
 app.include_router(user.router)
+app.include_router(hifz.router)
 if settings.app_env == "local":
     # Expo web preview and dev tools on this machine only.
     app.add_middleware(
