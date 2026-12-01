@@ -14,6 +14,9 @@ class Settings(BaseSettings):
     supabase_jwt_secret: str = ""
     supabase_jwks_url: str = ""  # default: {supabase_url}/auth/v1/.well-known/jwks.json
     reflection_url: str = "http://127.0.0.1:8002"
+    # Signs the single-use speech WebSocket tokens; the same value is set on the speech service.
+    speech_token_secret: str = "local-dev-only-speech-token-secret-32chars"
+    speech_public_url: str = ""  # e.g. wss://speech-xyz.run.app in deployed environments
     internal_token: str = ""
     ask_per_user_per_hour: int = 20
     ask_per_ip_per_hour: int = 60
@@ -30,6 +33,8 @@ class Settings(BaseSettings):
                 raise RuntimeError("SUPABASE_JWKS_URL or SUPABASE_JWT_SECRET is required in prod")
             if not self.internal_token:
                 raise RuntimeError("INTERNAL_TOKEN is required in prod")
+            if self.speech_token_secret.startswith("local-dev-only"):
+                raise RuntimeError("SPEECH_TOKEN_SECRET must be set in prod")
 
 
 @lru_cache

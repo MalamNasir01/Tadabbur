@@ -12,6 +12,7 @@
     "@tadabbur/shared-types": "workspace:*",
     "@tanstack/react-query": "^5.108.4",
     "expo": "~58.1.0",
+    "expo-audio": "~58.0.12",
     "expo-constants": "~58.0.16",
     "expo-font": "~58.0.12",
     "expo-haptics": "~58.0.8",

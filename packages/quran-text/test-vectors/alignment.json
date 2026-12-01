@@ -1,0 +1,188 @@
+{
+  "_note": "Generated with python align.py and reviewed by hand; ts/align.ts must match exactly.",
+  "cases": [
+    {
+      "name": "exact_with_written_alef",
+      "expected": "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَـٰلَمِينَ",
+      "heard": "الحمد لله رب العالمين",
+      "final": true,
+      "statuses": ["correct", "correct", "correct", "correct"],
+      "pairs": [
+        [0, 0],
+        [1, 1],
+        [2, 2],
+        [3, 3]
+      ],
+      "accuracy": 100.0,
+      "intent": "all correct: alef ignored"
+    },
+    {
+      "name": "skipped_word",
+      "expected": "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَـٰلَمِينَ",
+      "heard": "الحمد لله العلمين",
+      "final": true,
+      "statuses": ["correct", "correct", "skipped", "correct"],
+      "pairs": [
+        [0, 0],
+        [1, 1],
+        [2, null],
+        [3, 2]
+      ],
+      "accuracy": 75.0,
+      "intent": "word 3 skipped"
+    },
+    {
+      "name": "extra_word",
+      "expected": "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَـٰلَمِينَ",
+      "heard": "الحمد لله الله رب العلمين",
+      "final": true,
+      "statuses": ["correct", "extra", "correct", "correct", "correct"],
+      "pairs": [
+        [0, 0],
+        [null, 1],
+        [1, 2],
+        [2, 3],
+        [3, 4]
+      ],
+      "accuracy": 100.0,
+      "intent": "one extra word"
+    },
+    {
+      "name": "wrong_word",
+      "expected": "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَـٰلَمِينَ",
+      "heard": "الحمد لله رب الناس",
+      "final": true,
+      "statuses": ["correct", "correct", "correct", "wrong"],
+      "pairs": [
+        [0, 0],
+        [1, 1],
+        [2, 2],
+        [3, 3]
+      ],
+      "accuracy": 75.0,
+      "intent": "last word wrong"
+    },
+    {
+      "name": "near_miss_counts_correct",
+      "expected": "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ",
+      "heard": "اياك نعبد واياك نستعن",
+      "final": true,
+      "statuses": ["correct", "correct", "correct", "correct"],
+      "pairs": [
+        [0, 0],
+        [1, 1],
+        [2, 2],
+        [3, 3]
+      ],
+      "accuracy": 100.0,
+      "intent": "one-letter ASR slip is not flagged"
+    },
+    {
+      "name": "live_partial_pending",
+      "expected": "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ",
+      "heard": "اياك نعبد",
+      "final": false,
+      "statuses": ["correct", "correct", "pending", "pending"],
+      "pairs": [
+        [0, 0],
+        [1, 1],
+        [2, null],
+        [3, null]
+      ],
+      "accuracy": 100.0,
+      "intent": "first two correct, rest pending"
+    },
+    {
+      "name": "live_partial_with_skip",
+      "expected": "إِلَّا ٱلَّذِينَ ءَامَنُوا۟ وَعَمِلُوا۟ ٱلصَّـٰلِحَـٰتِ وَتَوَاصَوْا۟ بِٱلْحَقِّ وَتَوَاصَوْا۟ بِٱلصَّبْرِ",
+      "heard": "الا الذين وعملوا",
+      "final": false,
+      "statuses": [
+        "correct",
+        "correct",
+        "skipped",
+        "correct",
+        "pending",
+        "pending",
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "pairs": [
+        [0, 0],
+        [1, 1],
+        [2, null],
+        [3, 2],
+        [4, null],
+        [5, null],
+        [6, null],
+        [7, null],
+        [8, null]
+      ],
+      "accuracy": 75.0,
+      "intent": "word 3 skipped, rest pending"
+    },
+    {
+      "name": "nothing_heard_live",
+      "expected": "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ",
+      "heard": "",
+      "final": false,
+      "statuses": ["pending", "pending", "pending", "pending"],
+      "pairs": [
+        [0, null],
+        [1, null],
+        [2, null],
+        [3, null]
+      ],
+      "accuracy": 0.0,
+      "intent": "all pending"
+    },
+    {
+      "name": "nothing_heard_final",
+      "expected": "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ",
+      "heard": "",
+      "final": true,
+      "statuses": ["skipped", "skipped", "skipped", "skipped"],
+      "pairs": [
+        [0, null],
+        [1, null],
+        [2, null],
+        [3, null]
+      ],
+      "accuracy": 0.0,
+      "intent": "all skipped"
+    },
+    {
+      "name": "leading_isti_adha",
+      "expected": "مِن شَرِّ ٱلْوَسْوَاسِ ٱلْخَنَّاسِ",
+      "heard": "اعوذ بالله من شر الوسواس الخناس",
+      "final": true,
+      "statuses": ["extra", "extra", "correct", "correct", "correct", "correct"],
+      "pairs": [
+        [null, 0],
+        [null, 1],
+        [0, 2],
+        [1, 3],
+        [2, 4],
+        [3, 5]
+      ],
+      "accuracy": 100.0,
+      "intent": "two extra words before"
+    },
+    {
+      "name": "leading_space_in_source",
+      "expected": " قُلْ هُوَ ٱللَّهُ أَحَدٌ",
+      "heard": "قل هو الله احد",
+      "final": true,
+      "statuses": ["correct", "correct", "correct", "correct"],
+      "pairs": [
+        [0, 0],
+        [1, 1],
+        [2, 2],
+        [3, 3]
+      ],
+      "accuracy": 100.0,
+      "intent": "source text starts with a space"
+    }
+  ]
+}
