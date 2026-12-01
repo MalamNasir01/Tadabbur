@@ -48,3 +48,8 @@ cd apps/mobile && npx eas-cli build -p android --profile preview
 
 Content jobs run from a laptop against the hosted database (`DATABASE_URL` read from Secret Manager, never typed):
 `embed_passages`, then `draft_reflections --surah N`. Drafts go to the review queue, and **nothing appears in the app until a reviewer approves and publishes it.**
+
+### Supabase Auth settings for test builds (dashboard, done by the product owner)
+1. **Authentication → Sign In / Providers:** turn on **Allow anonymous sign-ins** (guest mode, §12.1). **Email** stays on.
+2. **Authentication → Emails → Magic Link** template: make the body show the code, e.g. `Your Tadabbur sign-in code is {{ .Token }}. It expires in one hour.` The app signs in with this 6-digit code (DECISIONS #60).
+3. Supabase's built-in mail sender only delivers to your own team's addresses and a few emails an hour. Before inviting testers, set up custom SMTP (Authentication → Emails → SMTP settings, e.g. Resend or Brevo); OPEN_ITEMS #62.

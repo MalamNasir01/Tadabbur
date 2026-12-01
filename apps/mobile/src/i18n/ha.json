@@ -40,10 +40,10 @@
       "night": "Kafin barci"
     },
     "signInTitle": "Adana ci gabanka",
-    "signInBody": "Za ka iya buɗe asusu daga baya don daidaita na'urori. Ci gaba a matsayin baƙo yanzu.",
+    "signInBody": "Shiga da imel ɗinka don adana ci gabanka a kowace waya, ko ka ci gaba a matsayin baƙo.",
     "guest": "Ci gaba a matsayin baƙo",
-    "signInSoon": "Shiga (yana zuwa)",
-    "step": "Mataki {{n}} cikin {{total}}"
+    "step": "Mataki {{n}} cikin {{total}}",
+    "guestNote": "Ko danna Ci gaba don ka ci gaba a matsayin baƙo. Za ka iya shiga daga baya a Saituna."
   },
   "today": {
     "greeting": "Assalamu alaikum",
@@ -329,5 +329,17 @@
     "deleted": "An goge asusunka da bayananka.",
     "deleteFailed": "Gogewa ta gaza. Ba a cire komai ba; da fatan ka sake gwadawa.",
     "deleteWeb": "Hakanan za ka iya goge asusunka a yanar gizo: tadabbur.app/delete-account"
+  },
+  "signin": {
+    "sendCode": "Aiko min lambar shiga ta imel",
+    "enterCode": "Shigar da lambar lambobi 6 da muka aiko maka ta imel. Tana aiki na awa ɗaya.",
+    "code": "Lambar shiga",
+    "verify": "Shiga",
+    "resend": "Aiko sabuwar lamba",
+    "codeSent": "An aika lamba zuwa {{email}}. Duba akwatin saƙonka (har da spam).",
+    "sendFailed": "Ba a iya aika lambar ba. Duba adireshin imel da intanet ɗinka, sannan a sake gwadawa.",
+    "badCode": "Wannan lambar ba ta yi aiki ba. Duba ta, ko a aiko sabuwa.",
+    "done": "Ka shiga.",
+    "haveAccount": "Kana da asusu? Shiga"
   }
 }

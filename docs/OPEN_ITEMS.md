@@ -117,3 +117,4 @@ Everything that is skipped, mocked or waiting on someone. Updated after every mi
 | 25 | Apply to NVIDIA Inception and Google for Startups Cloud credits |
 | 26 | Decide whether to list in Apple Kids / Google Families categories (affects kid mode and SDK rules) |
 | 27 | Hausa reviewer for AI-translated reflection text and the Hausa store listing |
+| 62 | **Custom SMTP for Supabase Auth emails** before inviting testers: the built-in sender only reaches team members and is rate-limited (docs/RELEASE.md) |

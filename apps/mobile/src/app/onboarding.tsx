@@ -5,6 +5,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useAyah, useCard } from '@/api/hooks';
+import { EmailSignIn } from '@/components/EmailSignIn';
 import { AyahLoader } from '@/components/AyahLoader';
 import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
@@ -115,7 +116,10 @@ export default function Onboarding() {
           <View style={{ gap: spacing.md }}>
             <Txt variant="headline">{t('onboarding.signInTitle')}</Txt>
             <Txt muted>{t('onboarding.signInBody')}</Txt>
-            <Button kind="secondary" label={t('onboarding.signInSoon')} disabled />
+            <EmailSignIn onDone={() => void finishWithReminder()} />
+            <Txt variant="caption" muted>
+              {t('onboarding.guestNote')}
+            </Txt>
           </View>
         )}
       </ScrollView>

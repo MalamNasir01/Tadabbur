@@ -40,10 +40,10 @@
       "night": "Before sleep"
     },
     "signInTitle": "Save your progress",
-    "signInBody": "You can create an account later to sync across devices. Continue as a guest for now.",
+    "signInBody": "Sign in with your email to keep your progress on any device, or continue as a guest.",
     "guest": "Continue as guest",
-    "signInSoon": "Sign in (coming soon)",
-    "step": "Step {{n}} of {{total}}"
+    "step": "Step {{n}} of {{total}}",
+    "guestNote": "Or tap Continue to stay a guest. You can sign in later from Settings."
   },
   "today": {
     "greeting": "Assalamu alaikum",
@@ -329,5 +329,17 @@
     "deleted": "Your account and data were deleted.",
     "deleteFailed": "Deletion failed. Nothing was removed; please try again.",
     "deleteWeb": "You can also delete your account on the web: tadabbur.app/delete-account"
+  },
+  "signin": {
+    "sendCode": "Email me a sign-in code",
+    "enterCode": "Enter the 6-digit code we emailed you. It works for one hour.",
+    "code": "Sign-in code",
+    "verify": "Sign in",
+    "resend": "Send a new code",
+    "codeSent": "Code sent to {{email}}. Check your inbox (and spam).",
+    "sendFailed": "Couldn't send the code. Check the email address and your connection, then try again.",
+    "badCode": "That code didn't work. Check it, or send a new one.",
+    "done": "You're signed in.",
+    "haveAccount": "Already have an account? Sign in"
   }
 }

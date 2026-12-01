@@ -123,3 +123,25 @@ export async function deleteMyAccount(): Promise<void> {
   for (const k of await kv.keys()) if (k.startsWith('pack:')) await kv.remove(k);
   usePrefs.getState().set({ ...DEFAULT_PREFS });
 }
+
+/**
+ * Email sign-in with a one-time 6-digit code (no password to remember or leak). Creates the
+ * account on first use. The Supabase "Magic Link" email template must show {{ .Token }}
+ * (docs/RELEASE.md). A guest who already has progress should use saveProgressWithEmail instead.
+ */
+export async function sendEmailCode(email: string): Promise<void> {
+  const { error } = await supabase.auth.signInWithOtp({
+    email: email.trim(),
+    options: { shouldCreateUser: true },
+  });
+  if (error) throw error;
+}
+
+export async function verifyEmailCode(email: string, code: string): Promise<void> {
+  const { error } = await supabase.auth.verifyOtp({
+    email: email.trim(),
+    token: code.trim(),
+    type: 'email',
+  });
+  if (error) throw error;
+}

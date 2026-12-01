@@ -20,6 +20,7 @@ import { radii, spacing, useTheme } from '@/theme';
 
 import { Button } from './Button';
 import { Card } from './Card';
+import { EmailSignIn } from './EmailSignIn';
 import { toast } from './Toast';
 import { Txt } from './Txt';
 
@@ -112,6 +113,8 @@ export function AccountSection() {
                 }
               }}
             />
+            <Txt variant="label">{t('signin.haveAccount')}</Txt>
+            <EmailSignIn onDone={refresh} />
             <Txt variant="caption" muted>
               {t('account.otherSignIn')}
             </Txt>
