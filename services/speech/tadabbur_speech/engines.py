@@ -153,6 +153,14 @@ class WhisperQuranEngine:
         return await asyncio.get_running_loop().run_in_executor(None, self._run, pcm16_mono_16k)
 
 
+def _cuda_available() -> bool:
+    try:
+        import torch
+    except ImportError:  # CI and mock setups have no torch
+        return False
+    return bool(torch.cuda.is_available())
+
+
 class NemoEngine:
     """NVIDIA NeMo FastConformer (hybrid RNNT/CTC), e.g. our fine-tune of
     `stt_ar_fastconformer_hybrid_large_pcd_v1.0` on Quran recitation (ml/notebooks). Phase 2.
@@ -176,10 +184,9 @@ class NemoEngine:
     def _load(self) -> None:
         try:
             import nemo.collections.asr as nemo_asr  # only in the NeMo container
-            import torch
 
             model = nemo_asr.models.ASRModel.restore_from(self._path, map_location="cpu")
-            device = "cuda" if self._device == "auto" and torch.cuda.is_available() else "cpu"
+            device = "cuda" if self._device == "auto" and _cuda_available() else "cpu"
             self._model = model.to(device).eval()
             log.info("NeMo model ready on %s", device)
         except Exception as e:
