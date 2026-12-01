@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  secrets-and-policy:
+    name: Secret scan + YouTube policy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: gitleaks
+        run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.30.0/gitleaks_8.30.0_linux_x64.tar.gz | tar xz gitleaks
+          ./gitleaks git --config .gitleaks.toml --redact --verbose
+      - name: No YouTube downloader libraries
+        run: bash scripts/scan-media-downloaders.sh
+
+  typescript:
+    name: TypeScript (lint, typecheck, tests, bundle scan)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - name: Build app bundle
+        run: pnpm --filter @tadabbur/mobile export
+        env: { EXPO_PUBLIC_MOCK_MODE: 'true' }
+      - name: Bundle secret scan
+        run: pnpm scan:bundle
+      - name: Report bundle size
+        run: du -sh apps/mobile/dist/_expo/static/js/* | tee -a "$GITHUB_STEP_SUMMARY"
+
+  python:
+    name: Python (ruff, mypy, pytest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --all-packages --frozen
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy
+      - run: uv run pytest -q
+
+  database:
+    name: Supabase (migrations + RLS tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with: { version: 3.4.0 }
+      - run: supabase db start
+      - name: RLS guard + cross-user isolation tests
+        run: supabase test db

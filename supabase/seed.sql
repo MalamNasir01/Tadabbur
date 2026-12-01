@@ -1,0 +1,2 @@
+-- Local-only sample data for MOCK_MODE. Launch-scope content is seeded in M1.
+-- Nothing here is scholar-reviewed.

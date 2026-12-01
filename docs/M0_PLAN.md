@@ -31,7 +31,7 @@ apps/review-admin/      (Next.js skeleton)
 services/{api,reflection,speech,jobs}/  (pyproject.toml, app/main.py, app/settings.py, adapters/mock_*.py, tests/)
 packages/design-tokens/ packages/quran-text/ packages/shared-types/
 supabase/config.toml, supabase/migrations/0001_profiles.sql, supabase/seed.sql, supabase/tests/rls_guard.sql
-scripts/scan-bundle.mjs, scripts/scan-youtube-dl.sh
+scripts/scan-bundle.mjs, scripts/scan-media-downloaders.sh
 infra/README.md         (Terraform comes in M3, when we first deploy)
 docs/ARCHITECTURE.md, API.md, CONTENT_POLICY.md, PRIVACY.md, RELEASE.md, README.md
 ```

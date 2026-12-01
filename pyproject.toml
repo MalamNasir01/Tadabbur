@@ -1,0 +1,35 @@
+[project]
+name = "tadabbur-workspace"
+version = "0.0.0"
+requires-python = ">=3.12,<3.13"
+
+[tool.uv.workspace]
+members = ["services/api", "services/reflection", "services/speech", "services/jobs", "packages/quran-text"]
+
+[tool.uv.sources]
+tadabbur-quran-text = { workspace = true }
+
+[dependency-groups]
+dev = ["pytest>=8.3", "pytest-asyncio>=0.24", "httpx>=0.28", "ruff>=0.8", "mypy>=1.13"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+# Arabic text is intentional in this project, so "ambiguous unicode" warnings are noise.
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["services", "packages/quran-text/python"]
+explicit_package_bases = true
+namespace_packages = true
+exclude = ["/tests/"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["services", "packages/quran-text"]
+addopts = "--import-mode=importlib"

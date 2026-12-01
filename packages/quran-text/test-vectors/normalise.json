@@ -1,0 +1,56 @@
+{
+  "description": "Shared vectors: Python and TypeScript normalise() must both produce `expected` exactly.",
+  "cases": [
+    {
+      "name": "basmala uthmani",
+      "input": "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",
+      "strip_tashkeel": true,
+      "expected": "بسم الله الرحمن الرحيم"
+    },
+    {
+      "name": "hamza-below alef unified",
+      "input": "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ",
+      "strip_tashkeel": true,
+      "expected": "اياك نعبد واياك نستعين"
+    },
+    {
+      "name": "hamza-above alef unified",
+      "input": "قُلْ هُوَ ٱللَّهُ أَحَدٌ",
+      "strip_tashkeel": true,
+      "expected": "قل هو الله احد"
+    },
+    {
+      "name": "alef maksura and dagger alef",
+      "input": "مُوسَىٰ",
+      "strip_tashkeel": true,
+      "expected": "موسي"
+    },
+    { "name": "ta marbuta", "input": "رَحْمَةٌ", "strip_tashkeel": true, "expected": "رحمه" },
+    { "name": "madda alef", "input": "ءَامَنُوا۟", "strip_tashkeel": true, "expected": "ءامنوا" },
+    { "name": "tatweel removed", "input": "الـــلــه", "strip_tashkeel": true, "expected": "الله" },
+    {
+      "name": "whitespace collapsed",
+      "input": "  قل   هو\tالله  ",
+      "strip_tashkeel": true,
+      "expected": "قل هو الله"
+    },
+    {
+      "name": "waqf and ayah-end marks removed",
+      "input": "رَبِّ ٱلْعَٰلَمِينَ ۚ ۝",
+      "strip_tashkeel": true,
+      "expected": "رب العلمين"
+    },
+    {
+      "name": "keep tashkeel: only marks and tatweel go",
+      "input": "رَبِّ ٱلْعَٰلَمِينَ ۚ",
+      "strip_tashkeel": false,
+      "expected": "رَبِّ ٱلْعَٰلَمِينَ"
+    },
+    {
+      "name": "keep tashkeel: text unchanged",
+      "input": "بِسْمِ ٱللَّهِ",
+      "strip_tashkeel": false,
+      "expected": "بِسْمِ ٱللَّهِ"
+    }
+  ]
+}

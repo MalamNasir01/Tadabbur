@@ -1,0 +1,13 @@
+# Install once: pre-commit install
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.0
+    hooks:
+      - id: gitleaks
+  - repo: local
+    hooks:
+      - id: youtube-downloader-scan
+        name: YouTube downloader scan
+        entry: bash scripts/scan-media-downloaders.sh
+        language: system
+        pass_filenames: false
