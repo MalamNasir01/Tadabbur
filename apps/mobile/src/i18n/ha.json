@@ -1,12 +1,124 @@
 {
   "tabs": {
     "today": "Yau",
-    "quran": "Alƙurani",
+    "quran": "Alƙur'ani",
     "hifz": "Haddace",
     "journal": "Kundin Aiki",
     "circles": "Da'irori"
   },
   "sample": "SAMFURI — MALAMI BAI DUBA BA TUKUNA",
   "comingSoon": "Yana zuwa a mataki na gaba.",
-  "attribution": "Bayanan Alƙurani daga Quran Foundation"
+  "attribution": "Bayanan Alƙur'ani daga Quran Foundation",
+  "common": {
+    "continue": "Ci gaba",
+    "skip": "Tsallake",
+    "back": "Koma baya",
+    "done": "An gama",
+    "retry": "Sake gwadawa",
+    "close": "Rufe",
+    "loading": "Ana lodawa…",
+    "minutes": "Minti {{count}}"
+  },
+  "onboarding": {
+    "welcomeTitle": "Yi tadabburin Alƙur'ani, 'yan mintuna a kowace rana",
+    "welcomeBody": "Ka fahimci aya, ka yi aiki da ita, sannan ka koyar da ita.",
+    "demoTitle": "Gwada Katin Tadabbur",
+    "demoBody": "Kowane kati yana zurfafa mataki ɗaya. Taɓa shafukan.",
+    "goalTitle": "Me kake so ka mayar da hankali a kai?",
+    "goal": {
+      "understand": "Fahimta",
+      "memorise": "Haddace",
+      "both": "Duka biyun"
+    },
+    "minutesTitle": "Lokaci nawa kowace rana?",
+    "langTitle": "Harshen manhaja",
+    "reminderTitle": "Yaushe za mu tunatar da kai?",
+    "reminder": {
+      "fajr": "Bayan Asuba",
+      "midday": "Rana tsaka",
+      "maghrib": "Bayan Magariba",
+      "night": "Kafin barci"
+    },
+    "signInTitle": "Adana ci gabanka",
+    "signInBody": "Za ka iya buɗe asusu daga baya don daidaita na'urori. Ci gaba a matsayin baƙo yanzu.",
+    "guest": "Ci gaba a matsayin baƙo",
+    "signInSoon": "Shiga (yana zuwa)",
+    "step": "Mataki {{n}} cikin {{total}}"
+  },
+  "today": {
+    "greeting": "Assalamu alaikum",
+    "todaysAyah": "Ayar yau",
+    "reflect": "Yi tunani",
+    "hifzTitle": "Ci gaba da haddace",
+    "hifzBody": "Haddace tare da gyara kai tsaye yana zuwa a sabuntawa ta gaba.",
+    "actionTitle": "Aikin yau",
+    "actionEmpty": "Zaɓi aiki a Katin Tadabbur kuma zai bayyana a nan.",
+    "revision": "Bita da ke jira",
+    "revisionNone": "Babu bita yau",
+    "offline": "Ba ka da intanet. Surorin da ka sauke suna aiki.",
+    "apiDown": "Ba a iya kaiwa sabar Tadabbur ba. Ana nuna abin da ke wayarka.",
+    "openSettings": "Bayananka da saituna"
+  },
+  "quran": {
+    "search": "Nemo da Larabci ko fassara",
+    "surahs": "Surori",
+    "bookmarks": "Alamomi",
+    "noBookmarks": "Taɓa alama a kowace aya don ajiye ta a nan.",
+    "downloaded": "Ba tare da intanet ba",
+    "notAvailable": "Ba ta cikin zaɓin farko tukuna",
+    "noResults": "Babu ayar da ta dace a cikin zaɓin farko.",
+    "partial_one": "Aya {{count}} tana nan",
+    "partial_other": "Ayoyi {{count}} suna nan",
+    "ayahs_one": "Aya {{count}}",
+    "ayahs_other": "Ayoyi {{count}}"
+  },
+  "reader": {
+    "bookmark": "Sanya alama",
+    "removeBookmark": "Cire alama",
+    "openCard": "Buɗe Katin Tadabbur",
+    "offlineCopy": "Kana karanta kwafin da ka sauke",
+    "download": "Sauke don amfani ba tare da intanet ba",
+    "downloaded": "An sauke",
+    "removeDownload": "Cire abin da aka sauke",
+    "translation": "Fassara: {{name}}",
+    "hasCard": "Kati"
+  },
+  "card": {
+    "meaning": "Ma'ana",
+    "context": "Mahallin",
+    "lessons": "Darussa",
+    "liveIt": "Yi aiki",
+    "sources": "Madogarai",
+    "source": "Madogara {{n}}",
+    "commit": "Zan yi wannan",
+    "committed": "An adana. Tunatarwa na zuwa a sabuntawa ta gaba.",
+    "teach": "Bayyana wa yaro",
+    "period": "Lokaci",
+    "comingSoonTitle": "Katin yana zuwa",
+    "comingSoon": "Ana shirya Katin Tadabbur da malamai suka duba don wannan aya.",
+    "words": "Kalma da kalma",
+    "notAvailable": "Wannan aya ba ta samu ba tukuna."
+  },
+  "settings": {
+    "title": "Saituna",
+    "language": "Harshen manhaja",
+    "theme": "Jigo",
+    "themes": {
+      "system": "Na waya",
+      "light": "Haske",
+      "dark": "Dare",
+      "highContrast": "Bambanci mai ƙarfi"
+    },
+    "fontSize": "Girman rubutun Alƙur'ani",
+    "showHausa": "Nuna fassarar Hausa",
+    "lowData": "Rage amfani da data",
+    "lowDataHint": "Rubutu kawai. Sauti da bidiyo sai da Wi-Fi.",
+    "downloads": "Abubuwan da aka sauke",
+    "noDownloads": "Ba a sauke wata sura ba tukuna.",
+    "attributions": "Game da mu da masu bayarwa",
+    "attributionBody": "Rubutun Alƙur'ani, fassarori da bayanan kalma-da-kalma daga Quran Foundation ne. Fassarar Turanci: Saheeh International. Fassarar Hausa: Abubakar Mahmud Gumi. Rubutun Alƙur'ani: Amiri Quran (SIL Open Font Licence).",
+    "resetOnboarding": "Sake nuna gabatarwa",
+    "components": "Duba abubuwan zane (dev)",
+    "serverInfo": "Sabar"
+  }
 }

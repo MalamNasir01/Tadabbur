@@ -10,9 +10,16 @@ Needs: Node 22, pnpm, Python 3.12 + [uv](https://docs.astral.sh/uv/), Docker Des
 ```bash
 pnpm install
 uv sync --all-packages
+pnpm seed:fetch            # one-time: launch-scope Quran text + translations into local Supabase
 pnpm dev:services          # local Supabase + API/speech/reflection in MOCK_MODE
-cd apps/mobile && pnpm start   # then press i (iOS simulator) or a (Android emulator)
+cd apps/mobile && pnpm start   # scan the QR code with Expo Go on your phone (same Wi-Fi)
 ```
+
+- **On your phone:** install **Expo Go** (App Store / Play Store), keep the phone on the same Wi-Fi as the Mac, and scan the QR code from `pnpm start`. The app finds the local API by itself.
+- **In a browser (preview only):** `cd apps/mobile && pnpm web`, then open http://localhost:8081.
+- **Simulators:** press `i` (needs Xcode) or `a` (needs Android Studio).
+
+`pnpm seed:fetch` needs internet once. The data is git-ignored because the translations are copyrighted (DECISIONS #15). `pnpm types:gen` regenerates the app's API and database types after backend changes.
 
 ## Checks (same as CI)
 

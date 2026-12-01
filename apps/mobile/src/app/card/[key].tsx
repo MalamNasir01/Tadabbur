@@ -1,0 +1,33 @@
+import { useLocalSearchParams } from 'expo-router';
+import { useTranslation } from 'react-i18next';
+import { ActivityIndicator, ScrollView, StyleSheet } from 'react-native';
+
+import { useAyah, useCard } from '@/api/hooks';
+import { EmptyState } from '@/components/EmptyState';
+import { TadabburCard } from '@/components/TadabburCard';
+import { usePrefs } from '@/store/prefs';
+import { spacing, useTheme } from '@/theme';
+
+/** Card sheet: native iOS form sheet with detents / Android bottom sheet (§12.2). */
+export default function CardSheet() {
+  const { t } = useTranslation();
+  const c = useTheme();
+  const { key } = useLocalSearchParams<{ key: string }>();
+  const locale = usePrefs((s) => s.locale);
+  const ayah = useAyah(key);
+  // Hausa reflections need a Hausa reviewer first (§5.2); until then cards are English.
+  const card = useCard(key, locale === 'ha' ? 'en' : 'en');
+  return (
+    <ScrollView style={{ backgroundColor: c.background }} contentContainerStyle={styles.body}>
+      {ayah.isLoading ? <ActivityIndicator /> : null}
+      {ayah.isError ? <EmptyState title={t('card.notAvailable')} /> : null}
+      {ayah.data ? (
+        <TadabburCard ayah={ayah.data} card={card.isLoading ? undefined : (card.data ?? null)} />
+      ) : null}
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  body: { padding: spacing.xl, paddingTop: spacing.xxl, paddingBottom: spacing.xxxl },
+});

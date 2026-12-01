@@ -14,10 +14,11 @@ Status key: ✅ decided · ⏳ waiting on you · 🧪 mocked for now (see `OPEN_
 | UI languages | English, Hausa. Arabic UI optional at launch; RTL supported from day one | ✅ |
 | Quran text language | Arabic (Uthmani script) | ✅ |
 | Logo | Text wordmark placeholder until logo files arrive | 🧪 |
+| Quran font | Amiri Quran (OFL) bundled; KFGQPC/QPC once licensed (DECISIONS #18) | 🧪 |
 | Figma Make exports | Not yet in `design/`. Tokens built from the Zaitun palette below, swapped for Figma tokens later | 🧪 |
 | Launch content scope | Juz 'Amma (78–114), Al-Fatihah (1), Al-Kahf (18), Yasin (36), Al-Mulk (67), Al-Baqarah 2:285–286 | ✅ |
 | Riwayah | Hafs 'an 'Asim | ✅ |
-| Default translations (EN, HA) and reciter | Chosen from the Quran Foundation list once QF access works | 🧪 |
+| Default translations (EN, HA) and reciter | Dev defaults: EN Saheeh International (id 20), HA Abubakar Mahmud Gumi (id 32). Reciter chosen in M3 | ⏳ confirm |
 
 ### Zaitun palette (replaces the CLAUDE.md defaults)
 

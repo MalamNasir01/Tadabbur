@@ -1,36 +1,80 @@
 import '@/i18n';
 
-import { NativeTabs } from 'expo-router/native-tabs';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { useFonts } from 'expo-font';
+import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
-import { useTheme } from '@/theme';
+import { ToastHost } from '@/components/Toast';
+import { usePrefs } from '@/store/prefs';
+import { useTheme, useThemeName } from '@/theme';
+import { fontAssets } from '@/theme/fonts';
 
-// Native tabs: iOS tab bar and Material 3 navigation bar on Android (CLAUDE.md §12.2).
+void SplashScreen.preventAutoHideAsync();
+
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { staleTime: 5 * 60_000, gcTime: 24 * 60 * 60_000 } },
+});
+
+function useHydrated(): boolean {
+  const [done, setDone] = useState(usePrefs.persist.hasHydrated());
+  useEffect(() => usePrefs.persist.onFinishHydration(() => setDone(true)), []);
+  return done;
+}
+
 export default function RootLayout() {
-  const { t } = useTranslation();
+  const [fontsLoaded] = useFonts(fontAssets);
+  const hydrated = useHydrated();
+  const { i18n } = useTranslation();
+  const locale = usePrefs((s) => s.locale);
   const c = useTheme();
+  const themeName = useThemeName();
+
+  useEffect(() => {
+    if (i18n.language !== locale) void i18n.changeLanguage(locale);
+  }, [i18n, locale]);
+
+  const ready = fontsLoaded && hydrated;
+  useEffect(() => {
+    if (ready) void SplashScreen.hideAsync();
+  }, [ready]);
+  if (!ready) return null;
+
   return (
-    <NativeTabs tintColor={c.primary}>
-      <NativeTabs.Trigger name="index">
-        <NativeTabs.Trigger.Label>{t('tabs.today')}</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf="sun.max" md="today" />
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="quran">
-        <NativeTabs.Trigger.Label>{t('tabs.quran')}</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf="book" md="menu_book" />
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="hifz">
-        <NativeTabs.Trigger.Label>{t('tabs.hifz')}</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf="mic" md="mic" />
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="journal">
-        <NativeTabs.Trigger.Label>{t('tabs.journal')}</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf="checklist" md="checklist" />
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="circles">
-        <NativeTabs.Trigger.Label>{t('tabs.circles')}</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf="person.3" md="groups" />
-      </NativeTabs.Trigger>
-    </NativeTabs>
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: c.background }}>
+      <QueryClientProvider client={queryClient}>
+        <StatusBar style={themeName === 'dark' ? 'light' : 'dark'} />
+        <Stack
+          screenOptions={{
+            headerTintColor: c.primary,
+            headerStyle: { backgroundColor: c.background },
+            headerTitleStyle: { fontFamily: 'Inter-SemiBold', color: c.text },
+            contentStyle: { backgroundColor: c.background },
+            headerBackButtonDisplayMode: 'minimal',
+          }}
+        >
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="onboarding" options={{ headerShown: false, gestureEnabled: false }} />
+          <Stack.Screen name="surah/[number]" options={{ title: '' }} />
+          <Stack.Screen
+            name="card/[key]"
+            options={{
+              presentation: 'formSheet',
+              sheetAllowedDetents: [0.6, 1],
+              sheetGrabberVisible: true,
+              sheetCornerRadius: 24,
+              headerShown: false,
+            }}
+          />
+          <Stack.Screen name="settings" options={{ title: '' }} />
+          <Stack.Screen name="dev/components" options={{ title: 'Components' }} />
+        </Stack>
+        <ToastHost />
+      </QueryClientProvider>
+    </GestureHandlerRootView>
   );
 }
