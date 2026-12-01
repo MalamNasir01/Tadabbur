@@ -1,0 +1,44 @@
+# Secrets: never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.p8
+*.p12
+*-service-account*.json
+gcp-key*.json
+
+# Dependencies / build
+node_modules/
+.pnpm-store/
+.venv/
+__pycache__/
+*.pyc
+dist/
+build/
+.expo/
+.next/
+ios/
+android/
+*.tsbuildinfo
+.turbo/
+coverage/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
+# Supabase local
+supabase/.branches/
+supabase/.temp/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
