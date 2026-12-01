@@ -831,11 +831,13 @@ export type Database = {
           audio_saved: boolean;
           ayah_end_id: number;
           ayah_start_id: number;
+          ayah_stats: Json | null;
           ended_at: string | null;
           id: string;
           mode: string;
           model_version: string | null;
           plan_id: string | null;
+          srs_applied_at: string | null;
           started_at: string;
           token_expires_at: string | null;
           token_jti: string | null;
@@ -851,11 +853,13 @@ export type Database = {
           audio_saved?: boolean;
           ayah_end_id: number;
           ayah_start_id: number;
+          ayah_stats?: Json | null;
           ended_at?: string | null;
           id?: string;
           mode?: string;
           model_version?: string | null;
           plan_id?: string | null;
+          srs_applied_at?: string | null;
           started_at?: string;
           token_expires_at?: string | null;
           token_jti?: string | null;
@@ -870,11 +874,13 @@ export type Database = {
           audio_saved?: boolean;
           ayah_end_id?: number;
           ayah_start_id?: number;
+          ayah_stats?: Json | null;
           ended_at?: string | null;
           id?: string;
           mode?: string;
           model_version?: string | null;
           plan_id?: string | null;
+          srs_applied_at?: string | null;
           started_at?: string;
           token_expires_at?: string | null;
           token_jti?: string | null;
@@ -1117,6 +1123,36 @@ export type Database = {
         };
         Relationships: [];
       };
+      teach_logs: {
+        Row: {
+          ayah_id: number | null;
+          created_at: string;
+          id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          ayah_id?: number | null;
+          created_at?: string;
+          id?: string;
+          user_id?: string;
+        };
+        Update: {
+          ayah_id?: number | null;
+          created_at?: string;
+          id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'teach_logs_ayah_id_fkey';
+            columns: ['ayah_id'];
+            isOneToOne: false;
+            referencedRelation: 'ayahs';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       translations: {
         Row: {
           ayah_id: number;
@@ -1313,8 +1349,11 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      apply_session_to_reviews: { Args: { sid: string }; Returns: number };
+      has_consent: { Args: { kind: string; uid: string }; Returns: boolean };
       has_role: { Args: { wanted: string }; Returns: boolean };
       is_circle_member: { Args: { circle: string; wanted_role?: string }; Returns: boolean };
+      srs_quality: { Args: { correct: number; total: number }; Returns: number };
     };
     Enums: {
       [_ in never]: never;

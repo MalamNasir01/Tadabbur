@@ -34,7 +34,11 @@ function keysBetween(start: string, end: string): string[] {
 /** Listen → Understand first → Recite (§12.5.5). */
 export default function ReciteScreen() {
   const { t } = useTranslation();
-  const { range, plan } = useLocalSearchParams<{ range: string; plan?: string }>();
+  const { range, plan, assignment } = useLocalSearchParams<{
+    range: string;
+    plan?: string;
+    assignment?: string;
+  }>();
   const [start, end] = parseRange(range);
   const keys = useMemo(() => keysBetween(start, end), [start, end]);
   const langs = useLangs();
@@ -63,7 +67,7 @@ export default function ReciteScreen() {
         <Understand ayahs={data} onReady={() => setTab('recite')} />
       ) : null}
       {loaded && tab === 'recite' ? (
-        <Recite ayahs={data} start={start} end={end} planId={plan} />
+        <Recite ayahs={data} start={start} end={end} planId={plan} assignmentId={assignment} />
       ) : null}
     </Screen>
   );
@@ -175,11 +179,13 @@ function Recite({
   start,
   end,
   planId,
+  assignmentId,
 }: {
   ayahs: Ayah[];
   start: string;
   end: string;
   planId?: string;
+  assignmentId?: string;
 }) {
   const { t } = useTranslation();
   const c = useTheme();
@@ -213,7 +219,12 @@ function Recite({
     if (e.type === 'summary' && sessionId.current) {
       if (Platform.OS !== 'web')
         void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      router.replace({ pathname: '/report/[id]', params: { id: sessionId.current } });
+      router.replace({
+        pathname: '/report/[id]',
+        params: assignmentId
+          ? { id: sessionId.current, assignment: assignmentId }
+          : { id: sessionId.current },
+      });
     }
   };
 

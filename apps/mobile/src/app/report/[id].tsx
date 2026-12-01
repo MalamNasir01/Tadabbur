@@ -12,6 +12,7 @@ import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { ProgressRing } from '@/components/ProgressRing';
 import { Screen } from '@/components/Screen';
+import { toast } from '@/components/Toast';
 import { Txt } from '@/components/Txt';
 import { WordToken, type WordStatus } from '@/components/WordToken';
 import { wordAudioUrl } from '@/lib/quranAudio';
@@ -43,7 +44,8 @@ function playTimes(url: string, times: number) {
 /** Session report (§12.5.5): accuracy ring, mistakes by type, weakest ayah, mistake detail. */
 export default function Report() {
   const { t } = useTranslation();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, assignment } = useLocalSearchParams<{ id: string; assignment?: string }>();
+  const [submitted, setSubmitted] = useState(false);
   const report = useQuery({ queryKey: ['report', id], queryFn: () => api.report(id) });
   const [open, setOpen] = useState<number | null>(null);
   const r = report.data;
@@ -135,7 +137,21 @@ export default function Report() {
               })
             }
           />
-          <Button kind="ghost" label={t('hifz.shareTeacher')} disabled />
+          {assignment ? (
+            <Button
+              label={submitted ? `✓ ${t('circles.submitted')}` : t('circles.submitToTeacher')}
+              disabled={submitted}
+              onPress={async () => {
+                try {
+                  await api.submitAssignment(assignment, id);
+                  setSubmitted(true);
+                  toast(t('circles.submittedToast'));
+                } catch {
+                  toast(t('ask.failed'));
+                }
+              }}
+            />
+          ) : null}
           <Txt variant="caption" muted>
             {r.model_version} · {t('hifz.privacy')}
           </Txt>

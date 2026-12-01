@@ -13,6 +13,7 @@ import { SegmentedTabs } from '@/components/SegmentedTabs';
 import { Txt } from '@/components/Txt';
 import { env } from '@/config/env';
 import { deletePack, listPacks } from '@/lib/packs';
+import { cancelDailyReminder, scheduleDailyReminder } from '@/lib/reminders';
 import { type ThemePref, usePrefs } from '@/store/prefs';
 import { spacing, typography, useTheme } from '@/theme';
 
@@ -81,6 +82,15 @@ export default function SettingsScreen() {
           label={t('settings.showHausa')}
           value={p.showHausa}
           onChange={(v) => p.set({ showHausa: v })}
+        />
+        <Toggle
+          label={t('settings.dailyReminder', { time: p.reminderTime })}
+          value={p.dailyReminder}
+          onChange={async (v) => {
+            const on = v ? await scheduleDailyReminder(p.reminderTime, t('reminder.daily')) : false;
+            if (!v) await cancelDailyReminder();
+            p.set({ dailyReminder: on });
+          }}
         />
         <Toggle
           label={t('settings.lowData')}
