@@ -101,6 +101,8 @@ const styles = StyleSheet.create({
     minWidth: 48,
     minHeight: 48,
   },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 2 },
-  gloss: { textAlign: 'center', maxWidth: 110 },
+  // The Quran font's marks below the line (kasra, etc.) reach past its line box: leave room so
+  // they never collide with the English gloss underneath.
+  row: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingBottom: spacing.md },
+  gloss: { textAlign: 'center', maxWidth: 110, marginTop: spacing.xs },
 });
