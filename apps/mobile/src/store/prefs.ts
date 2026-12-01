@@ -18,6 +18,9 @@ export interface Prefs {
   showHausa: boolean; // show the Hausa translation alongside English
   lowData: boolean;
   dailyReminder: boolean;
+  kidMode: boolean; // mirrors profiles.kid_mode; the server enforces it too
+  analytics: boolean; // opt-in (DECISIONS #46)
+  installId: string | null; // random, per install; never linked to the account
   bookmarks: string[]; // verse keys; synced to Supabase once sign-in lands (M5)
 }
 
@@ -38,6 +41,9 @@ export const DEFAULT_PREFS: Prefs = {
   showHausa: false,
   lowData: false,
   dailyReminder: false,
+  kidMode: false,
+  analytics: false,
+  installId: null,
   bookmarks: [],
 };
 

@@ -11,7 +11,7 @@ from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from . import admin, circles, content, hifz, user
+from . import account, admin, circles, content, hifz, user
 from .db import session
 from .models import Ayah
 from .schemas import AyahOut, CardOut, PackOut, SearchHit, SurahDetailOut, SurahOut
@@ -30,12 +30,13 @@ app.include_router(admin.router)
 app.include_router(user.router)
 app.include_router(hifz.router)
 app.include_router(circles.router)
+app.include_router(account.router)
 if settings.app_env == "local":
     # Expo web preview and dev tools on this machine only.
     app.add_middleware(
         CORSMiddleware,
         allow_origin_regex=r"http://(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+)(:\d+)?",
-        allow_methods=["GET", "POST"],
+        allow_methods=["GET", "POST", "DELETE"],
         allow_headers=["*"],
         expose_headers=["ETag"],
     )

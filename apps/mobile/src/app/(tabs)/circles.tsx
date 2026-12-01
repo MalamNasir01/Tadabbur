@@ -11,6 +11,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { Screen } from '@/components/Screen';
 import { toast } from '@/components/Toast';
 import { Txt } from '@/components/Txt';
+import { usePrefs } from '@/store/prefs';
 import { radii, spacing, useTheme } from '@/theme';
 
 /** Circles (§12.5.8): study groups with an invite code; the creator is the teacher. */
@@ -18,7 +19,8 @@ export default function CirclesTab() {
   const { t } = useTranslation();
   const c = useTheme();
   const qc = useQueryClient();
-  const circles = useQuery({ queryKey: ['circles'], queryFn: api.circles });
+  const kidMode = usePrefs((s) => s.kidMode);
+  const circles = useQuery({ queryKey: ['circles'], queryFn: api.circles, enabled: !kidMode });
   const [name, setName] = useState('');
   const [code, setCode] = useState('');
   const open = (id: string) => router.push({ pathname: '/circle/[id]', params: { id } });
@@ -53,6 +55,16 @@ export default function CirclesTab() {
     { borderColor: c.border, color: c.text, backgroundColor: c.surface },
   ];
 
+  if (kidMode) {
+    return (
+      <Screen>
+        <Txt variant="headline" accessibilityRole="header">
+          {t('tabs.circles')}
+        </Txt>
+        <EmptyState title={t('circles.kidModeTitle')} body={t('circles.kidModeBody')} />
+      </Screen>
+    );
+  }
   return (
     <Screen>
       <Txt variant="headline" accessibilityRole="header">

@@ -12,6 +12,8 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+asyncpg://postgres:postgres@127.0.0.1:54322/postgres"
     supabase_url: str = "http://127.0.0.1:54321"
     supabase_jwt_secret: str = ""
+    # Server-side only (account deletion: Auth admin + Storage). Never in the app (§3).
+    supabase_service_role_key: str = ""
     supabase_jwks_url: str = ""  # default: {supabase_url}/auth/v1/.well-known/jwks.json
     reflection_url: str = "http://127.0.0.1:8002"
     # Signs the single-use speech WebSocket tokens; the same value is set on the speech service.
