@@ -15,7 +15,9 @@ class LicenceError(RuntimeError):
 
 
 def require_licensed(source_name: str, status: LicenceStatus | str) -> None:
-    if LicenceStatus(status) is not LicenceStatus.LICENSED:
+    """Licensed works, or works in the public domain (e.g. classical tafsir by authors who died
+    centuries ago). Anything pending or denied is refused."""
+    if LicenceStatus(status) not in (LicenceStatus.LICENSED, LicenceStatus.PUBLIC_DOMAIN):
         raise LicenceError(
-            f"Refusing to ingest '{source_name}': licence_status is '{status}', not 'licensed'."
+            f"Refusing to ingest '{source_name}': licence_status is '{status}', not licensed or public domain."
         )

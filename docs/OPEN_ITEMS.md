@@ -57,7 +57,7 @@ Everything that is skipped, mocked or waiting on someone. Updated after every mi
 
 | # | Item | Owner | Notes |
 |---|---|---|---|
-| 36 | **A licensed source for drafting.** The pipeline works end to end (real Nemotron run on 10 ayahs: 5 passed the checks, 5 flagged correctly), but with only translation passages the drafts can do little more than restate the ayah. Needs: The Qur'an Project reply (#28), a tafsir licence, or QF confirming their tafsir terms cover AI-assisted drafting | You | Blocks real cards |
+| 36 | ~~A licensed source for drafting~~ **In progress (DECISIONS #53):** al-Baghawi loaded (955 passages, all 797 launch ayahs); QF Ibn Kathir (EN) loads once the rotated QF secret is in `services/jobs/.env` (Production credentials needed beyond surahs 1–2). Previously: The pipeline works end to end (real Nemotron run on 10 ayahs: 5 passed the checks, 5 flagged correctly), but with only translation passages the drafts can do little more than restate the ayah. Needs: The Qur'an Project reply (#28), a tafsir licence, or QF confirming their tafsir terms cover AI-assisted drafting | You | Blocks real cards |
 | 37 | Move rate limits to Postgres or Redis before running more than one API instance | Claude | M5 |
 | 38 | Scholar reviewers' real accounts and roles (demo reviewer only, local) | You | Before any real review |
 | 39 | Share-card image and local reminders need a phone to test (Expo Go); the web preview shows the rest of the flow | You | Try via Expo Go |
@@ -100,6 +100,14 @@ Everything that is skipped, mocked or waiting on someone. Updated after every mi
 | 56 | **Decide what (if anything) is paid, and the prices.** Proposal in `docs/pricing.md`; nothing is gated today | You | Before enabling purchases |
 | 57 | Run the NeMo fine-tuning notebook (GPU cost: your OK), after confirming the training-data licence | You + Claude | Then the benchmark decides the default engine |
 | 58 | Turn on tashkeel checks only once an engine passes the benchmark (DECISIONS #50) | Claude | Phase 2 |
+
+## 🆕 Content & go-live
+
+| # | Item | Owner | Notes |
+|---|---|---|---|
+| 59 | **Rotate the Quran Foundation client secret** (it was visible in a screenshot) and paste the new one into `services/jobs/.env`. Request **Production** credentials too: Pre-live only has surahs 1–2 | You | Then: `python -m tadabbur_jobs ingest_tafsir qf --resource-id 169` |
+| 60 | Send the Qur'an Project notification/MoU email (`docs/licensing/quran-project-request.md`) | You | Then their introductions can be loaded |
+| 61 | Approve the real drafting run for the launch scope (NVIDIA API, ~800 ayahs) | You | Small trial-credit cost |
 
 ## 📋 Before production traffic
 
