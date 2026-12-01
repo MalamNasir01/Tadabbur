@@ -36,3 +36,8 @@ exclude = ["/tests/"]
 asyncio_mode = "auto"
 testpaths = ["services", "packages/quran-text"]
 addopts = "--import-mode=importlib"
+
+# Heavy ML libraries are optional extras (whisper/eval), not installed in CI.
+[[tool.mypy.overrides]]
+module = ["torch", "torch.*", "transformers", "transformers.*", "torchaudio", "torchaudio.*", "soundfile", "huggingface_hub"]
+ignore_missing_imports = true
