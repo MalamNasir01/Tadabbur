@@ -42,8 +42,9 @@ jobs:
       - name: Build app bundle
         run: pnpm --filter @tadabbur/mobile export
         env: { EXPO_PUBLIC_MOCK_MODE: 'true' }
-      - name: Bundle secret scan
-        run: pnpm scan:bundle
+      - name: Bundle secret scan (plain-JS export, so string boundaries are visible)
+        run: pnpm --filter @tadabbur/mobile export:scan && pnpm scan:bundle
+        env: { EXPO_PUBLIC_MOCK_MODE: 'true' }
       - name: Report bundle size
         run: du -sh apps/mobile/dist/_expo/static/js/* | tee -a "$GITHUB_STEP_SUMMARY"
 
@@ -60,12 +61,22 @@ jobs:
       - run: uv run pytest -q
 
   database:
-    name: Supabase (migrations + RLS tests)
+    name: Supabase (migrations, RLS tests, API integration)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --all-packages --frozen
+      # Launch-scope sample data is fetched, never committed (copyrighted translations, DECISIONS #15).
+      - uses: actions/cache@v4
+        with: { path: .cache/quran, key: quran-launch-scope-v1 } # gitleaks:allow (cache label, not a secret)
+      - name: Build sample seed
+        run: uv run python -m tadabbur_jobs.ingest_quran --source cache
       - uses: supabase/setup-cli@v1
         with: { version: 3.4.0 }
       - run: supabase db start
-      - name: RLS guard + cross-user isolation tests
+      - name: RLS guard, published-only and cross-user isolation tests
         run: supabase test db
+      - name: Integration tests (API, review workflow, drafting pipeline, Q&A)
+        run: uv run pytest -q services/api services/reflection
+        env: { REQUIRE_DB: '1' }

@@ -1,12 +1,185 @@
-import { colors } from '@tadabbur/design-tokens';
+'use client';
 
-// Scholar review app. Sign-in (Supabase Auth, reviewer/editor role) and the review queue arrive in M2.
+import type { Session } from '@supabase/supabase-js';
+import { useCallback, useEffect, useState } from 'react';
+
+import { api, supabase, useSession } from '../lib/client';
+import { Btn, box, c, Shell, Status } from '../lib/ui';
+
+interface QueueItem {
+  verse_key: string;
+  surah_name: string;
+  language: string;
+  version: number;
+  status: string;
+  is_sample: boolean;
+  issues: number;
+  model_id: string | null;
+  updated_at: string;
+}
+
 export default function Home() {
-  const c = colors.light;
+  const { session, ready } = useSession();
+  if (!ready) return null;
+  if (!session) return <SignIn />;
+  return <Queue session={session} />;
+}
+
+function SignIn() {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState<string | null>(null);
   return (
-    <main style={{ padding: 32, color: c.text, background: c.background, minHeight: '100vh' }}>
-      <h1 style={{ color: c.primary }}>Tadabbur — Scholar Review</h1>
-      <p>Sign-in and the review queue arrive in M2.</p>
-    </main>
+    <Shell>
+      <form
+        style={{ ...box, maxWidth: 380, margin: '80px auto', display: 'grid', gap: 12 }}
+        onSubmit={async (e) => {
+          e.preventDefault();
+          const { error: err } = await supabase.auth.signInWithPassword({ email, password });
+          setError(err ? err.message : null);
+        }}
+      >
+        <h1 style={{ margin: 0, fontSize: 22 }}>Reviewer sign-in</h1>
+        <label>
+          Email
+          <input
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            type="email"
+            required
+            style={input}
+          />
+        </label>
+        <label>
+          Password
+          <input
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            type="password"
+            required
+            style={input}
+          />
+        </label>
+        {error ? <p style={{ color: '#8E1B1B', margin: 0 }}>{error}</p> : null}
+        <Btn>Sign in</Btn>
+        <p style={{ color: c.textMuted, fontSize: 13, margin: 0 }}>
+          Local demo reviewer: see <code>docs/M2.md</code>.
+        </p>
+      </form>
+    </Shell>
+  );
+}
+
+const input = {
+  display: 'block',
+  width: '100%',
+  padding: 10,
+  marginTop: 4,
+  borderRadius: 8,
+  border: `1px solid ${c.border}`,
+  fontSize: 16,
+} as const;
+
+const FILTERS: [string, string][] = [
+  ['To review', 'auto_checked,draft_ai,in_review'],
+  ['Approved', 'approved'],
+  ['Published', 'published'],
+  ['Rejected', 'rejected'],
+];
+
+function Queue({ session }: { session: Session }) {
+  const [filter, setFilter] = useState(FILTERS[0]![1]);
+  const [items, setItems] = useState<QueueItem[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const load = useCallback(async () => {
+    try {
+      setItems(await api<QueueItem[]>(`/v1/admin/review-queue?status=${filter}`, session));
+      setError(null);
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }, [filter, session]);
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  return (
+    <Shell
+      right={
+        <span style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+          <span style={{ color: c.textMuted }}>{session.user.email}</span>
+          <Btn kind="secondary" onClick={() => void supabase.auth.signOut()}>
+            Sign out
+          </Btn>
+        </span>
+      }
+    >
+      <h1 style={{ marginTop: 0 }}>Review queue</h1>
+      <div style={{ display: 'flex', gap: 8, marginBottom: 16 }} role="tablist">
+        {FILTERS.map(([label, value]) => (
+          <button
+            key={value}
+            role="tab"
+            aria-selected={filter === value}
+            onClick={() => setFilter(value)}
+            style={{
+              padding: '8px 14px',
+              borderRadius: 999,
+              border: `1px solid ${filter === value ? c.secondary : c.border}`,
+              background: filter === value ? c.container : '#fff',
+              fontWeight: 600,
+              cursor: 'pointer',
+            }}
+          >
+            {filter === value ? '✓ ' : ''}
+            {label}
+          </button>
+        ))}
+      </div>
+      {error ? <p style={{ color: '#8E1B1B' }}>{error}</p> : null}
+      {items && items.length === 0 ? <p style={{ color: c.textMuted }}>Nothing here.</p> : null}
+      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 15 }}>
+        <thead>
+          <tr style={{ textAlign: 'left', color: c.textMuted }}>
+            {['Ayah', 'Version', 'Status', 'Checks', 'Model', 'Updated'].map((h) => (
+              <th key={h} style={{ padding: 8, borderBottom: `1px solid ${c.border}` }}>
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {items?.map((q) => (
+            <tr
+              key={`${q.verse_key}-${q.version}-${q.language}`}
+              style={{ borderBottom: `1px solid ${c.border}` }}
+            >
+              <td style={{ padding: 8 }}>
+                <a
+                  href={`/review/${q.verse_key}/${q.version}`}
+                  style={{ color: c.primary, fontWeight: 600 }}
+                >
+                  {q.surah_name} {q.verse_key}
+                </a>{' '}
+                {q.is_sample ? (
+                  <span style={{ fontSize: 12, color: c.textMuted }}>⚠ SAMPLE</span>
+                ) : null}
+              </td>
+              <td style={{ padding: 8 }}>v{q.version}</td>
+              <td style={{ padding: 8 }}>
+                <Status value={q.status} />
+              </td>
+              <td style={{ padding: 8 }}>
+                {q.issues ? `⚑ ${q.issues} issue${q.issues > 1 ? 's' : ''}` : '✓ clean'}
+              </td>
+              <td style={{ padding: 8, color: c.textMuted, fontSize: 13 }}>{q.model_id}</td>
+              <td style={{ padding: 8, color: c.textMuted, fontSize: 13 }}>
+                {new Date(q.updated_at).toLocaleString()}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </Shell>
   );
 }

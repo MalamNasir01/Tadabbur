@@ -14,10 +14,11 @@ Status key: ✅ decided · ⏳ waiting on you · 🧪 mocked for now (see `OPEN_
 | UI languages | English, Hausa. Arabic UI optional at launch; RTL supported from day one | ✅ |
 | Quran text language | Arabic (Uthmani script) | ✅ |
 | Logo | Text wordmark placeholder until logo files arrive | 🧪 |
+| Quran font | Amiri Quran (OFL) bundled; KFGQPC/QPC once licensed (DECISIONS #18) | 🧪 |
 | Figma Make exports | Not yet in `design/`. Tokens built from the Zaitun palette below, swapped for Figma tokens later | 🧪 |
 | Launch content scope | Juz 'Amma (78–114), Al-Fatihah (1), Al-Kahf (18), Yasin (36), Al-Mulk (67), Al-Baqarah 2:285–286 | ✅ |
 | Riwayah | Hafs 'an 'Asim | ✅ |
-| Default translations (EN, HA) and reciter | Chosen from the Quran Foundation list once QF access works | 🧪 |
+| Default translations (EN, HA) and reciter | Dev defaults: EN Saheeh International (id 20), HA Abubakar Mahmud Gumi (id 32). Reciter chosen in M3 | ⏳ confirm |
 
 ### Zaitun palette (replaces the CLAUDE.md defaults)
 
@@ -62,11 +63,12 @@ Feedback colours are unchanged from CLAUDE.md §12.3. Each one is always paired 
 | Setting | Env var | Value | Status |
 |---|---|---|---|
 | NVIDIA API base URL | `NVIDIA_BASE_URL` | `https://integrate.api.nvidia.com/v1` | ✅ |
-| NVIDIA API key | `NVIDIA_API_KEY` | Secret. **The first key was exposed in chat and must be revoked.** Use a new one | ⏳ |
-| LLM (drafting, Q&A) | `LLM_MODEL_ID` | `nvidia/nemotron-3-super-120b-a12b` (unverified, see DECISIONS 2026-12-01) | ⏳ |
-| LLM (bulk / evaluation) | `LLM_MODEL_ID_BULK` | `nvidia/nemotron-3.5-lightning-30b-a3b` (seen in the public model list) | ✅ |
-| Embedding model | `EMBED_MODEL_ID` | `nvidia/nemotron-3-embed-1b` (unverified) | ⏳ |
-| Embedding vector size | `EMBED_DIMS` | `2048` (confirm from the model card) | ⏳ |
+| NVIDIA API key | `NVIDIA_API_KEY` | Secret, in `services/reflection/.env` only. Working (used for the M2 test) | ✅ |
+| LLM (drafting) | `LLM_MODEL_ID` | `nvidia/nemotron-3.5-super-vl-120b-a12b` (verified with your key; DECISIONS #23) | ✅ |
+| LLM (bulk, Q&A) | `LLM_MODEL_ID_BULK` | `nvidia/nemotron-3.5-lightning-30b-a3b` | ✅ |
+| Model reasoning | `LLM_THINKING` | `false` for strict-JSON drafting (DECISIONS #24) | ✅ |
+| Embedding model | `EMBED_MODEL_ID` | `nvidia/nemotron-3.5-embed-1b` (verified) | ✅ |
+| Embedding vector size | `EMBED_DIMS` | `2048` (confirmed by a real call) | ✅ |
 | Reranker | `RERANK_MODEL_ID` | none for MVP | ✅ |
 | NGC key | `NGC_API_KEY` | skip (phase 2) | 🧪 |
 | Quran Foundation | `QF_CLIENT_ID`, `QF_CLIENT_SECRET`, `QF_ENV` | applied for / mocked | 🧪 |

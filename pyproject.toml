@@ -8,6 +8,7 @@ members = ["services/api", "services/reflection", "services/speech", "services/j
 
 [tool.uv.sources]
 tadabbur-quran-text = { workspace = true }
+tadabbur-reflection = { workspace = true }
 
 [dependency-groups]
 dev = ["pytest>=8.3", "pytest-asyncio>=0.24", "httpx>=0.28", "ruff>=0.8", "mypy>=1.13"]
@@ -19,12 +20,14 @@ target-version = "py312"
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
 # Arabic text is intentional in this project, so "ambiguous unicode" warnings are noise.
-ignore = ["RUF001", "RUF002", "RUF003"]
+ignore = ["RUF001", "RUF002", "RUF003", "E501"]  # E501: the formatter wraps code; long SQL strings stay readable
 
 [tool.mypy]
 python_version = "3.12"
 strict = true
 files = ["services", "packages/quran-text/python"]
+# Each package root, so a module has one name whether checked directly or imported.
+mypy_path = ["services/api", "services/reflection", "services/speech", "services/jobs", "packages/quran-text/python"]
 explicit_package_bases = true
 namespace_packages = true
 exclude = ["/tests/"]

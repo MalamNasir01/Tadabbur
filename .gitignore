@@ -42,3 +42,11 @@ supabase/.temp/
 .DS_Store
 .idea/
 .vscode/
+
+# Generated sample data (copyrighted translations; public repo, DECISIONS #15)
+.cache/
+supabase/seed/1*_quran_sample.sql
+# Licensed source files never go in git
+data/sources/
+expo-env.d.ts
+dist-scan/

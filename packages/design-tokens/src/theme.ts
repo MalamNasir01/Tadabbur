@@ -97,10 +97,14 @@ export const radii = { sm: 6, md: 10, lg: 16, xl: 24, pill: 999 } as const;
 export const touchTarget = { ios: 44, android: 48 } as const;
 
 export const typography = {
+  // Names as registered with expo-font (apps/mobile/src/theme/fonts.ts).
+  // Quran: Amiri Quran (OFL) until the KFGQPC/QPC font licence is confirmed (DECISIONS #18).
   family: {
-    quran: 'KFGQPC Uthmanic Hafs', // font file added in M1; until then RN falls back (dev only)
-    arabicUi: 'Noto Naskh Arabic',
+    quran: 'AmiriQuran',
+    arabicUi: 'NotoNaskhArabic',
     latin: 'Inter',
+    latinSemiBold: 'Inter-SemiBold',
+    latinBold: 'Inter-Bold',
   },
   quran: { defaultSize: 28, minSize: 26, maxSize: 48, lineHeightRatio: 1.9 },
   scale: { caption: 12, body: 16, bodyLarge: 18, title: 20, headline: 24, display: 32 },

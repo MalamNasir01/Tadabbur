@@ -12,6 +12,11 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+asyncpg://postgres:postgres@127.0.0.1:54322/postgres"
     supabase_url: str = "http://127.0.0.1:54321"
     supabase_jwt_secret: str = ""
+    supabase_jwks_url: str = ""  # default: {supabase_url}/auth/v1/.well-known/jwks.json
+    reflection_url: str = "http://127.0.0.1:8002"
+    internal_token: str = ""
+    ask_per_user_per_hour: int = 20
+    ask_per_ip_per_hour: int = 60
     qf_env: Literal["prelive", "production"] = "prelive"
     qf_client_id: str = ""
     qf_client_secret: str = ""
@@ -21,8 +26,10 @@ class Settings(BaseSettings):
         if self.app_env == "prod":
             if self.mock_mode:
                 raise RuntimeError("MOCK_MODE must be false in prod")
-            if not self.supabase_jwt_secret:
-                raise RuntimeError("SUPABASE_JWT_SECRET is required in prod")
+            if not (self.supabase_jwt_secret or self.supabase_jwks_url):
+                raise RuntimeError("SUPABASE_JWKS_URL or SUPABASE_JWT_SECRET is required in prod")
+            if not self.internal_token:
+                raise RuntimeError("INTERNAL_TOKEN is required in prod")
 
 
 @lru_cache
