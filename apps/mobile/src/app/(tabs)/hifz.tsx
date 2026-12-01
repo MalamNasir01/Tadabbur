@@ -5,6 +5,7 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { api } from '@/api/client';
 import { useSurahs } from '@/api/hooks';
+import { AyahLoader } from '@/components/AyahLoader';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { Chip } from '@/components/Chip';
@@ -47,7 +48,7 @@ export default function HifzTab() {
       <Txt variant="headline" accessibilityRole="header">
         {t('tabs.hifz')}
       </Txt>
-      {plans.isLoading ? <ActivityIndicator /> : null}
+      {plans.isLoading ? <AyahLoader /> : null}
       {plans.data?.length ? (
         <View style={{ gap: spacing.md }}>
           <Txt variant="label" muted>

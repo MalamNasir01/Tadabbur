@@ -5,10 +5,11 @@ import * as Haptics from 'expo-haptics';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { api } from '@/api/client';
 import { useLangs } from '@/api/hooks';
+import { AyahLoader } from '@/components/AyahLoader';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { Chip } from '@/components/Chip';
@@ -61,7 +62,7 @@ export default function ReciteScreen() {
           { key: 'recite', label: t('hifz.recite') },
         ]}
       />
-      {!loaded ? <ActivityIndicator /> : null}
+      {!loaded ? <AyahLoader /> : null}
       {loaded && tab === 'listen' ? <Listen ayahs={data} /> : null}
       {loaded && tab === 'understand' ? (
         <Understand ayahs={data} onReady={() => setTab('recite')} />
@@ -358,7 +359,7 @@ function Recite({
           ) : null}
         </View>
       ) : state === 'connecting' || state === 'finishing' ? (
-        <ActivityIndicator />
+        <AyahLoader />
       ) : (
         <View style={styles.row}>
           <Button

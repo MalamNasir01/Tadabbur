@@ -80,7 +80,23 @@ const config: ExpoConfig = {
       'android.permission.READ_CONTACTS',
     ],
   },
-  plugins: ['expo-router', 'expo-localization', 'expo-sqlite', 'expo-font', 'expo-splash-screen'],
+  plugins: [
+    'expo-router',
+    'expo-localization',
+    'expo-sqlite',
+    'expo-font',
+    [
+      'expo-splash-screen',
+      {
+        // Logo A, the ayah marker (DECISIONS #58): Zaitun green by day, night background in dark mode.
+        image: './assets/splash-icon.png',
+        imageWidth: 160,
+        resizeMode: 'contain',
+        backgroundColor: '#1E5631',
+        dark: { image: './assets/splash-icon.png', backgroundColor: '#0F1A14' },
+      },
+    ],
+  ],
   web: { output: 'single', bundler: 'metro' },
   experiments: { typedRoutes: true },
   // EAS project on the product owner's Expo account (public identifier, not a secret).

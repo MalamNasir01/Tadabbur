@@ -7,10 +7,11 @@ import {
 } from 'expo-audio';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 
 import { api } from '@/api/client';
 import { useMyActions } from '@/api/user';
+import { AyahLoader } from '@/components/AyahLoader';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
@@ -107,7 +108,7 @@ export default function Journal() {
             />
           </View>
         ) : (
-          <ActivityIndicator />
+          <AyahLoader />
         )}
         <Button
           kind="secondary"

@@ -10,6 +10,8 @@ export interface ThemeColors {
   secondary: string;
   onSecondary: string;
   decorative: string;
+  /** Logo accent: large shapes and icons only. */
+  brandAccent: string;
   container: string;
   onContainer: string;
   text: string;
@@ -33,6 +35,7 @@ export const colors: Record<ThemeName, ThemeColors> = {
     secondary: p.olive700,
     onSecondary: p.white,
     decorative: p.olive500,
+    brandAccent: p.gold,
     container: p.oliveTint,
     onContainer: p.ink,
     text: p.ink,
@@ -54,6 +57,7 @@ export const colors: Record<ThemeName, ThemeColors> = {
     secondary: p.olive300,
     onSecondary: p.nightBg,
     decorative: p.olive300,
+    brandAccent: p.goldLight,
     container: p.oliveTintDark,
     onContainer: p.nightText,
     text: p.nightText,
@@ -75,6 +79,7 @@ export const colors: Record<ThemeName, ThemeColors> = {
     secondary: '#3A4A1F',
     onSecondary: p.white,
     decorative: '#3A4A1F',
+    brandAccent: p.gold,
     container: p.oliveTint,
     onContainer: p.black,
     text: p.black,

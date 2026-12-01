@@ -1,10 +1,11 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useAyah, useCard } from '@/api/hooks';
+import { AyahLoader } from '@/components/AyahLoader';
 import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
 import { EmptyState } from '@/components/EmptyState';
@@ -165,7 +166,7 @@ function Demo() {
     <View style={{ gap: spacing.lg }}>
       <Txt variant="headline">{t('onboarding.demoTitle')}</Txt>
       <Txt muted>{t('onboarding.demoBody')}</Txt>
-      {ayah.isLoading ? <ActivityIndicator /> : null}
+      {ayah.isLoading ? <AyahLoader /> : null}
       {ayah.isError ? (
         <EmptyState
           title={t('today.apiDown')}

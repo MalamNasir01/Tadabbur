@@ -4,11 +4,12 @@ import { router } from 'expo-router';
 // Per-icon imports keep the bundle small (Metro does not tree-shake barrels).
 import Settings from 'lucide-react-native/icons/settings';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useDailyAyah } from '@/api/hooks';
 import { api } from '@/api/client';
 import { useMyActions } from '@/api/user';
+import { AyahLoader } from '@/components/AyahLoader';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
@@ -56,7 +57,7 @@ export default function TodayScreen() {
         <Txt variant="label" color={c.secondary}>
           {t('today.todaysAyah')}
         </Txt>
-        {daily.isLoading ? <ActivityIndicator /> : null}
+        {daily.isLoading ? <AyahLoader /> : null}
         {daily.isError ? (
           <EmptyState
             title={t('today.apiDown')}

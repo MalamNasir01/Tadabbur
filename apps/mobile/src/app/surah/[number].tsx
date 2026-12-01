@@ -7,9 +7,10 @@ import Download from 'lucide-react-native/icons/download';
 import Trash2 from 'lucide-react-native/icons/trash-2';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 
 import { useSurah } from '@/api/hooks';
+import { AyahLoader } from '@/components/AyahLoader';
 import { Badge } from '@/components/Badge';
 import { EmptyState } from '@/components/EmptyState';
 import { QuranText } from '@/components/QuranText';
@@ -71,7 +72,7 @@ export default function SurahReader() {
                 style={styles.iconBtn}
               >
                 {busy ? (
-                  <ActivityIndicator />
+                  <AyahLoader />
                 ) : s.offline ? (
                   <Trash2 size={22} color={c.primary} />
                 ) : (
@@ -81,7 +82,7 @@ export default function SurahReader() {
             ) : null,
         }}
       />
-      {surah.isLoading ? <ActivityIndicator style={{ marginTop: spacing.xxl }} /> : null}
+      {surah.isLoading ? <AyahLoader /> : null}
       {surah.isError ? (
         <EmptyState
           title={t('today.apiDown')}

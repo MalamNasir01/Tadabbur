@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator } from 'react-native';
 
 import { api, ApiError } from '@/api/client';
+import { AyahLoader } from '@/components/AyahLoader';
 import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { Screen } from '@/components/Screen';
@@ -23,7 +23,7 @@ export default function StudentReportScreen() {
   return (
     <Screen edges={[]}>
       <Stack.Screen options={{ title: r.data?.student ?? t('circles.studentReport') }} />
-      {r.isLoading ? <ActivityIndicator /> : null}
+      {r.isLoading ? <AyahLoader /> : null}
       {blocked ? (
         <EmptyState title={t('circles.notSharingTitle')} body={t('circles.notSharingBody')} />
       ) : null}

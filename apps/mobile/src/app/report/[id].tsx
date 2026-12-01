@@ -3,9 +3,10 @@ import { createAudioPlayer } from 'expo-audio';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { api } from '@/api/client';
+import { AyahLoader } from '@/components/AyahLoader';
 import { Badge } from '@/components/Badge';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
@@ -53,7 +54,7 @@ export default function Report() {
   return (
     <Screen edges={[]}>
       <Stack.Screen options={{ title: t('hifz.report') }} />
-      {report.isLoading ? <ActivityIndicator /> : null}
+      {report.isLoading ? <AyahLoader /> : null}
       {report.isError ? (
         <EmptyState
           title={t('ask.failed')}

@@ -1,8 +1,9 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, ScrollView, StyleSheet } from 'react-native';
+import { ScrollView, StyleSheet } from 'react-native';
 
 import { useAyah, useCard } from '@/api/hooks';
+import { AyahLoader } from '@/components/AyahLoader';
 import { EmptyState } from '@/components/EmptyState';
 import { TadabburCard } from '@/components/TadabburCard';
 import { usePrefs } from '@/store/prefs';
@@ -19,7 +20,7 @@ export default function CardSheet() {
   const card = useCard(key, locale === 'ha' ? 'en' : 'en');
   return (
     <ScrollView style={{ backgroundColor: c.background }} contentContainerStyle={styles.body}>
-      {ayah.isLoading ? <ActivityIndicator /> : null}
+      {ayah.isLoading ? <AyahLoader /> : null}
       {ayah.isError ? <EmptyState title={t('card.notAvailable')} /> : null}
       {ayah.data ? (
         <TadabburCard ayah={ayah.data} card={card.isLoading ? undefined : (card.data ?? null)} />
