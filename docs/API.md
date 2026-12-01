@@ -59,4 +59,20 @@ Jobs: `python -m tadabbur_jobs embed_passages [--verse-keys …]` and `python -m
 
 `wss://…/v1/recite?session_id=…&token=…`: binary 16 kHz mono PCM16 frames (~250 ms) and `{type: start|stop|ping}` → `{type: ready|word|position|summary|error|pong}`. `/healthz`; `/readyz` (503 while loading, with the error if loading failed).
 
-Remaining endpoints (circles, teacher, account): CLAUDE.md §10, from M4.
+## Revision, Circles, Teacher Mode, notes (Supabase JWT) — M4
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/v1/hifz/review-queue` | due ayahs first (SM-2), with the number due now |
+| POST | `/v1/circles` | `{name}` → circle with an 8-character invite code; the creator is the teacher. Not in kid mode |
+| POST | `/v1/circles/join` | `{invite_code}`; idempotent; rate-limited |
+| GET | `/v1/circles` | my circles with role and member count |
+| GET | `/v1/circles/{id}/feed` | daily ayah, posts, assignments (with my submission state), members. Members only |
+| POST | `/v1/circles/{id}/assignments` | teacher only; `{title, ayah_start, ayah_end, due_at?}` |
+| POST | `/v1/assignments/{id}/submit` | `{session_id}`: a finished session of mine that covers the range |
+| GET | `/v1/teacher/students/{id}/report?circle_id=` | teacher of that circle, and **only while the student has `teacher_share` consent** |
+| POST | `/v1/notes/transcribe` | `{path}` in my own folder → transcript (mock: `pending_provider`) |
+
+Check-ins, teach logs, notes, consents and circle posts go through supabase-js under RLS.
+
+Remaining endpoints (account deletion/export, kid mode): CLAUDE.md §10, from M5.

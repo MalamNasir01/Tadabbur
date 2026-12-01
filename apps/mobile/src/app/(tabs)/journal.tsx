@@ -101,7 +101,10 @@ export default function Journal() {
           <View style={styles.stats}>
             <Stat value={month.data.yes} label={t('journal.didIt')} />
             <Stat value={month.data.partly} label={t('journal.partly')} />
-            <Stat value={month.data.taught} label={t('journal.taught')} />
+            <Stat
+              value={month.data.taught}
+              label={t('journal.taught', { count: month.data.taught })}
+            />
           </View>
         ) : (
           <ActivityIndicator />

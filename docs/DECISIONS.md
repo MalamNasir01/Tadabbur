@@ -62,3 +62,11 @@ Format: date · decision · reason · alternative considered.
     - Each segment re-locates its start, and words convincingly jumped over (≥ 2, never on the first segment) are skipped.
 
     These cut false flags on correct recitations from 15 to 3. Precision is 72.4% against a ≥ 90% target; the remaining errors are concentrated in very short repetitive ayahs (OPEN_ITEMS #46).
+
+## 2026-12-01: M4
+
+40. **Voice-note transcription is a mock for now.** Notes are recorded in the app and stored in a private Storage bucket, inside a folder only their owner can read or write (RLS on `storage.objects`). Real transcription of English and Hausa needs a paid speech-to-text provider (Hausa options are limited), so `/v1/notes/transcribe` returns `pending_provider` until you approve one (OPEN_ITEMS #47). Notes keep their audio, so they can be transcribed later.
+41. **Revision queue = SM-2 variant in Postgres** (`apply_session_to_reviews`). The speech service writes per-ayah results with each session, and the function updates that user's review items in the same transaction (idempotent). Quality 0–5 comes from ayah accuracy; frequent mistakes (≥ 3, fading by 20% each time) shorten the interval by 30%, and mutashabihat by 20%. The SQL lives in one place, so the API and the speech service can't disagree.
+42. **Circles rules live in the API.** The creator is the circle's teacher. Joining uses an 8-character code with no look-alike characters (0/O, 1/I) and is rate-limited against guessing. Kid-mode accounts can't create or join circles. Teachers see a student's reports and submissions **only while that student has an active `teacher_share` consent** (enforced in the API and in RLS, and revocable). Posts go through supabase-js under members-only RLS.
+43. **Account deletion can never be blocked.** Every foreign key to `auth.users` now cascades or sets null (assignments by a deleted teacher are removed; reviewer references are cleared), and a pgTAP guard fails if a future table breaks this (§5.4).
+44. **Daily reminder is a local notification**, asked for right after the user picks a time in onboarding, and switchable in Settings. Remote push (FCM/APNs) stays open (OPEN_ITEMS #19).

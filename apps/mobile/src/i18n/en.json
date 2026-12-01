@@ -212,7 +212,6 @@
     "monthTitle": "Your Quran in action this month",
     "didIt": "actions done",
     "partly": "partly",
-    "taught": "people taught",
     "iTaught": "I taught someone today",
     "taughtToast": "May Allah reward you. Counted.",
     "actions": "Your actions",
@@ -233,7 +232,9 @@
     "play": "Play note",
     "transcriptPending": "Transcript not available yet",
     "micDenied": "Microphone permission is off. You can turn it on in Settings.",
-    "noStreaks": "No streaks here: every step counts, whenever you take it."
+    "noStreaks": "No streaks here: every step counts, whenever you take it.",
+    "taught_one": "person taught",
+    "taught_other": "people taught"
   },
   "circles": {
     "youTeach": "You teach",

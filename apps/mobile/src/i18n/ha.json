@@ -212,7 +212,6 @@
     "monthTitle": "Alƙur'aninka a aikace a wannan wata",
     "didIt": "ayyukan da aka yi",
     "partly": "wani ɓangare",
-    "taught": "mutanen da aka koya",
     "iTaught": "Na koya wa wani yau",
     "taughtToast": "Allah Ya saka da alheri. An ƙirga.",
     "actions": "Ayyukanka",
@@ -233,7 +232,9 @@
     "play": "Kunna bayani",
     "transcriptPending": "Rubutun bai samu ba tukuna",
     "micDenied": "An kashe izinin makirufo. Za ka iya kunna shi a Saituna.",
-    "noStreaks": "Babu jerin kwanaki a nan: kowane mataki yana da daraja, a duk lokacin da ka ɗauka."
+    "noStreaks": "Babu jerin kwanaki a nan: kowane mataki yana da daraja, a duk lokacin da ka ɗauka.",
+    "taught_one": "mutumin da aka koya",
+    "taught_other": "mutanen da aka koya"
   },
   "circles": {
     "youTeach": "Kai ne malami",
