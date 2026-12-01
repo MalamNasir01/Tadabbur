@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { useCommit } from '@/api/user';
+import { usePrefs } from '@/store/prefs';
 import { radii, spacing, useTheme } from '@/theme';
 
 import { AskBox } from './AskBox';
@@ -39,6 +40,7 @@ export function TadabburCard({
   const [word, setWord] = useState<number | null>(null);
   const [showSources, setShowSources] = useState(false);
   const commit = useCommit();
+  const kidMode = usePrefs((s) => s.kidMode);
 
   // Number each distinct source once, in order of first use, across the whole card.
   const sources = useMemo(() => {
@@ -221,8 +223,10 @@ export function TadabburCard({
 
           {!compact ? (
             <View style={{ gap: spacing.md }}>
-              <ShareCard ayah={ayah} teachLine={card.teach?.sentences[0]?.text ?? null} />
-              <AskBox verseKey={ayah.verse_key} />
+              {!kidMode ? (
+                <ShareCard ayah={ayah} teachLine={card.teach?.sentences[0]?.text ?? null} />
+              ) : null}
+              {!kidMode ? <AskBox verseKey={ayah.verse_key} /> : null}
               <ReportIssue reflectionId={card.meaning?.id ?? card.lessons?.id} />
             </View>
           ) : null}

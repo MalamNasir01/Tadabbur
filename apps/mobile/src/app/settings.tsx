@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Switch, View } from 'react-native';
 
 import { api } from '@/api/client';
+import { AccountSection } from '@/components/AccountSection';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { Chip } from '@/components/Chip';
@@ -122,6 +123,8 @@ export default function SettingsScreen() {
           <Txt muted>{t('settings.noDownloads')}</Txt>
         )}
       </Section>
+
+      <AccountSection />
 
       <Section title={t('settings.attributions')}>
         <Txt muted>{t('settings.attributionBody')}</Txt>

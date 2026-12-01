@@ -83,6 +83,16 @@ Everything that is skipped, mocked or waiting on someone. Updated after every mi
 | 49 | Voice-note recording and the daily reminder need a phone (Expo Go) or a normal browser to test; the in-app browser pane blocks the microphone | You | Try on your phone |
 | 50 | Circle moderation (report or remove a post, leave a circle, teacher removes a member) | Claude | M5 |
 
+## 🆕 Added in M5
+
+| # | Item | Owner | Notes |
+|---|---|---|---|
+| 51 | **Confirm analytics are opt-in** (CLAUDE.md says opt-out; DECISIONS #46 chose opt-in for GDPR/NDPA safety) | You | One-line change if you prefer opt-out |
+| 52 | Legal review of `docs/store/privacy-policy.md` and `terms.md`; host them, plus `/delete-account`, on your domain | You + counsel | Required for store listings |
+| 53 | **Test builds:** `eas build --profile preview` (iOS + Android) needs your Expo login (#6) and uses EAS build credits: your OK first. Then the dev build unlocks live Recite on phones (#41), Sentry and remote push | You | Commands in `docs/RELEASE.md` |
+| 54 | Manual VoiceOver and TalkBack pass on a real device (onboarding → card → commit). The static check passes: every control has a role, and every input a label | You / tester | Needs a phone |
+| 55 | Verified parental consent (beyond the grown-up check) if listing in Apple Kids or Google Families (#26) | You | Decide before submission |
+
 ## 📋 Before production traffic
 
 | # | Item |

@@ -283,9 +283,51 @@
     "submissions": "Ayyukan da aka mika",
     "frequentMistakes": "Kurakuran da aka saba",
     "submitToTeacher": "Mika wa malami",
-    "submittedToast": "An aika wa malaminka."
+    "submittedToast": "An aika wa malaminka.",
+    "kidModeTitle": "An kashe Da'irori a yanayin yara",
+    "kidModeBody": "Iyaye za su iya kashe yanayin yara a Saituna."
   },
   "reminder": {
     "daily": "Ayar yau ta shirya. 'Yan mintuna na tunani."
+  },
+  "account": {
+    "title": "Asusunka",
+    "guestBody": "Kana amfani da Tadabbur a matsayin baƙo. Ƙara imel ɗinka don adana ci gabanka a kowace na'ura; babu abin da zai ɓace.",
+    "email": "Imel",
+    "saveProgress": "Adana ci gabana",
+    "checkEmail": "Duba imel ɗinka don tabbatarwa. Ci gabanka yana nan yadda yake.",
+    "otherSignIn": "Shiga da Apple, Google ko waya na zuwa tare da fitowar manhaja a shaguna.",
+    "signedInAs": "An shiga a matsayin {{email}}",
+    "displayName": "Sunan da za a nuna",
+    "displayNameHint": "Za a nuna wa da'irorinka",
+    "saveName": "Adana suna",
+    "nameSaved": "An adana suna.",
+    "privacy": "Sirri da izini",
+    "consent": {
+      "analytics": "Taimaka inganta Tadabbur",
+      "analyticsHint": "Ƙididdigar amfani ba tare da suna ba. Babu suna, imel ko naɗaɗɗen sauti. A kashe a yanayin yara.",
+      "saveAudio": "Adana naɗaɗɗen karatuna",
+      "saveAudioHint": "Don ka saurari kurakuranka. A kashe tun farko.",
+      "donateAudio": "Bayar da naɗaɗɗen sauti don bincike",
+      "donateAudioHint": "Yana taimaka wa mai ganewa ya fahimci muryoyi da yawa. Daban da adanawa; ana iya janyewa.",
+      "teacherShare": "Raba rahotannin karatu da malamaina",
+      "teacherShareHint": "Malaman da'irorinka suna ganin makinka da kurakuran da ka saba."
+    },
+    "kidMode": "Yanayin yara",
+    "kidModeBody": "Don yara: babu da'irori, babu tambayoyi ga AI, babu rabawa, babu ƙididdiga. Iyaye ne ke tabbatarwa.",
+    "kidOnButton": "Kunna yanayin yara",
+    "kidOffButton": "Kashe yanayin yara (tabbatarwar babba)",
+    "parentGate": "Manya: nawa ne {{a}} × {{b}}?",
+    "parentConfirm": "Tabbatar a matsayin iyaye",
+    "kidOn": "An kunna yanayin yara.",
+    "kidOff": "An kashe yanayin yara.",
+    "yourData": "Bayananka",
+    "export": "Sauke bayanaina (JSON)",
+    "delete": "Goge asusuna",
+    "deleteConfirm": "Wannan zai goge asusunka, kundin aiki, tarihin karatu, rubuce-rubucen da'ira da bayanan murya har abada. Ba za a iya dawowa ba.",
+    "deleteForever": "Goge har abada",
+    "deleted": "An goge asusunka da bayananka.",
+    "deleteFailed": "Gogewa ta gaza. Ba a cire komai ba; da fatan ka sake gwadawa.",
+    "deleteWeb": "Hakanan za ka iya goge asusunka a yanar gizo: tadabbur.app/delete-account"
   }
 }

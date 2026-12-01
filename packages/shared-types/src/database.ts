@@ -1353,6 +1353,7 @@ export type Database = {
       has_consent: { Args: { kind: string; uid: string }; Returns: boolean };
       has_role: { Args: { wanted: string }; Returns: boolean };
       is_circle_member: { Args: { circle: string; wanted_role?: string }; Returns: boolean };
+      is_kid: { Args: { uid: string }; Returns: boolean };
       srs_quality: { Args: { correct: number; total: number }; Returns: number };
     };
     Enums: {

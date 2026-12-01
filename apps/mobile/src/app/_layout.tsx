@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { ToastHost } from '@/components/Toast';
+import { supabase } from '@/lib/supabase';
 import { usePrefs } from '@/store/prefs';
 import { useTheme, useThemeName } from '@/theme';
 import { fontAssets } from '@/theme/fonts';
@@ -37,6 +38,19 @@ export default function RootLayout() {
   useEffect(() => {
     if (i18n.language !== locale) void i18n.changeLanguage(locale);
   }, [i18n, locale]);
+
+  useEffect(() => {
+    // The server is the source of truth for kid mode; mirror it locally for the UI.
+    void supabase.auth.getSession().then(async ({ data }) => {
+      if (!data.session) return;
+      const { data: p } = await supabase
+        .from('profiles')
+        .select('kid_mode')
+        .eq('id', data.session.user.id)
+        .single();
+      if (p) usePrefs.getState().set({ kidMode: !!p.kid_mode });
+    });
+  }, []);
 
   const ready = fontsLoaded && hydrated;
   useEffect(() => {

@@ -283,9 +283,51 @@
     "submissions": "Assignments submitted",
     "frequentMistakes": "Frequent mistakes",
     "submitToTeacher": "Submit to teacher",
-    "submittedToast": "Sent to your teacher."
+    "submittedToast": "Sent to your teacher.",
+    "kidModeTitle": "Circles are off in kid mode",
+    "kidModeBody": "A parent can turn kid mode off in Settings."
   },
   "reminder": {
     "daily": "Your ayah for today is ready. A few minutes of reflection."
+  },
+  "account": {
+    "title": "Your account",
+    "guestBody": "You're using Tadabbur as a guest. Add your email to keep your progress on any device; nothing you've done is lost.",
+    "email": "Email",
+    "saveProgress": "Save my progress",
+    "checkEmail": "Check your email to confirm. Your progress stays as it is.",
+    "otherSignIn": "Sign in with Apple, Google or phone arrives with the store release.",
+    "signedInAs": "Signed in as {{email}}",
+    "displayName": "Display name",
+    "displayNameHint": "Shown to your circles",
+    "saveName": "Save name",
+    "nameSaved": "Name saved.",
+    "privacy": "Privacy and consents",
+    "consent": {
+      "analytics": "Help improve Tadabbur",
+      "analyticsHint": "Anonymous usage counts. No names, emails or recordings. Off in kid mode.",
+      "saveAudio": "Save my recitation recordings",
+      "saveAudioHint": "So you can listen back to your mistakes. Off by default.",
+      "donateAudio": "Donate recordings for research",
+      "donateAudioHint": "Helps the recogniser understand more voices. Separate from saving; revocable.",
+      "teacherShare": "Share recitation reports with my teachers",
+      "teacherShareHint": "Teachers of your circles see your scores and frequent mistakes."
+    },
+    "kidMode": "Kid mode",
+    "kidModeBody": "For children: no circles, no questions to the AI, no sharing, no analytics. A parent confirms.",
+    "kidOnButton": "Turn on kid mode",
+    "kidOffButton": "Turn off kid mode (grown-up check)",
+    "parentGate": "Grown-ups: what is {{a}} × {{b}}?",
+    "parentConfirm": "Confirm as parent",
+    "kidOn": "Kid mode is on.",
+    "kidOff": "Kid mode is off.",
+    "yourData": "Your data",
+    "export": "Download my data (JSON)",
+    "delete": "Delete my account",
+    "deleteConfirm": "This permanently deletes your account, journal, recitation history, circle posts and voice notes. It cannot be undone.",
+    "deleteForever": "Delete permanently",
+    "deleted": "Your account and data were deleted.",
+    "deleteFailed": "Deletion failed. Nothing was removed; please try again.",
+    "deleteWeb": "You can also delete your account on the web: tadabbur.app/delete-account"
   }
 }

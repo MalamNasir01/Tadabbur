@@ -1,7 +1,7 @@
 -- pgTAP: SM-2 revision, consent-gated teacher access, private storage folders, teach log.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(11);
+select plan(13);
 
 -- Guard: account deletion (§5.4) can never be blocked by a row that points at the user.
 select is_empty(
@@ -71,6 +71,19 @@ reset role;
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000c1","role":"authenticated"}', true);
 select is_empty($$ select 1 from public.teach_logs $$, 'teach logs are private');
+reset role;
+
+-- Kid mode, enforced by the database
+update public.profiles set kid_mode = true where id = '00000000-0000-0000-0000-0000000000c1';
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000c1","role":"authenticated"}', true);
+select throws_ok(
+  $$ insert into public.circle_posts (circle_id, user_id, body)
+     values ('00000000-0000-0000-0000-00000000c1c2', '00000000-0000-0000-0000-0000000000c1', 'hi') $$,
+  '42501', null, 'a kid-mode account cannot post in a circle');
+select throws_ok(
+  $$ insert into public.consents (user_id, type) values ('00000000-0000-0000-0000-0000000000c1', 'donate_audio') $$,
+  '42501', null, 'a kid-mode account cannot donate recordings');
 reset role;
 
 select * from finish();
