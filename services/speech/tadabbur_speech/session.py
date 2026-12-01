@@ -287,8 +287,14 @@ class Session:
             }
             for e in self.extras
         ]
+        per_ayah: dict[str, dict[str, int]] = {}
+        for i, d in self.decided.items():
+            a = per_ayah.setdefault(self.expected[i].verse_key, {"total": 0, "correct": 0})
+            a["total"] += 1
+            a["correct"] += d.status == "correct"
         return {
             "type": "summary",
+            "per_ayah": per_ayah,  # feeds the revision queue (SM-2)
             "accuracy": round(100 * correct / total, 1) if total else 0.0,
             "words_total": total,
             "words_correct": correct,

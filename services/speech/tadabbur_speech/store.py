@@ -1,6 +1,7 @@
 """Session persistence. Mistakes and the summary are saved; audio never is (unless the user
 opted in, which the app handles separately via Storage, M5)."""
 
+import json
 from typing import Any, Protocol
 from uuid import UUID
 
@@ -54,12 +55,14 @@ class PgStore:
         async with self._e.begin() as c:
             await c.execute(
                 text("""update public.recitation_sessions set ended_at = now(), accuracy = :acc,
-                        model_version = :mv, words_total = :t, words_correct = :ok where id = :id"""),
+                        model_version = :mv, words_total = :t, words_correct = :ok,
+                        ayah_stats = cast(:stats as jsonb) where id = :id"""),
                 {
                     "acc": summary["accuracy"],
                     "mv": model_version,
                     "t": summary["words_total"],
                     "ok": summary["words_correct"],
+                    "stats": json.dumps(summary.get("per_ayah") or {}),
                     "id": session_id,
                 },
             )
@@ -77,3 +80,5 @@ class PgStore:
                         "c": m["confidence"],
                     },
                 )
+            # Revision queue: weak ayahs come back sooner (SM-2, migration 20261201050000).
+            await c.execute(text("select public.apply_session_to_reviews(:s)"), {"s": session_id})

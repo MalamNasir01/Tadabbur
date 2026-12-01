@@ -118,6 +118,54 @@ export interface SessionReport {
   weakest_ayah: string | null;
 }
 
+export interface ReviewQueue {
+  due_count: number;
+  items: {
+    verse_key: string;
+    due_at: string;
+    interval_days: number;
+    last_result: number | null;
+    mistake_weight: number;
+  }[];
+}
+
+export interface Circle {
+  id: string;
+  name: string;
+  invite_code: string;
+  role: 'teacher' | 'member' | 'parent';
+  members: number;
+}
+
+export interface CircleFeed {
+  circle: Circle;
+  daily_ayah: string | null;
+  posts: {
+    id: string;
+    author: string;
+    mine: boolean;
+    body: string;
+    verse_key: string | null;
+    created_at: string;
+  }[];
+  assignments: {
+    id: string;
+    title: string;
+    ayah_start: string;
+    ayah_end: string;
+    due_at: string | null;
+    submitted: boolean;
+  }[];
+  members: { user_id: string; name: string; role: string; shares_reports: boolean }[];
+}
+
+export interface StudentReport {
+  student: string;
+  sessions: { ayah_start: string; ayah_end: string; accuracy: number | null; started_at: string }[];
+  submissions: { title: string; accuracy: number | null; submitted_at: string }[];
+  frequent_mistakes: { verse_key: string; word: string; count: number }[];
+}
+
 export const api = {
   meta: () =>
     get<{ mock_mode: boolean; sample_label: string | null; attribution: string }>('/v1/meta'),
@@ -146,4 +194,21 @@ export const api = {
       plan_id: planId ?? null,
     }),
   report: (id: string) => getAuthed<SessionReport>(`/v1/hifz/sessions/${id}`),
+  reviewQueue: () => getAuthed<ReviewQueue>('/v1/hifz/review-queue'),
+  circles: () => getAuthed<Circle[]>('/v1/circles'),
+  createCircle: (name: string) => post<Circle>('/v1/circles', { name }),
+  joinCircle: (code: string) => post<Circle>('/v1/circles/join', { invite_code: code }),
+  feed: (id: string) => getAuthed<CircleFeed>(`/v1/circles/${id}/feed`),
+  createAssignment: (id: string, title: string, start: string, end: string) =>
+    post<{ id: string }>(`/v1/circles/${id}/assignments`, {
+      title,
+      ayah_start: start,
+      ayah_end: end,
+    }),
+  submitAssignment: (id: string, sessionId: string) =>
+    post<{ status: string }>(`/v1/assignments/${id}/submit`, { session_id: sessionId }),
+  studentReport: (studentId: string, circleId: string) =>
+    getAuthed<StudentReport>(`/v1/teacher/students/${studentId}/report?circle_id=${circleId}`),
+  transcribe: (path: string) =>
+    post<{ transcript: string | null; status: string }>('/v1/notes/transcribe', { path }),
 };

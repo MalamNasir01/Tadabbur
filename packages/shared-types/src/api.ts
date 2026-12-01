@@ -263,6 +263,147 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/v1/hifz/review-queue': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Review Queue */
+    get: operations['review_queue_v1_hifz_review_queue_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/circles': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** My Circles */
+    get: operations['my_circles_v1_circles_get'];
+    put?: never;
+    /** Create Circle */
+    post: operations['create_circle_v1_circles_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/circles/join': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Join Circle */
+    post: operations['join_circle_v1_circles_join_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/circles/{cid}/feed': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Feed */
+    get: operations['feed_v1_circles__cid__feed_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/circles/{cid}/assignments': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Create Assignment */
+    post: operations['create_assignment_v1_circles__cid__assignments_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/assignments/{aid}/submit': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Submit */
+    post: operations['submit_v1_assignments__aid__submit_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/teacher/students/{sid}/report': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Student Report */
+    get: operations['student_report_v1_teacher_students__sid__report_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/notes/transcribe': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Transcribe
+     * @description Voice note → transcript. Mock until a speech-to-text provider for English and Hausa is
+     *     approved (DECISIONS #40): the note is kept and can be transcribed later.
+     */
+    post: operations['transcribe_v1_notes_transcribe_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/healthz': {
     parameters: {
       query?: never;
@@ -516,6 +657,35 @@ export interface components {
       /** Source Name */
       source_name: string;
     };
+    /** AssignmentIn */
+    AssignmentIn: {
+      /** Title */
+      title: string;
+      /** Ayah Start */
+      ayah_start: string;
+      /** Ayah End */
+      ayah_end: string;
+      /** Due At */
+      due_at?: string | null;
+    };
+    /** AssignmentOut */
+    AssignmentOut: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Title */
+      title: string;
+      /** Ayah Start */
+      ayah_start: string;
+      /** Ayah End */
+      ayah_end: string;
+      /** Due At */
+      due_at: string | null;
+      /** Submitted */
+      submitted: boolean;
+    };
     /** AyahOut */
     AyahOut: {
       /** Verse Key */
@@ -556,6 +726,27 @@ export interface components {
       commit_action: components['schemas']['ActionOut'] | null;
       /** Videos */
       videos: components['schemas']['VideoOut'][];
+    };
+    /** CircleIn */
+    CircleIn: {
+      /** Name */
+      name: string;
+    };
+    /** CircleOut */
+    CircleOut: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Name */
+      name: string;
+      /** Invite Code */
+      invite_code: string;
+      /** Role */
+      role: string;
+      /** Members */
+      members: number;
     };
     /** CitationOut */
     CitationOut: {
@@ -641,6 +832,18 @@ export interface components {
       /** Comment */
       comment?: string | null;
     };
+    /** FeedOut */
+    FeedOut: {
+      circle: components['schemas']['CircleOut'];
+      /** Daily Ayah */
+      daily_ayah: string | null;
+      /** Posts */
+      posts: components['schemas']['PostOut'][];
+      /** Assignments */
+      assignments: components['schemas']['AssignmentOut'][];
+      /** Members */
+      members: components['schemas']['MemberOut'][];
+    };
     /** FrequentMistake */
     FrequentMistake: {
       /** Verse Key */
@@ -669,12 +872,31 @@ export interface components {
        */
       changed_at: string;
     };
+    /** JoinIn */
+    JoinIn: {
+      /** Invite Code */
+      invite_code: string;
+    };
     /** LayerOut */
     LayerOut: {
       /** Id */
       id?: number | null;
       /** Sentences */
       sentences: components['schemas']['SentenceOut'][];
+    };
+    /** MemberOut */
+    MemberOut: {
+      /**
+       * User Id
+       * Format: uuid
+       */
+      user_id: string;
+      /** Name */
+      name: string;
+      /** Role */
+      role: string;
+      /** Shares Reports */
+      shares_reports: boolean;
     };
     /** MistakeOut */
     MistakeOut: {
@@ -738,6 +960,27 @@ export interface components {
       /** Best Accuracy */
       best_accuracy: number | null;
     };
+    /** PostOut */
+    PostOut: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Author */
+      author: string;
+      /** Mine */
+      mine: boolean;
+      /** Body */
+      body: string;
+      /** Verse Key */
+      verse_key: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+    };
     /** QueueItem */
     QueueItem: {
       /** Verse Key */
@@ -761,6 +1004,29 @@ export interface components {
        * Format: date-time
        */
       updated_at: string;
+    };
+    /** ReviewItem */
+    ReviewItem: {
+      /** Verse Key */
+      verse_key: string;
+      /**
+       * Due At
+       * Format: date-time
+       */
+      due_at: string;
+      /** Interval Days */
+      interval_days: number;
+      /** Last Result */
+      last_result: number | null;
+      /** Mistake Weight */
+      mistake_weight: number;
+    };
+    /** ReviewQueue */
+    ReviewQueue: {
+      /** Due Count */
+      due_count: number;
+      /** Items */
+      items: components['schemas']['ReviewItem'][];
     };
     /** SearchHit */
     SearchHit: {
@@ -815,6 +1081,43 @@ export interface components {
       /** Ws Url */
       ws_url: string | null;
     };
+    /** StudentReport */
+    StudentReport: {
+      /** Student */
+      student: string;
+      /** Sessions */
+      sessions: components['schemas']['StudentSession'][];
+      /** Submissions */
+      submissions: {
+        [key: string]: unknown;
+      }[];
+      /** Frequent Mistakes */
+      frequent_mistakes: {
+        [key: string]: unknown;
+      }[];
+    };
+    /** StudentSession */
+    StudentSession: {
+      /** Ayah Start */
+      ayah_start: string;
+      /** Ayah End */
+      ayah_end: string;
+      /** Accuracy */
+      accuracy: number | null;
+      /**
+       * Started At
+       * Format: date-time
+       */
+      started_at: string;
+    };
+    /** SubmitIn */
+    SubmitIn: {
+      /**
+       * Session Id
+       * Format: uuid
+       */
+      session_id: string;
+    };
     /** SurahDetailOut */
     SurahDetailOut: {
       /** Number */
@@ -854,6 +1157,18 @@ export interface components {
       bismillah_pre: boolean;
       /** Available Ayahs */
       available_ayahs: number;
+    };
+    /** TranscribeIn */
+    TranscribeIn: {
+      /** Path */
+      path: string;
+    };
+    /** TranscribeOut */
+    TranscribeOut: {
+      /** Transcript */
+      transcript: string | null;
+      /** Status */
+      status: string;
     };
     /** TranslationOut */
     TranslationOut: {
@@ -1458,6 +1773,281 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['FrequentMistake'][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  review_queue_v1_hifz_review_queue_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ReviewQueue'];
+        };
+      };
+    };
+  };
+  my_circles_v1_circles_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CircleOut'][];
+        };
+      };
+    };
+  };
+  create_circle_v1_circles_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CircleIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CircleOut'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  join_circle_v1_circles_join_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['JoinIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CircleOut'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  feed_v1_circles__cid__feed_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        cid: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['FeedOut'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  create_assignment_v1_circles__cid__assignments_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        cid: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AssignmentIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AssignmentOut'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  submit_v1_assignments__aid__submit_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        aid: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SubmitIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            [key: string]: string;
+          };
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  student_report_v1_teacher_students__sid__report_get: {
+    parameters: {
+      query: {
+        circle_id: string;
+      };
+      header?: never;
+      path: {
+        sid: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['StudentReport'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  transcribe_v1_notes_transcribe_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['TranscribeIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['TranscribeOut'];
         };
       };
       /** @description Validation Error */

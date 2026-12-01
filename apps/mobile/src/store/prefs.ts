@@ -17,6 +17,7 @@ export interface Prefs {
   quranFontSize: number; // 26–48 (§12.3)
   showHausa: boolean; // show the Hausa translation alongside English
   lowData: boolean;
+  dailyReminder: boolean;
   bookmarks: string[]; // verse keys; synced to Supabase once sign-in lands (M5)
 }
 
@@ -36,6 +37,7 @@ export const DEFAULT_PREFS: Prefs = {
   quranFontSize: 28,
   showHausa: false,
   lowData: false,
+  dailyReminder: false,
   bookmarks: [],
 };
 

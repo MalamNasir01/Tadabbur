@@ -25,3 +25,33 @@ export async function scheduleActionReminder(text: string, at: Date): Promise<bo
   });
   return true;
 }
+
+const DAILY_ID = 'tadabbur-daily-ayah';
+
+/**
+ * One gentle daily reminder at the time the user chose in onboarding (after Fajr, before
+ * sleep…). Rescheduled whenever the time changes; local, so it works without push credentials.
+ */
+export async function scheduleDailyReminder(hhmm: string, body: string): Promise<boolean> {
+  if (Platform.OS === 'web') return false;
+  const perm = await Notifications.getPermissionsAsync();
+  const granted = perm.granted || (await Notifications.requestPermissionsAsync()).granted;
+  if (!granted) return false;
+  await Notifications.cancelScheduledNotificationAsync(DAILY_ID).catch(() => undefined);
+  const [hour, minute] = hhmm.split(':').map(Number);
+  await Notifications.scheduleNotificationAsync({
+    identifier: DAILY_ID,
+    content: { title: 'Tadabbur', body, data: { kind: 'daily' } },
+    trigger: {
+      type: Notifications.SchedulableTriggerInputTypes.DAILY,
+      hour: hour ?? 6,
+      minute: minute ?? 0,
+    },
+  });
+  return true;
+}
+
+export async function cancelDailyReminder(): Promise<void> {
+  if (Platform.OS === 'web') return;
+  await Notifications.cancelScheduledNotificationAsync(DAILY_ID).catch(() => undefined);
+}

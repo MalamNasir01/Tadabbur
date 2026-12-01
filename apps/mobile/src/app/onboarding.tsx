@@ -12,6 +12,7 @@ import { QuranText } from '@/components/QuranText';
 import { SampleBanner } from '@/components/SampleBanner';
 import { TadabburCard } from '@/components/TadabburCard';
 import { Txt } from '@/components/Txt';
+import { scheduleDailyReminder } from '@/lib/reminders';
 import { type Goal, usePrefs, type UiLocale } from '@/store/prefs';
 import { spacing, useTheme } from '@/theme';
 
@@ -34,7 +35,15 @@ export default function Onboarding() {
     prefs.set({ onboarded: true });
     router.replace('/');
   };
-  const next = () => (i < STEPS.length - 1 ? setI(i + 1) : finish());
+  const finishWithReminder = async () => {
+    // Asked here, right after the user picked a time: contextual, never at cold start.
+    const on = await scheduleDailyReminder(prefs.reminderTime, t('reminder.daily')).catch(
+      () => false,
+    );
+    prefs.set({ dailyReminder: on });
+    finish();
+  };
+  const next = () => (i < STEPS.length - 1 ? setI(i + 1) : void finishWithReminder());
 
   return (
     <SafeAreaView style={[styles.root, { backgroundColor: c.background }]}>

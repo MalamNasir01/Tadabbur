@@ -74,6 +74,15 @@ Everything that is skipped, mocked or waiting on someone. Updated after every mi
 | 46 | **Recitation precision 72.4% vs ≥ 90% target** (ml/eval Results v1). Errors are concentrated in very short repetitive ayahs (An-Nas). Next: word-level timestamps, beam search / larger Quran model (NeMo, M6), GPU 1 s step, richer eval set (#42). The UI already errs on the side of not flagging | Claude | Before launch (acceptance criterion §15) |
 | 45 | Saving recordings (opt-in `save_audio`) and "Play my recitation" in mistake detail | Claude | M5, with consents |
 
+## 🆕 Added in M4
+
+| # | Item | Owner | Notes |
+|---|---|---|---|
+| 47 | **Speech-to-text provider for voice notes** (English + Hausa). Needs your OK: it's a paid API. Notes are stored now and can be transcribed later | You | Mock returns "pending" |
+| 48 | Display names: guests show as "Member" in circles until sign-up and profile names arrive (M5) | Claude | M5 |
+| 49 | Voice-note recording and the daily reminder need a phone (Expo Go) or a normal browser to test; the in-app browser pane blocks the microphone | You | Try on your phone |
+| 50 | Circle moderation (report or remove a post, leave a circle, teacher removes a member) | Claude | M5 |
+
 ## 📋 Before production traffic
 
 | # | Item |
