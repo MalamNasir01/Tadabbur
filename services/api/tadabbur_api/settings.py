@@ -1,0 +1,30 @@
+from functools import lru_cache
+from typing import Literal
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    mock_mode: bool = True
+    app_env: Literal["local", "dev", "prod"] = "local"
+    database_url: str = "postgresql+asyncpg://postgres:postgres@127.0.0.1:54322/postgres"
+    supabase_url: str = "http://127.0.0.1:54321"
+    supabase_jwt_secret: str = ""
+    qf_env: Literal["prelive", "production"] = "prelive"
+    qf_client_id: str = ""
+    qf_client_secret: str = ""
+
+    def assert_safe(self) -> None:
+        """Refuse to start in prod with mocks on or required secrets missing."""
+        if self.app_env == "prod":
+            if self.mock_mode:
+                raise RuntimeError("MOCK_MODE must be false in prod")
+            if not self.supabase_jwt_secret:
+                raise RuntimeError("SUPABASE_JWT_SECRET is required in prod")
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

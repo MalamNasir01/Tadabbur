@@ -1,0 +1,27 @@
+{
+  "name": "tadabbur",
+  "private": true,
+  "packageManager": "pnpm@11.1.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "lint": "pnpm -r --if-present lint",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm -r --if-present test && vitest run scripts",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "scan:youtube": "bash scripts/scan-media-downloaders.sh",
+    "scan:bundle": "node scripts/scan-bundle.mjs apps/mobile/dist",
+    "py:lint": "uv run ruff check . && uv run ruff format --check .",
+    "py:typecheck": "uv run mypy",
+    "py:test": "uv run pytest",
+    "dev:services": "bash scripts/dev-services.sh"
+  },
+  "devDependencies": {
+    "prettier": "^3.6.2",
+    "supabase": "^3.4.0",
+    "typescript": "~5.9.3",
+    "vitest": "^3.2.4"
+  }
+}

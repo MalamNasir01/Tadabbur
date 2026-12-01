@@ -7,7 +7,7 @@ Everything that is skipped, mocked or waiting on someone. Updated after every mi
 | # | Item | Owner | Notes |
 |---|---|---|---|
 | 1 | **Revoke the exposed NVIDIA API key** and create a new one | You | The key was pasted into chat on 2026-12-01, so treat it as compromised. Revoke it at build.nvidia.com → API Keys. Put the new key only in `services/reflection/.env` |
-| 2 | Create a **separate Google Cloud project for Tadabbur** | You | The screenshots showed `propabridge-prod`, which belongs to another product. Tadabbur needs its own project, billing link and budget alert |
+| 2 | Set a **Tadabbur budget alert** (label `app=tadabbur`) on the shared `propabridge-prod` billing account. Separately, check why that project's cost rose 2,187% in 7 days | You | Must exist before the first GPU deploy (M3) |
 
 ## ⏳ Waiting on you (needed for M0/M1)
 
@@ -15,7 +15,7 @@ Everything that is skipped, mocked or waiting on someone. Updated after every mi
 |---|---|---|---|
 | 3 | Bundle ID (needs a domain you own) | M5 (store); placeholder `com.example.tadabbur` until then | Yes |
 | 4 | Supabase dev/prod project refs; Supabase CLI installed + logged in | M1 hosted dev. Local `supabase start` works without them | Yes (local) |
-| 5 | Tadabbur GCP project ID, billing on, budget alert, gcloud auth done | M3 (first Cloud Run deploy) | Yes |
+| 5 | Enable `cloudtasks.googleapis.com` on the shared project (needs your OK) | M2 | Yes |
 | 6 | Expo username + `eas login` | M1 (dev builds) | — |
 | 7 | Confirm the NVIDIA model IDs with your **new** key: `curl https://integrate.api.nvidia.com/v1/models -H "Authorization: Bearer $NVIDIA_API_KEY"`. The public (no-key) list does **not** show `nemotron-3-super-120b-a12b` or `nemotron-3-embed-1b` | M2 | Yes |
 | 8 | Hugging Face token | M3 | Yes |

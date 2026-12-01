@@ -45,10 +45,10 @@ Feedback colours are unchanged from CLAUDE.md §12.3. Each one is always paired 
 | Local development database | `supabase start` (Docker), needs no hosted project | ✅ |
 | Auth providers | Google, Apple, phone OTP, anonymous (upgradeable) | ✅ |
 | SMS provider for phone OTP | Mock OTP in dev. Twilio and Termii to be compared | 🧪 |
-| Google Cloud project ID | `<tadabbur-prod project ID>`. Must be a **new, Tadabbur-only** project | ⏳ |
-| Billing + budget alert | `<on>`; budget alert at 50/90/100% before any GPU deploy | ⏳ |
+| Google Cloud project | `propabridge-prod`, ID `studio-6084005125-75144`, shared with Propabridge (DECISIONS #7). Resources prefixed `tadabbur-`, labelled `app=tadabbur` | ✅ |
+| Billing + budget alert | Billing on (shared account). Tadabbur budget alert filtered on label `app=tadabbur`, set up before any GPU deploy | ⏳ |
 | Cloud Run region | `europe-west1` (Belgium; L4 GPUs). Backup `europe-west4` | ✅ |
-| gcloud authentication | You run `gcloud auth login` + `gcloud auth application-default login` | ⏳ |
+| gcloud authentication | Done (CLI signed in, project set) | ✅ |
 | Infrastructure as code | Terraform (`infra/`) | ✅ |
 | GitHub repo | `https://github.com/MalamNasir01/Tadabbur` (empty at Step 0) | ✅ |
 | CI | GitHub Actions | ✅ |

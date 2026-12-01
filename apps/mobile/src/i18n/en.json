@@ -1,0 +1,12 @@
+{
+  "tabs": {
+    "today": "Today",
+    "quran": "Quran",
+    "hifz": "Hifz",
+    "journal": "Journal",
+    "circles": "Circles"
+  },
+  "sample": "SAMPLE — NOT SCHOLAR-REVIEWED",
+  "comingSoon": "Coming in a later milestone.",
+  "attribution": "Quran data provided by Quran Foundation"
+}
