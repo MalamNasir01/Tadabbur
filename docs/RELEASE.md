@@ -20,3 +20,31 @@ Filled in during M5. EAS profiles: `development`, `preview` (internal testing), 
 - screenshots per `docs/store/listing-en.md`;
 - Hausa listing reviewed (#27);
 - `MOCK_MODE=false` and **no SAMPLE content** in the production database.
+
+## Cloud deployment: tadabbur-dev (first done 2026-12-01)
+
+Everything is labelled `app=tadabbur`, in project `studio-6084005125-75144`, region `europe-west1`.
+Each command below costs money or changes the live system, so run it only with the product owner's OK.
+
+| Piece | Where |
+|---|---|
+| Database | Supabase `tadabbur-dev` (`giusjagvyesscwrylujo`, eu-central-1); services log in as `tadabbur_svc` via the pooler |
+| API | `https://tadabbur-api-480235407496.europe-west1.run.app` |
+| AI (reflection) | `https://tadabbur-reflection-480235407496.europe-west1.run.app` (called by the API with `X-Internal-Token`) |
+| Speech | `wss://tadabbur-speech-480235407496.europe-west1.run.app/v1/recite` (Whisper on CPU, DECISIONS #54) |
+| Images | Artifact Registry `europe-west1-docker.pkg.dev/studio-6084005125-75144/tadabbur/{api,reflection,speech-cpu}` |
+| Secrets | `tadabbur-database-url`, `-internal-token`, `-speech-token-secret`, `-nvidia-api-key`, `-supabase-secret-key` (each service account reads only its own) |
+
+```bash
+# 1. Database: new migrations only (no seeds)
+pnpm exec supabase db push --remote --yes
+# 2. Build all images in Cloud Build
+gcloud builds submit --config infra/cloudbuild.yaml --region europe-west1 .
+# 3. Roll out a new image (env and secrets stay as they are)
+gcloud run deploy tadabbur-api --region europe-west1 --image europe-west1-docker.pkg.dev/studio-6084005125-75144/tadabbur/api:manual
+# 4. Android test build (APK) pointing at these services: profile "preview" in apps/mobile/eas.json
+cd apps/mobile && npx eas-cli build -p android --profile preview
+```
+
+Content jobs run from a laptop against the hosted database (`DATABASE_URL` read from Secret Manager, never typed):
+`embed_passages`, then `draft_reflections --surah N`. Drafts go to the review queue, and **nothing appears in the app until a reviewer approves and publishes it.**

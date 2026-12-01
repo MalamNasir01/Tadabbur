@@ -1,0 +1,3 @@
+# Upload for Cloud Build follows .dockerignore rules (no secrets, no node_modules).
+#!include:.dockerignore
+.git

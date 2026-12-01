@@ -30,7 +30,7 @@ async def retrieve(
             f"""select p.id, s.type, s.name, p.text, p.grading, p.ref
                 from public.passages p join public.sources s on s.id = p.source_id
                 where p.ayah_start_id <= :aid and p.ayah_end_id >= :aid and {_ALLOWED}
-                order by p.embedding <=> cast(:qv as extensions.halfvec) nulls last, p.id
+                order by p.embedding operator(extensions.<=>) cast(:qv as extensions.halfvec) nulls last, p.id
                 limit :k"""
         ),
         {"aid": ayah_id, "qv": _vec(qv), "k": k, "allow_sample": allow_sample},

@@ -1,28 +1,48 @@
 {
-  "cli": { "version": ">= 16.0.0", "appVersionSource": "remote" },
+  "cli": {
+    "version": ">= 16.0.0",
+    "appVersionSource": "remote"
+  },
   "build": {
     "development": {
       "developmentClient": true,
       "distribution": "internal",
       "channel": "development",
-      "env": { "EXPO_PUBLIC_MOCK_MODE": "true" }
+      "env": {
+        "EXPO_PUBLIC_MOCK_MODE": "true"
+      }
     },
     "preview": {
       "distribution": "internal",
       "channel": "preview",
-      "android": { "buildType": "apk" },
-      "env": { "EXPO_PUBLIC_MOCK_MODE": "false" }
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_MOCK_MODE": "false",
+        "EXPO_PUBLIC_API_URL": "https://tadabbur-api-480235407496.europe-west1.run.app",
+        "EXPO_PUBLIC_SUPABASE_URL": "https://giusjagvyesscwrylujo.supabase.co"
+      },
+      "environment": "preview"
     },
     "production": {
       "channel": "production",
       "autoIncrement": true,
-      "env": { "EXPO_PUBLIC_MOCK_MODE": "false" }
+      "env": {
+        "EXPO_PUBLIC_MOCK_MODE": "false"
+      }
     }
   },
   "submit": {
     "production": {
-      "ios": { "ascAppId": "SET_ME_ASC_APP_ID", "appleTeamId": "SET_ME_TEAM_ID" },
-      "android": { "track": "internal", "serviceAccountKeyPath": "SET_ME_OUTSIDE_THE_REPO.json" }
+      "ios": {
+        "ascAppId": "SET_ME_ASC_APP_ID",
+        "appleTeamId": "SET_ME_TEAM_ID"
+      },
+      "android": {
+        "track": "internal",
+        "serviceAccountKeyPath": "SET_ME_OUTSIDE_THE_REPO.json"
+      }
     }
   }
 }

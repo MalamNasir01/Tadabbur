@@ -15,3 +15,9 @@ supabase
 .cache/*
 !.cache/models
 .cache/models/**/*.bin
+# Not needed by any service image (large downloads, notebooks, designs).
+data
+ml
+design
+infra/terraform
+**/tests
