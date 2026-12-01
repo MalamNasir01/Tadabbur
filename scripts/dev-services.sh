@@ -4,7 +4,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 pnpm exec supabase start
 export MOCK_MODE=true APP_ENV=local
-uv run uvicorn tadabbur_api.main:app --port 8000 --reload --app-dir services/api &
+# 0.0.0.0 so a phone on the same Wi-Fi (Expo Go) can reach the API.
+uv run uvicorn tadabbur_api.main:app --host 0.0.0.0 --port 8000 --reload --app-dir services/api &
 uv run uvicorn tadabbur_speech.main:app --port 8001 --reload --app-dir services/speech &
 uv run uvicorn tadabbur_reflection.main:app --port 8002 --reload --app-dir services/reflection &
 trap 'kill $(jobs -p) 2>/dev/null' EXIT

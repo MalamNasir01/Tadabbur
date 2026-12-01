@@ -57,7 +57,9 @@
     "revisionNone": "Babu bita yau",
     "offline": "Ba ka da intanet. Surorin da ka sauke suna aiki.",
     "apiDown": "Ba a iya kaiwa sabar Tadabbur ba. Ana nuna abin da ke wayarka.",
-    "openSettings": "Bayananka da saituna"
+    "openSettings": "Bayananka da saituna",
+    "myActions": "Ayyukanka",
+    "reminderAt": "Tunatarwa {{time}}"
   },
   "quran": {
     "search": "Nemo da Larabci ko fassara",
@@ -91,13 +93,20 @@
     "sources": "Madogarai",
     "source": "Madogara {{n}}",
     "commit": "Zan yi wannan",
-    "committed": "An adana. Tunatarwa na zuwa a sabuntawa ta gaba.",
     "teach": "Bayyana wa yaro",
     "period": "Lokaci",
     "comingSoonTitle": "Katin yana zuwa",
     "comingSoon": "Ana shirya Katin Tadabbur da malamai suka duba don wannan aya.",
     "words": "Kalma da kalma",
-    "notAvailable": "Wannan aya ba ta samu ba tukuna."
+    "notAvailable": "Wannan aya ba ta samu ba tukuna.",
+    "commitDone": "An ƙara a Kundin Aikinka",
+    "committedAt": "An adana. Za mu tunatar da kai da ƙarfe {{time}}.",
+    "committedNoReminder": "An adana a Kundin Aikinka.",
+    "commitFailed": "Ba a iya adanawa ba. Duba intanet ka sake gwadawa.",
+    "share": "Raba (Koyar)",
+    "shareTitle": "Raba wannan aya",
+    "shareNow": "Raba hoto",
+    "shareWeb": "Rabawa yana aiki a manhajar wayarka."
   },
   "settings": {
     "title": "Saituna",
@@ -120,5 +129,27 @@
     "resetOnboarding": "Sake nuna gabatarwa",
     "components": "Duba abubuwan zane (dev)",
     "serverInfo": "Sabar"
+  },
+  "ask": {
+    "title": "Tambaya game da wannan aya",
+    "placeholder": "Tambayarka. Amsoshi daga madogaran wannan aya kawai suke.",
+    "submit": "Tambaya",
+    "sources": "Madogarai",
+    "note": "Amsoshi suna amfani da madogaran wannan aya kawai. Wannan ba fatawa ba ce; don hukunci, tambayi malami.",
+    "tooMany": "Ka yi tambayoyi da yawa. Da fatan ka sake gwadawa anjima.",
+    "kidMode": "An kashe Tambaya a yanayin yara.",
+    "failed": "Wani abu ya faru. Da fatan ka sake gwadawa."
+  },
+  "report": {
+    "title": "Kai rahoton matsala",
+    "reasons": {
+      "inaccurate": "Ba daidai ba",
+      "source": "Madogara ba daidai ba",
+      "offensive": "Bai dace ba",
+      "other": "Wani"
+    },
+    "details": "Cikakken bayani (ba dole ba)",
+    "send": "Aika rahoto",
+    "thanks": "Mun gode. Malami zai duba."
   }
 }

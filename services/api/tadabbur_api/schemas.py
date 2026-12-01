@@ -62,6 +62,7 @@ class SentenceOut(BaseModel):
 
 
 class LayerOut(BaseModel):
+    id: int | None = None  # reflection id, for "Report an issue"
     sentences: list[SentenceOut]
 
 

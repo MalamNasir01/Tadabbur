@@ -11,7 +11,7 @@ from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from . import content
+from . import admin, content, user
 from .db import session
 from .models import Ayah
 from .schemas import AyahOut, CardOut, PackOut, SearchHit, SurahDetailOut, SurahOut
@@ -26,12 +26,14 @@ Lang = Annotated[str, Query(pattern="^(en|ha|ar)$")]
 
 app = FastAPI(title="Tadabbur API", version="0.1.0")
 app.add_middleware(GZipMiddleware, minimum_size=1024)
+app.include_router(admin.router)
+app.include_router(user.router)
 if settings.app_env == "local":
     # Expo web preview and dev tools on this machine only.
     app.add_middleware(
         CORSMiddleware,
         allow_origin_regex=r"http://(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+)(:\d+)?",
-        allow_methods=["GET"],
+        allow_methods=["GET", "POST"],
         allow_headers=["*"],
         expose_headers=["ETag"],
     )

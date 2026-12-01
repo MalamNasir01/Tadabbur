@@ -63,11 +63,12 @@ Feedback colours are unchanged from CLAUDE.md §12.3. Each one is always paired 
 | Setting | Env var | Value | Status |
 |---|---|---|---|
 | NVIDIA API base URL | `NVIDIA_BASE_URL` | `https://integrate.api.nvidia.com/v1` | ✅ |
-| NVIDIA API key | `NVIDIA_API_KEY` | Secret. **The first key was exposed in chat and must be revoked.** Use a new one | ⏳ |
-| LLM (drafting, Q&A) | `LLM_MODEL_ID` | `nvidia/nemotron-3-super-120b-a12b` (unverified, see DECISIONS 2026-12-01) | ⏳ |
-| LLM (bulk / evaluation) | `LLM_MODEL_ID_BULK` | `nvidia/nemotron-3.5-lightning-30b-a3b` (seen in the public model list) | ✅ |
-| Embedding model | `EMBED_MODEL_ID` | `nvidia/nemotron-3-embed-1b` (unverified) | ⏳ |
-| Embedding vector size | `EMBED_DIMS` | `2048` (confirm from the model card) | ⏳ |
+| NVIDIA API key | `NVIDIA_API_KEY` | Secret, in `services/reflection/.env` only. Working (used for the M2 test) | ✅ |
+| LLM (drafting) | `LLM_MODEL_ID` | `nvidia/nemotron-3.5-super-vl-120b-a12b` (verified with your key; DECISIONS #23) | ✅ |
+| LLM (bulk, Q&A) | `LLM_MODEL_ID_BULK` | `nvidia/nemotron-3.5-lightning-30b-a3b` | ✅ |
+| Model reasoning | `LLM_THINKING` | `false` for strict-JSON drafting (DECISIONS #24) | ✅ |
+| Embedding model | `EMBED_MODEL_ID` | `nvidia/nemotron-3.5-embed-1b` (verified) | ✅ |
+| Embedding vector size | `EMBED_DIMS` | `2048` (confirmed by a real call) | ✅ |
 | Reranker | `RERANK_MODEL_ID` | none for MVP | ✅ |
 | NGC key | `NGC_API_KEY` | skip (phase 2) | 🧪 |
 | Quran Foundation | `QF_CLIENT_ID`, `QF_CLIENT_SECRET`, `QF_ENV` | applied for / mocked | 🧪 |

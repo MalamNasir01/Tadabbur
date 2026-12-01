@@ -1,15 +1,31 @@
-"""Entry point for Cloud Run Jobs: `python -m tadabbur_jobs <job>`."""
+"""Entry point for Cloud Run Jobs: `python -m tadabbur_jobs <job> [options]`."""
 
 import sys
 
-JOBS = ("ingest_quran", "ingest_hadith", "ingest_licensed_books", "ingest_videos", "embed_passages")
+from . import ingest_quran
+
+JOBS = (
+    "ingest_quran",
+    "embed_passages",
+    "draft_reflections",
+    "ingest_hadith",
+    "ingest_licensed_books",
+    "ingest_videos",
+)
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) != 1 or argv[0] not in JOBS:
-        print(f"usage: python -m tadabbur_jobs [{'|'.join(JOBS)}]", file=sys.stderr)
+    if not argv or argv[0] not in JOBS:
+        print(f"usage: python -m tadabbur_jobs [{'|'.join(JOBS)}] [options]", file=sys.stderr)
         return 2
-    print(f"{argv[0]}: not implemented yet (M1/M2)")
+    job, rest = argv[0], argv[1:]
+    if job == "ingest_quran":
+        return ingest_quran.main(rest)
+    if job in ("embed_passages", "draft_reflections"):
+        from tadabbur_reflection.jobs import main as reflection_jobs
+
+        return reflection_jobs([job, *rest])
+    print(f"{job}: not implemented yet (needs a licensed source or API key; see OPEN_ITEMS)")
     return 0
 
 

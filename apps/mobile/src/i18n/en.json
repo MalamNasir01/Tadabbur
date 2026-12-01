@@ -57,7 +57,9 @@
     "revisionNone": "Nothing due today",
     "offline": "You're offline. Downloaded surahs still work.",
     "apiDown": "Can't reach the Tadabbur server. Showing what's on this phone.",
-    "openSettings": "Profile and settings"
+    "openSettings": "Profile and settings",
+    "myActions": "Your actions",
+    "reminderAt": "Reminder {{time}}"
   },
   "quran": {
     "search": "Search Arabic or translation",
@@ -91,13 +93,20 @@
     "sources": "Sources",
     "source": "Source {{n}}",
     "commit": "I'll do this",
-    "committed": "Saved. Reminders arrive in the next update.",
     "teach": "Explain it to a child",
     "period": "Period",
     "comingSoonTitle": "Card coming soon",
     "comingSoon": "A reviewed Tadabbur Card for this ayah is being prepared.",
     "words": "Word by word",
-    "notAvailable": "This ayah isn't available yet."
+    "notAvailable": "This ayah isn't available yet.",
+    "commitDone": "Added to your Journal",
+    "committedAt": "Saved. We'll remind you at {{time}}.",
+    "committedNoReminder": "Saved to your Journal.",
+    "commitFailed": "Couldn't save. Check your connection and try again.",
+    "share": "Share (Teach it)",
+    "shareTitle": "Share this ayah",
+    "shareNow": "Share image",
+    "shareWeb": "Sharing works in the app on your phone."
   },
   "settings": {
     "title": "Settings",
@@ -120,5 +129,27 @@
     "resetOnboarding": "Show onboarding again",
     "components": "Component preview (dev)",
     "serverInfo": "Server"
+  },
+  "ask": {
+    "title": "Ask about this ayah",
+    "placeholder": "Your question. Answers come only from this ayah's sources.",
+    "submit": "Ask",
+    "sources": "Sources",
+    "note": "Answers use only the sources for this ayah. This is not a fatwa; for rulings, ask a qualified scholar.",
+    "tooMany": "You've asked a lot of questions. Please try again later.",
+    "kidMode": "Ask is turned off in kid mode.",
+    "failed": "Something went wrong. Please try again."
+  },
+  "report": {
+    "title": "Report an issue",
+    "reasons": {
+      "inaccurate": "Inaccurate",
+      "source": "Wrong source",
+      "offensive": "Inappropriate",
+      "other": "Other"
+    },
+    "details": "Details (optional)",
+    "send": "Send report",
+    "thanks": "Thank you. A reviewer will look at it."
   }
 }

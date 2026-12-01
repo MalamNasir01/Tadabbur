@@ -5,3 +5,4 @@ dist
 supabase/.temp
 *.md
 apps/mobile/expo-env.d.ts
+apps/review-admin/next-env.d.ts

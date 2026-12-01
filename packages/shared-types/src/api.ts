@@ -4,6 +4,196 @@
  */
 
 export interface paths {
+  '/v1/admin/review-queue': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Review Queue */
+    get: operations['review_queue_v1_admin_review_queue_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/admin/drafts/{verse_key}/{version}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Draft Detail */
+    get: operations['draft_detail_v1_admin_drafts__verse_key___version__get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/admin/reflections/{rid}/approve': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Approve */
+    post: operations['approve_v1_admin_reflections__rid__approve_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/admin/reflections/{rid}/reject': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Reject */
+    post: operations['reject_v1_admin_reflections__rid__reject_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/admin/reflections/{rid}/edit': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Edit */
+    post: operations['edit_v1_admin_reflections__rid__edit_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/admin/reflections/{rid}/publish': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Publish */
+    post: operations['publish_v1_admin_reflections__rid__publish_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/admin/cards/{verse_key}/{version}/{action}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Card Action
+     * @description Apply one decision to every layer of a card version.
+     */
+    post: operations['card_action_v1_admin_cards__verse_key___version___action__post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/admin/reports': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Reports */
+    get: operations['reports_v1_admin_reports_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/admin/ask-logs': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Ask Logs */
+    get: operations['ask_logs_v1_admin_ask_logs_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/actions/{action_id}/commit': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Commit Action */
+    post: operations['commit_action_v1_actions__action_id__commit_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/ask': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Ask */
+    post: operations['ask_v1_ask_post'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/healthz': {
     parameters: {
       query?: never;
@@ -171,6 +361,92 @@ export interface components {
       /** Text */
       text: string;
     };
+    /** AdminLayerOut */
+    AdminLayerOut: {
+      /** Id */
+      id: number;
+      /** Layer */
+      layer: string;
+      /** Status */
+      status: string;
+      /** Sentences */
+      sentences: components['schemas']['AdminSentenceOut'][];
+      /** Extra */
+      extra: {
+        [key: string]: unknown;
+      };
+      /** Review Comment */
+      review_comment: string | null;
+    };
+    /** AdminPassageOut */
+    AdminPassageOut: {
+      /** Id */
+      id: number;
+      /** Source Name */
+      source_name: string;
+      /** Source Type */
+      source_type: string;
+      /** Licence Status */
+      licence_status: string;
+      /** Attribution */
+      attribution: string;
+      /** Ref */
+      ref: string | null;
+      /** Grading */
+      grading: string | null;
+      /** Text */
+      text: string;
+    };
+    /** AdminSentenceOut */
+    AdminSentenceOut: {
+      /** Index */
+      index: number;
+      /** Text */
+      text: string;
+      /** Passage Ids */
+      passage_ids: number[];
+    };
+    /** AskIn */
+    AskIn: {
+      /** Verse Key */
+      verse_key: string;
+      /** Question */
+      question: string;
+    };
+    /** AskLogOut */
+    AskLogOut: {
+      /** Verse Key */
+      verse_key: string | null;
+      /** Question Redacted */
+      question_redacted: string | null;
+      /** Answered */
+      answered: boolean;
+      /** Refused Reason */
+      refused_reason: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+    };
+    /** AskOut */
+    AskOut: {
+      /** Refused */
+      refused: boolean;
+      /** Answer */
+      answer: string;
+      /** Sources */
+      sources: components['schemas']['AskSource'][];
+      /** Is Sample */
+      is_sample: boolean;
+    };
+    /** AskSource */
+    AskSource: {
+      /** Display Ref */
+      display_ref: string;
+      /** Source Name */
+      source_name: string;
+    };
     /** AyahOut */
     AyahOut: {
       /** Verse Key */
@@ -223,8 +499,27 @@ export interface components {
       /** Grading */
       grading: ('sahih' | 'hasan' | 'daif' | 'disputed' | 'unknown') | null;
     };
+    /** CommitIn */
+    CommitIn: {
+      /** Reminder At */
+      reminder_at?: string | null;
+    };
+    /** CommitOut */
+    CommitOut: {
+      /**
+       * User Action Id
+       * Format: uuid
+       */
+      user_action_id: string;
+      /** Text */
+      text: string;
+      /** Reminder At */
+      reminder_at: string | null;
+    };
     /** ContextLayerOut */
     ContextLayerOut: {
+      /** Id */
+      id?: number | null;
       /** Sentences */
       sentences: components['schemas']['SentenceOut'][];
       /** Period */
@@ -238,13 +533,66 @@ export interface components {
       /** No Occasion Message */
       no_occasion_message?: string | null;
     };
+    /** Decision */
+    Decision: {
+      /** Comment */
+      comment?: string | null;
+    };
+    /** DraftDetail */
+    DraftDetail: {
+      /** Verse Key */
+      verse_key: string;
+      /** Text Uthmani */
+      text_uthmani: string;
+      /** Translation */
+      translation: string | null;
+      /** Language */
+      language: string;
+      /** Version */
+      version: number;
+      /** Is Sample */
+      is_sample: boolean;
+      /** Model Id */
+      model_id: string | null;
+      /** Auto Check */
+      auto_check: {
+        [key: string]: unknown;
+      } | null;
+      /** Layers */
+      layers: components['schemas']['AdminLayerOut'][];
+      /** Passages */
+      passages: components['schemas']['AdminPassageOut'][];
+      /** History */
+      history: components['schemas']['HistoryOut'][];
+    };
+    /** Edit */
+    Edit: {
+      /** Sentences */
+      sentences: string[];
+      /** Comment */
+      comment?: string | null;
+    };
     /** HTTPValidationError */
     HTTPValidationError: {
       /** Detail */
       detail?: components['schemas']['ValidationError'][];
     };
+    /** HistoryOut */
+    HistoryOut: {
+      /** Reflection Id */
+      reflection_id: number;
+      /** Status */
+      status: string;
+      /**
+       * Changed At
+       * Format: date-time
+       */
+      changed_at: string;
+    };
     /** LayerOut */
     LayerOut: {
+      /** Id */
+      id?: number | null;
       /** Sentences */
       sentences: components['schemas']['SentenceOut'][];
     };
@@ -262,6 +610,48 @@ export interface components {
       ayahs: components['schemas']['AyahOut'][];
       /** Cards */
       cards: components['schemas']['CardOut'][];
+    };
+    /** QueueItem */
+    QueueItem: {
+      /** Verse Key */
+      verse_key: string;
+      /** Surah Name */
+      surah_name: string;
+      /** Language */
+      language: string;
+      /** Version */
+      version: number;
+      /** Status */
+      status: string;
+      /** Is Sample */
+      is_sample: boolean;
+      /** Issues */
+      issues: number;
+      /** Model Id */
+      model_id: string | null;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+    };
+    /** ReportOut */
+    ReportOut: {
+      /** Id */
+      id: string;
+      /** Reflection Id */
+      reflection_id: number | null;
+      /** Reason */
+      reason: string;
+      /** Details */
+      details: string | null;
+      /** Status */
+      status: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
     };
     /** SearchHit */
     SearchHit: {
@@ -381,6 +771,364 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  review_queue_v1_admin_review_queue_get: {
+    parameters: {
+      query?: {
+        status?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['QueueItem'][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  draft_detail_v1_admin_drafts__verse_key___version__get: {
+    parameters: {
+      query?: {
+        lang?: string;
+      };
+      header?: never;
+      path: {
+        verse_key: string;
+        version: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['DraftDetail'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  approve_v1_admin_reflections__rid__approve_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        rid: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['Decision'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            [key: string]: string;
+          };
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  reject_v1_admin_reflections__rid__reject_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        rid: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['Decision'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            [key: string]: string;
+          };
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  edit_v1_admin_reflections__rid__edit_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        rid: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['Edit'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            [key: string]: string;
+          };
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  publish_v1_admin_reflections__rid__publish_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        rid: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            [key: string]: string;
+          };
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  card_action_v1_admin_cards__verse_key___version___action__post: {
+    parameters: {
+      query?: {
+        lang?: string;
+      };
+      header?: never;
+      path: {
+        verse_key: string;
+        version: number;
+        action: 'approve' | 'reject' | 'publish';
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['Decision'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            [key: string]: unknown;
+          };
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  reports_v1_admin_reports_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ReportOut'][];
+        };
+      };
+    };
+  };
+  ask_logs_v1_admin_ask_logs_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AskLogOut'][];
+        };
+      };
+    };
+  };
+  commit_action_v1_actions__action_id__commit_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        action_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CommitIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CommitOut'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  ask_v1_ask_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AskIn'];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AskOut'];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
   healthz_healthz_get: {
     parameters: {
       query?: never;

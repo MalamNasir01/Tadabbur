@@ -1,5 +1,5 @@
+import asyncio
 from collections.abc import AsyncIterator
-from functools import lru_cache
 
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
@@ -10,10 +10,18 @@ from sqlalchemy.ext.asyncio import (
 
 from .settings import get_settings
 
+# asyncpg connections belong to one event loop, so keep one engine per loop. In production
+# there is a single loop; tests create several.
+_engines: dict[int, AsyncEngine] = {}
 
-@lru_cache
+
 def engine() -> AsyncEngine:
-    return create_async_engine(get_settings().database_url, pool_pre_ping=True, pool_size=5)
+    key = id(asyncio.get_running_loop())
+    if key not in _engines:
+        _engines[key] = create_async_engine(
+            get_settings().database_url, pool_pre_ping=True, pool_size=5
+        )
+    return _engines[key]
 
 
 async def session() -> AsyncIterator[AsyncSession]:

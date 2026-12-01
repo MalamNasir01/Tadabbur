@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { useDailyAyah } from '@/api/hooks';
+import { useMyActions } from '@/api/user';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
@@ -20,6 +21,7 @@ export default function TodayScreen() {
   const c = useTheme();
   const net = useNetworkState();
   const daily = useDailyAyah();
+  const mine = useMyActions();
   const offline = net.isInternetReachable === false;
   const en = daily.data?.translations.find((x) => x.language === 'en');
 
@@ -78,8 +80,28 @@ export default function TodayScreen() {
       </Card>
 
       <Card>
-        <Txt variant="title">{t('today.actionTitle')}</Txt>
-        <Txt muted>{t('today.actionEmpty')}</Txt>
+        <Txt variant="title">
+          {mine.data?.length ? t('today.myActions') : t('today.actionTitle')}
+        </Txt>
+        {mine.data?.length ? (
+          mine.data.slice(0, 3).map((a) => (
+            <View key={a.id} style={{ gap: 2 }}>
+              <Txt>☐ {a.action?.text}</Txt>
+              {a.reminder_at ? (
+                <Txt variant="caption" muted>
+                  {t('today.reminderAt', {
+                    time: new Date(a.reminder_at).toLocaleTimeString([], {
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    }),
+                  })}
+                </Txt>
+              ) : null}
+            </View>
+          ))
+        ) : (
+          <Txt muted>{t('today.actionEmpty')}</Txt>
+        )}
       </Card>
 
       <View style={styles.row}>

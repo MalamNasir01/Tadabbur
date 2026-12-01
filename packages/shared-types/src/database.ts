@@ -496,6 +496,43 @@ export type Database = {
           },
         ];
       };
+      draft_runs: {
+        Row: {
+          ayahs_drafted: number;
+          ayahs_flagged: number;
+          finished_at: string | null;
+          id: number;
+          model_id: string;
+          notes: string | null;
+          started_at: string;
+          tokens_in: number;
+          tokens_out: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          ayahs_drafted?: number;
+          ayahs_flagged?: number;
+          finished_at?: string | null;
+          id?: never;
+          model_id: string;
+          notes?: string | null;
+          started_at?: string;
+          tokens_in?: number;
+          tokens_out?: number;
+        };
+        Update: {
+          ayahs_drafted?: number;
+          ayahs_flagged?: number;
+          finished_at?: string | null;
+          id?: never;
+          model_id?: string;
+          notes?: string | null;
+          started_at?: string;
+          tokens_in?: number;
+          tokens_out?: number;
+        };
+        Relationships: [];
+      };
       hifz_plans: {
         Row: {
           ayah_end_id: number;
@@ -893,6 +930,7 @@ export type Database = {
       };
       reflections: {
         Row: {
+          auto_check: Json | null;
           ayah_id: number;
           body_json: NonNullable<Json>;
           created_at: string;
@@ -911,6 +949,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          auto_check?: Json | null;
           ayah_id: number;
           body_json: NonNullable<Json>;
           created_at?: string;
@@ -928,6 +967,7 @@ export type Database = {
           version?: number;
         };
         Update: {
+          auto_check?: Json | null;
           ayah_id?: number;
           body_json?: NonNullable<Json>;
           created_at?: string;

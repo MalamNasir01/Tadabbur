@@ -42,8 +42,9 @@ jobs:
       - name: Build app bundle
         run: pnpm --filter @tadabbur/mobile export
         env: { EXPO_PUBLIC_MOCK_MODE: 'true' }
-      - name: Bundle secret scan
-        run: pnpm scan:bundle
+      - name: Bundle secret scan (plain-JS export, so string boundaries are visible)
+        run: pnpm --filter @tadabbur/mobile export:scan && pnpm scan:bundle
+        env: { EXPO_PUBLIC_MOCK_MODE: 'true' }
       - name: Report bundle size
         run: du -sh apps/mobile/dist/_expo/static/js/* | tee -a "$GITHUB_STEP_SUMMARY"
 
@@ -76,6 +77,6 @@ jobs:
       - run: supabase db start
       - name: RLS guard, published-only and cross-user isolation tests
         run: supabase test db
-      - name: API integration tests (published-only, citations, packs)
-        run: uv run pytest -q services/api/tests/test_content_db.py
+      - name: Integration tests (API, review workflow, drafting pipeline, Q&A)
+        run: uv run pytest -q services/api services/reflection
         env: { REQUIRE_DB: '1' }

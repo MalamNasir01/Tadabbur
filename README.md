@@ -11,8 +11,10 @@ Needs: Node 22, pnpm, Python 3.12 + [uv](https://docs.astral.sh/uv/), Docker Des
 pnpm install
 uv sync --all-packages
 pnpm seed:fetch            # one-time: launch-scope Quran text + translations into local Supabase
+pnpm env:local             # one-time: local public Supabase keys for the app and review web app
 pnpm dev:services          # local Supabase + API/speech/reflection in MOCK_MODE
 cd apps/mobile && pnpm start   # scan the QR code with Expo Go on your phone (same Wi-Fi)
+pnpm dev:admin             # scholar review web app on http://localhost:3001 (see docs/M2.md)
 ```
 
 - **On your phone:** install **Expo Go** (App Store / Play Store), keep the phone on the same Wi-Fi as the Mac, and scan the QR code from `pnpm start`. The app finds the local API by itself.

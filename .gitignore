@@ -49,3 +49,4 @@ supabase/seed/1*_quran_sample.sql
 # Licensed source files never go in git
 data/sources/
 expo-env.d.ts
+dist-scan/

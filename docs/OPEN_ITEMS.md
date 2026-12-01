@@ -17,7 +17,7 @@ Everything that is skipped, mocked or waiting on someone. Updated after every mi
 | 4 | Supabase dev/prod project refs; Supabase CLI installed + logged in | M1 hosted dev. Local `supabase start` works without them | Yes (local) |
 | 5 | Enable `cloudtasks.googleapis.com` on the shared project (needs your OK) | M2 | Yes |
 | 6 | Expo username + `eas login` | M1 (dev builds) | — |
-| 7 | Confirm the NVIDIA model IDs with your **new** key: `curl https://integrate.api.nvidia.com/v1/models -H "Authorization: Bearer $NVIDIA_API_KEY"`. The public (no-key) list does **not** show `nemotron-3-super-120b-a12b` or `nemotron-3-embed-1b` | M2 | Yes |
+| 7 | ~~Confirm the NVIDIA model IDs~~ **Done 2026-12-01**: switched to available models (DECISIONS #23). Optional: tell me if you prefer `nemotron-3-ultra-550b-a55b` for drafting (slower, costlier) | M2 | — |
 | 8 | Hugging Face token | M3 | Yes |
 
 ## 🧪 Mocked / skipped (system runs without them)
@@ -52,6 +52,16 @@ Everything that is skipped, mocked or waiting on someone. Updated after every mi
 | 33 | Visual regression test for 5 heavy-tashkeel ayahs (§5.2) and the Maestro smoke flow (§5.5) need a simulator or emulator. Carried to the first dev build | Claude | Blocked by #32 |
 | 34 | Mushaf page view and audio playback with word highlight (§12.5.3). Verse-by-verse reader, search, bookmarks and offline packs are done | Claude | M2/M3 |
 | 35 | Bookmarks and preferences are stored on the device only; they sync to Supabase (tables + RLS ready) once sign-in lands | Claude | M5 |
+
+## 🆕 Added in M2
+
+| # | Item | Owner | Notes |
+|---|---|---|---|
+| 36 | **A licensed source for drafting.** The pipeline works end to end (real Nemotron run on 10 ayahs: 5 passed the checks, 5 flagged correctly), but with only translation passages the drafts can do little more than restate the ayah. Needs: The Qur'an Project reply (#28), a tafsir licence, or QF confirming their tafsir terms cover AI-assisted drafting | You | Blocks real cards |
+| 37 | Move rate limits to Postgres or Redis before running more than one API instance | Claude | M5 |
+| 38 | Scholar reviewers' real accounts and roles (demo reviewer only, local) | You | Before any real review |
+| 39 | Share-card image and local reminders need a phone to test (Expo Go); the web preview shows the rest of the flow | You | Try via Expo Go |
+| 40 | Admin video entry (`/v1/admin/videos`) not built: no channel has given permission yet, so the "Watch a scholar explain" button stays hidden | Claude | When a channel agrees |
 
 ## 📋 Before production traffic
 

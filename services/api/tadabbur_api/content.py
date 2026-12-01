@@ -204,13 +204,14 @@ async def cards_for(db: AsyncSession, ayahs: list[Ayah], lang: str) -> dict[int,
             r = layers.get(name)
             if r is None:
                 return None
-            return LayerOut(sentences=_sentences(r, cites[r.id]))
+            return LayerOut(id=r.id, sentences=_sentences(r, cites[r.id]))
 
         ctx = layers.get("context")
         context = None
         if ctx is not None:
             occasion = ctx.body_json.get("occasion")
             context = ContextLayerOut(
+                id=ctx.id,
                 sentences=_sentences(ctx, cites[ctx.id]),
                 period=ctx.body_json.get("period"),
                 place=ctx.body_json.get("place"),

@@ -3,13 +3,17 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
+import { useCommit } from '@/api/user';
 import { radii, spacing, useTheme } from '@/theme';
 
+import { AskBox } from './AskBox';
 import { Badge, GradingBadge } from './Badge';
 import { Button } from './Button';
 import { EmptyState } from './EmptyState';
 import { QuranText } from './QuranText';
+import { ReportIssue } from './ReportIssue';
 import { SegmentedTabs } from './SegmentedTabs';
+import { ShareCard } from './ShareCard';
 import { toast } from './Toast';
 import { Txt } from './Txt';
 import { WordToken } from './WordToken';
@@ -34,6 +38,7 @@ export function TadabburCard({
   const [tab, setTab] = useState<Tab>('meaning');
   const [word, setWord] = useState<number | null>(null);
   const [showSources, setShowSources] = useState(false);
+  const commit = useCommit();
 
   // Number each distinct source once, in order of first use, across the whole card.
   const sources = useMemo(() => {
@@ -149,9 +154,32 @@ export function TadabburCard({
                 <Sentences layer={card.action} indexOf={indexOf} />
                 {card.commit_action ? (
                   <Button
-                    label={t('card.commit')}
-                    onPress={() => toast(t('card.committed'))}
+                    testID="card-commit"
+                    label={commit.isSuccess ? `✓ ${t('card.commitDone')}` : t('card.commit')}
+                    loading={commit.isPending}
+                    disabled={commit.isSuccess}
                     accessibilityHint={card.commit_action.text}
+                    onPress={() => {
+                      const action = card.commit_action;
+                      if (!action) return;
+                      commit.mutate(
+                        { actionId: action.id, text: action.text },
+                        {
+                          onSuccess: (r) =>
+                            toast(
+                              r.reminded
+                                ? t('card.committedAt', {
+                                    time: r.at.toLocaleTimeString([], {
+                                      hour: '2-digit',
+                                      minute: '2-digit',
+                                    }),
+                                  })
+                                : t('card.committedNoReminder'),
+                            ),
+                          onError: () => toast(t('card.commitFailed')),
+                        },
+                      );
+                    }}
                   />
                 ) : null}
                 {card.teach?.sentences.length ? (
@@ -188,6 +216,14 @@ export function TadabburCard({
                   </View>
                 </View>
               ))}
+            </View>
+          ) : null}
+
+          {!compact ? (
+            <View style={{ gap: spacing.md }}>
+              <ShareCard ayah={ayah} teachLine={card.teach?.sentences[0]?.text ?? null} />
+              <AskBox verseKey={ayah.verse_key} />
+              <ReportIssue reflectionId={card.meaning?.id ?? card.lessons?.id} />
             </View>
           ) : null}
         </>

@@ -1,8 +1,10 @@
-"""LLM + embedding interfaces. NVIDIA API Catalog is OpenAI-compatible."""
+"""LLM + embedding interfaces. The NVIDIA API Catalog is OpenAI-compatible."""
 
 import hashlib
+import json
 import math
-from typing import Literal, Protocol
+from dataclasses import dataclass
+from typing import Any, Literal, Protocol
 
 import httpx
 
@@ -11,8 +13,18 @@ from .settings import Settings
 InputType = Literal["passage", "query"]
 
 
+@dataclass(frozen=True)
+class LLMResult:
+    text: str
+    model_id: str
+    tokens_in: int = 0
+    tokens_out: int = 0
+
+
 class LLMClient(Protocol):
-    async def complete_json(self, system: str, user: str) -> str: ...
+    model_id: str
+
+    async def complete_json(self, system: str, user: str) -> LLMResult: ...
 
 
 class Embedder(Protocol):
@@ -22,14 +34,47 @@ class Embedder(Protocol):
 
 
 class MockLLM:
-    """Returns a fixed, clearly-marked JSON draft. Never used to produce publishable content."""
+    """Deterministic stand-in. It only restates the first passage it was given, labels everything
+    SAMPLE, and cites correctly, so the pipeline and its checks can be tested offline."""
 
-    async def complete_json(self, system: str, user: str) -> str:
-        return (
-            '{"meaning_summary": "SAMPLE — NOT SCHOLAR-REVIEWED", "context": {"period": null, '
-            '"place": null, "occasion": null, "occasion_grading": null, "scene": null}, '
-            '"lessons": [], "action": null, "teach_child": null, "citations": []}'
-        )
+    model_id = "mock"
+
+    async def complete_json(self, system: str, user: str) -> LLMResult:
+        req: dict[str, Any] = json.loads(user)
+        passages: list[dict[str, Any]] = req.get("passages", [])
+        if "question" in req:
+            if not passages:
+                return LLMResult(
+                    json.dumps({"refused": True, "answer": None, "passage_ids": []}), self.model_id
+                )
+            p = passages[0]
+            answer = f"SAMPLE answer. The source says: {p['text'][:300]}"
+            return LLMResult(
+                json.dumps({"refused": False, "answer": answer, "passage_ids": [p["id"]]}),
+                self.model_id,
+            )
+        if not passages:
+            return LLMResult("{}", self.model_id)
+        pid = passages[0]["id"]
+        ref = passages[0].get("ref") or "the source"
+        draft = {
+            "meaning_summary": f"SAMPLE draft. This ayah is explained in {ref}.",
+            "context": {
+                "period": None,
+                "place": None,
+                "occasion": None,
+                "occasion_grading": None,
+                "scene": None,
+            },
+            "lessons": [f"SAMPLE lesson one from {ref}.", f"SAMPLE lesson two from {ref}."],
+            "action": "SAMPLE action: read this ayah again slowly today.",
+            "teach_child": "SAMPLE: this ayah teaches us something good.",
+            "citations": [
+                {"sentence_id": s, "passage_ids": [pid]}
+                for s in ("meaning_summary", "lessons.0", "lessons.1", "action", "teach_child")
+            ],
+        }
+        return LLMResult(json.dumps(draft), self.model_id)
 
 
 class MockEmbedder:
@@ -51,16 +96,18 @@ class MockEmbedder:
 class NvidiaLLM:
     def __init__(self, s: Settings, *, bulk: bool = False) -> None:
         self._s = s
-        self._model = s.llm_model_id_bulk if bulk else s.llm_model_id
+        self.model_id = s.llm_model_id_bulk if bulk else s.llm_model_id
 
-    async def complete_json(self, system: str, user: str) -> str:
-        async with httpx.AsyncClient(base_url=self._s.nvidia_base_url, timeout=120) as c:
+    async def complete_json(self, system: str, user: str) -> LLMResult:
+        async with httpx.AsyncClient(base_url=self._s.nvidia_base_url, timeout=180) as c:
             r = await c.post(
                 "/chat/completions",
                 headers={"Authorization": f"Bearer {self._s.nvidia_api_key}"},
                 json={
-                    "model": self._model,
+                    "model": self.model_id,
                     "temperature": 0.2,
+                    "max_tokens": self._s.llm_max_tokens,
+                    "chat_template_kwargs": {"enable_thinking": self._s.llm_thinking},
                     "response_format": {"type": "json_object"},
                     "messages": [
                         {"role": "system", "content": system},
@@ -69,7 +116,14 @@ class NvidiaLLM:
                 },
             )
             r.raise_for_status()
-            return str(r.json()["choices"][0]["message"]["content"])
+            body = r.json()
+        usage = body.get("usage") or {}
+        return LLMResult(
+            text=str(body["choices"][0]["message"]["content"]),
+            model_id=self.model_id,
+            tokens_in=int(usage.get("prompt_tokens", 0)),
+            tokens_out=int(usage.get("completion_tokens", 0)),
+        )
 
 
 class NvidiaEmbedder:
@@ -82,7 +136,12 @@ class NvidiaEmbedder:
             r = await c.post(
                 "/embeddings",
                 headers={"Authorization": f"Bearer {self._s.nvidia_api_key}"},
-                json={"model": self._s.embed_model_id, "input": texts, "input_type": input_type},
+                json={
+                    "model": self._s.embed_model_id,
+                    "input": texts,
+                    "input_type": input_type,
+                    "encoding_format": "float",
+                },
             )
             r.raise_for_status()
             vectors = [list(map(float, d["embedding"])) for d in r.json()["data"]]
@@ -91,9 +150,18 @@ class NvidiaEmbedder:
         return vectors
 
 
-def get_llm(s: Settings) -> LLMClient:
-    return MockLLM() if s.mock_mode else NvidiaLLM(s)
+def get_llm(s: Settings, *, bulk: bool = False) -> LLMClient:
+    return MockLLM() if s.mock_mode else NvidiaLLM(s, bulk=bulk)
 
 
 def get_embedder(s: Settings) -> Embedder:
     return MockEmbedder(s.embed_dims) if s.mock_mode else NvidiaEmbedder(s)
+
+
+def parse_json(text: str) -> dict[str, Any]:
+    """Models sometimes wrap JSON in prose or code fences; take the outermost object."""
+    start, end = text.find("{"), text.rfind("}")
+    if start < 0 or end <= start:
+        raise ValueError("no JSON object in model output")
+    data: dict[str, Any] = json.loads(text[start : end + 1])
+    return data

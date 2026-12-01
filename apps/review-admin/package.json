@@ -8,6 +8,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
     "@tadabbur/design-tokens": "workspace:*",
     "next": "^16.0.0",
     "react": "19.3.0",
