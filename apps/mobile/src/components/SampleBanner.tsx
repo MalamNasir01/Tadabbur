@@ -14,12 +14,12 @@ export function SampleBanner() {
       accessibilityRole="alert"
       style={[styles.banner, { backgroundColor: c.container, borderColor: c.secondary }]}
     >
-      <Text style={[styles.text, { color: c.onContainer }]}>{t('sample')}</Text>
+      <Text style={[styles.text, { color: c.onContainer }]}>⚠ {t('sample')}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  banner: { borderWidth: 1, borderRadius: 8, padding: spacing.sm, margin: spacing.lg },
-  text: { fontSize: 13, fontWeight: '600', textAlign: 'center' },
+  banner: { borderWidth: 1, borderRadius: 8, padding: spacing.sm },
+  text: { fontSize: 12, fontFamily: 'Inter-SemiBold', textAlign: 'center' },
 });

@@ -7,7 +7,8 @@ const config: ExpoConfig = {
   name: 'Tadabbur',
   slug: 'tadabbur',
   scheme: 'tadabbur',
-  platforms: ['ios', 'android'],
+  // Web is a local preview only (DECISIONS #17); the shipped app is iOS + Android.
+  platforms: ['ios', 'android', 'web'],
   version: '0.0.1',
   orientation: 'portrait',
   icon: './assets/icon.png',
@@ -30,7 +31,8 @@ const config: ExpoConfig = {
     },
     predictiveBackGestureEnabled: true,
   },
-  plugins: ['expo-router', 'expo-localization'],
+  plugins: ['expo-router', 'expo-localization', 'expo-sqlite', 'expo-font', 'expo-splash-screen'],
+  web: { output: 'single', bundler: 'metro' },
   experiments: { typedRoutes: true },
 };
 

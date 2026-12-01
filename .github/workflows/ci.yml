@@ -60,12 +60,22 @@ jobs:
       - run: uv run pytest -q
 
   database:
-    name: Supabase (migrations + RLS tests)
+    name: Supabase (migrations, RLS tests, API integration)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --all-packages --frozen
+      # Launch-scope sample data is fetched, never committed (copyrighted translations, DECISIONS #15).
+      - uses: actions/cache@v4
+        with: { path: .cache/quran, key: quran-launch-scope-v1 } # gitleaks:allow (cache label, not a secret)
+      - name: Build sample seed
+        run: uv run python -m tadabbur_jobs.ingest_quran --source cache
       - uses: supabase/setup-cli@v1
         with: { version: 3.4.0 }
       - run: supabase db start
-      - name: RLS guard + cross-user isolation tests
+      - name: RLS guard, published-only and cross-user isolation tests
         run: supabase test db
+      - name: API integration tests (published-only, citations, packs)
+        run: uv run pytest -q services/api/tests/test_content_db.py
+        env: { REQUIRE_DB: '1' }

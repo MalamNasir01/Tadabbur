@@ -24,7 +24,7 @@ Everything that is skipped, mocked or waiting on someone. Updated after every mi
 
 | # | Item | Phase | Mock |
 |---|---|---|---|
-| 9 | Quran Foundation credentials (applied) → then pick EN/HA translations and reciter | M1 | Seeded sample text + translations for the launch scope |
+| 9 | Quran Foundation credentials (applied) → then pick EN/HA translations and reciter | M1 | Launch scope fetched from the open Quran.com API into a git-ignored seed (DECISIONS #15) |
 | 10 | Sunnah.com API key | M2 | Sample hadith marked SAMPLE |
 | 11 | SMS provider for phone OTP (compare Twilio vs Termii for Nigerian delivery) | M5 | Supabase test OTP |
 | 12 | YouTube channel written permissions + API key | M2+ | Video button hidden |
@@ -39,6 +39,19 @@ Everything that is skipped, mocked or waiting on someone. Updated after every mi
 | 21 | RevenueCat | M6 | — |
 | 22 | Support email, privacy policy, terms, account-deletion web page (Claude drafts; you host) | M5 | Drafts in `docs/` |
 | 23 | NGC key (self-hosted NIM/Riva) | Phase 2 | — |
+
+## 🆕 Added in M1
+
+| # | Item | Owner | Notes |
+|---|---|---|---|
+| 28 | **The Qur'an Project book licence** (the 9th-edition PDF you shared). Its copyright page allows reproduction "as long as no changes are made to the material and notification is sent to the Publisher"; page 2 offers organisations the full files free under a memorandum of understanding. Verbatim quotes with credit look allowed after notification. AI-summarised reflections built from it arguably count as "changes", so we need their written OK. Registered in `sources` as `pending`; ingestion stays blocked. Draft email: `docs/licensing/quran-project-request.md` | You (send the email) | The PDF is not in the repo (public repo) |
+| 29 | KFGQPC Uthmanic Hafs / QPC font licence for in-app use. Until confirmed, Quran text uses Amiri Quran (DECISIONS #18) | You | M5 |
+| 30 | **Hausa UI strings review.** Every Hausa string is a draft. Checklist: `docs/i18n/HAUSA_REVIEW.md` | Your Hausa editor | Before any public test |
+| 31 | Confirm default translations: English **Saheeh International (QF id 20)**, Hausa **Abubakar Mahmud Gumi (QF id 32)**. Alternatives: Abdel Haleem (85), Abubakar Mahmood Jummi (115) | You | Dev defaults in use |
+| 32 | **iOS Simulator not possible on this Mac** (current Xcode needs macOS 26.6; 11 GB free). Options: Expo Go on your phone (works now), Android Studio emulator (~10 GB), or EAS cloud builds (needs your OK, uses build credits) | You | M1 screenshots are from the web preview |
+| 33 | Visual regression test for 5 heavy-tashkeel ayahs (§5.2) and the Maestro smoke flow (§5.5) need a simulator or emulator. Carried to the first dev build | Claude | Blocked by #32 |
+| 34 | Mushaf page view and audio playback with word highlight (§12.5.3). Verse-by-verse reader, search, bookmarks and offline packs are done | Claude | M2/M3 |
+| 35 | Bookmarks and preferences are stored on the device only; they sync to Supabase (tables + RLS ready) once sign-in lands | Claude | M5 |
 
 ## 📋 Before production traffic
 

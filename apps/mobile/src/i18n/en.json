@@ -8,5 +8,117 @@
   },
   "sample": "SAMPLE — NOT SCHOLAR-REVIEWED",
   "comingSoon": "Coming in a later milestone.",
-  "attribution": "Quran data provided by Quran Foundation"
+  "attribution": "Quran data provided by Quran Foundation",
+  "common": {
+    "continue": "Continue",
+    "skip": "Skip",
+    "back": "Back",
+    "done": "Done",
+    "retry": "Try again",
+    "close": "Close",
+    "loading": "Loading…",
+    "minutes": "{{count}} min"
+  },
+  "onboarding": {
+    "welcomeTitle": "Reflect on the Quran, a few minutes a day",
+    "welcomeBody": "Understand an ayah, live it, then share it.",
+    "demoTitle": "Try a Tadabbur Card",
+    "demoBody": "Each card goes one layer deeper. Tap the tabs.",
+    "goalTitle": "What would you like to focus on?",
+    "goal": {
+      "understand": "Understand",
+      "memorise": "Memorise",
+      "both": "Both"
+    },
+    "minutesTitle": "How much time each day?",
+    "langTitle": "App language",
+    "reminderTitle": "When should we remind you?",
+    "reminder": {
+      "fajr": "After Fajr",
+      "midday": "Midday",
+      "maghrib": "After Maghrib",
+      "night": "Before sleep"
+    },
+    "signInTitle": "Save your progress",
+    "signInBody": "You can create an account later to sync across devices. Continue as a guest for now.",
+    "guest": "Continue as guest",
+    "signInSoon": "Sign in (coming soon)",
+    "step": "Step {{n}} of {{total}}"
+  },
+  "today": {
+    "greeting": "Assalamu alaikum",
+    "todaysAyah": "Today's ayah",
+    "reflect": "Reflect",
+    "hifzTitle": "Continue Hifz",
+    "hifzBody": "Memorisation with live feedback arrives in a later update.",
+    "actionTitle": "Today's action",
+    "actionEmpty": "Choose an action on a Tadabbur Card and it will appear here.",
+    "revision": "Revision due",
+    "revisionNone": "Nothing due today",
+    "offline": "You're offline. Downloaded surahs still work.",
+    "apiDown": "Can't reach the Tadabbur server. Showing what's on this phone.",
+    "openSettings": "Profile and settings"
+  },
+  "quran": {
+    "search": "Search Arabic or translation",
+    "surahs": "Surahs",
+    "bookmarks": "Bookmarks",
+    "noBookmarks": "Tap the bookmark on any ayah to keep it here.",
+    "downloaded": "Offline",
+    "notAvailable": "Not in the launch selection yet",
+    "noResults": "No matching ayahs in the launch selection.",
+    "partial_one": "{{count}} ayah available",
+    "partial_other": "{{count}} ayahs available",
+    "ayahs_one": "{{count}} ayah",
+    "ayahs_other": "{{count}} ayahs"
+  },
+  "reader": {
+    "bookmark": "Bookmark",
+    "removeBookmark": "Remove bookmark",
+    "openCard": "Open Tadabbur Card",
+    "offlineCopy": "Reading your offline copy",
+    "download": "Download for offline",
+    "downloaded": "Downloaded for offline",
+    "removeDownload": "Remove download",
+    "translation": "Translation: {{name}}",
+    "hasCard": "Card"
+  },
+  "card": {
+    "meaning": "Meaning",
+    "context": "Context",
+    "lessons": "Lessons",
+    "liveIt": "Live it",
+    "sources": "Sources",
+    "source": "Source {{n}}",
+    "commit": "I'll do this",
+    "committed": "Saved. Reminders arrive in the next update.",
+    "teach": "Explain it to a child",
+    "period": "Period",
+    "comingSoonTitle": "Card coming soon",
+    "comingSoon": "A reviewed Tadabbur Card for this ayah is being prepared.",
+    "words": "Word by word",
+    "notAvailable": "This ayah isn't available yet."
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "App language",
+    "theme": "Theme",
+    "themes": {
+      "system": "System",
+      "light": "Light",
+      "dark": "Night",
+      "highContrast": "High contrast"
+    },
+    "fontSize": "Quran text size",
+    "showHausa": "Show Hausa translation",
+    "lowData": "Low-data mode",
+    "lowDataHint": "Text only. Audio and video only on Wi-Fi.",
+    "downloads": "Offline downloads",
+    "noDownloads": "No surahs downloaded yet.",
+    "attributions": "About and attributions",
+    "attributionBody": "Quran text, translations and word-by-word data are provided by Quran Foundation. English translation: Saheeh International. Hausa translation: Abubakar Mahmud Gumi. Quran font: Amiri Quran (SIL Open Font Licence).",
+    "resetOnboarding": "Show onboarding again",
+    "components": "Component preview (dev)",
+    "serverInfo": "Server"
+  }
 }
