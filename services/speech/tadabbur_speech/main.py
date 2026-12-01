@@ -84,7 +84,9 @@ async def recite(ws: WebSocket, session_id: str, token: str) -> None:
     expected = await store.expected_words(info["ayah_start_id"], info["ayah_end_id"])
     # Mock mode: the mock "hears" the expected text, so Recite can be demoed with no model.
     eng = MockEngine(" ".join(w.normalised for w in expected)) if engine.name == "mock" else engine
-    session = Session(engine=eng, expected=expected, mode=info["mode"])
+    session = Session(
+        engine=eng, expected=expected, mode=info["mode"], tashkeel=settings.tashkeel_checks
+    )
     await ws.send_json({"type": "ready", "words": len(expected), "engine": engine.name})
     received = 0
     try:

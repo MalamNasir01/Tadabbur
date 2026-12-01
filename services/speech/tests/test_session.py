@@ -186,3 +186,16 @@ def test_websocket_rejects_bad_tokens(client: TestClient) -> None:
     for bad in (token(sid, secret="x" * 40), token(str(uuid4())), "garbage"):
         with client.websocket_connect(f"/v1/recite?session_id={sid}&token={bad}") as ws:
             assert ws.receive_json()["code"] == "unauthorized"
+
+
+async def test_tashkeel_flag_marks_vowel_mistakes_only_when_enabled() -> None:
+    script = "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمُونَ الرَّحْمَنِ"  # wrong vowels on word 4 only
+    on = Session(engine=MockEngine(script, 2), expected=expected(), tashkeel=True)
+    off = Session(engine=MockEngine(script, 2), expected=expected(), tashkeel=False)
+    for s in (on, off):
+        for _ in range(12):
+            await s.feed(tone(0.25))
+        await s.finish()
+    assert on.decided[3].status == "tashkeel"
+    assert all(on.decided[i].status == "correct" for i in (0, 1, 2))
+    assert off.decided[3].status == "correct"

@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     supabase_jwt_secret: str = ""
     # Server-side only (account deletion: Auth admin + Storage). Never in the app (§3).
     supabase_service_role_key: str = ""
+    revenuecat_webhook_secret: str = ""  # empty = webhook disabled
     supabase_jwks_url: str = ""  # default: {supabase_url}/auth/v1/.well-known/jwks.json
     reflection_url: str = "http://127.0.0.1:8002"
     # Signs the single-use speech WebSocket tokens; the same value is set on the speech service.
