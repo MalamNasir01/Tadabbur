@@ -6,7 +6,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
-from tadabbur_quran_text import align_tokens, locate_start, tokenise
+from tadabbur_quran_text import align_tokens, locate_start, same_vowels, tokenise
 
 from .engines import SAMPLE_RATE, ASREngine
 
@@ -37,7 +37,7 @@ class ExpectedWord:
 
 @dataclass
 class Decided:
-    status: Literal["correct", "wrong", "skipped"]
+    status: Literal["correct", "wrong", "skipped", "tashkeel"]
     heard: str | None
     confidence: float
 
@@ -48,6 +48,7 @@ class Session:
     expected: list[ExpectedWord]
     mode: Literal["hidden", "follow"] = "hidden"
     step_sec: float = STEP_SEC
+    tashkeel: bool = False  # phase 2: flag vowel-mark mistakes (off: engines aren't reliable yet)
     started: float = field(default_factory=time.monotonic)
     decided: dict[int, Decided] = field(default_factory=dict)
     extras: list[dict[str, Any]] = field(default_factory=list)
@@ -130,6 +131,7 @@ class Session:
     async def _step(self, *, final: bool) -> list[dict[str, Any]]:
         heard_text = await self.engine.transcribe(bytes(self._audio))
         heard = _norm_tokens(heard_text)
+        heard_raw = heard_text.split()  # same word boundaries, vowel marks kept
         if not heard:
             return []
         exp_tokens = [w.normalised for w in self.expected]
@@ -232,9 +234,21 @@ class Session:
                 or (o.heard is not None and len(heard[o.heard]) <= FRAGMENT_CHARS)
             ):
                 continue
-            status = o.status
+            status: Literal["correct", "wrong", "skipped", "tashkeel"] = o.status
+            if (
+                self.tashkeel
+                and status == "correct"
+                and o.heard is not None
+                and len(heard_raw) == len(heard)
+                and not same_vowels(w.text_uthmani, heard_raw[o.heard])
+            ):
+                status = "tashkeel"
             self.decided[w.index] = Decided(
-                status, heard[o.heard] if o.heard is not None else None, o.similarity
+                status,
+                heard_raw[o.heard]
+                if status == "tashkeel" and o.heard is not None
+                else (heard[o.heard] if o.heard is not None else None),
+                o.similarity,
             )
             self.latencies_ms.append((time.monotonic() - self._last_chunk_at) * 1000)
             events.append(self._word_event(w))

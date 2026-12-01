@@ -21,3 +21,11 @@ def test_index_finds_the_ayah_being_recited() -> None:
     hits = idx.lookup(tokenise("قل هو الله احد"))
     assert hits[0].verse_key == "112:1" and hits[0].position == 0
     assert idx.lookup(tokenise("الرحمن الرحيم"))[0].verse_key == "1:3"
+
+
+def test_vowel_marks_compare_without_spelling_noise() -> None:
+    from tadabbur_quran_text import same_vowels
+
+    assert same_vowels("ٱلْعَـٰلَمِينَ", "الْعَالَمِينَ")  # Uthmani vs modern spelling: same vowels
+    assert not same_vowels("نَعْبُدُ", "نَعْبِدُ")  # damma vs kasra: a real tashkeel mistake
+    assert same_vowels("نَعْبُدُ", "نعبد")  # no marks heard: never flagged

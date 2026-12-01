@@ -438,6 +438,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/v1/me/entitlements': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** My Entitlements */
+    get: operations['my_entitlements_v1_me_entitlements_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/healthz': {
     parameters: {
       query?: never;
@@ -865,6 +882,15 @@ export interface components {
       sentences: string[];
       /** Comment */
       comment?: string | null;
+    };
+    /** EntitlementOut */
+    EntitlementOut: {
+      /** Entitlement */
+      entitlement: string;
+      /** Expires At */
+      expires_at: string | null;
+      /** Active */
+      active: boolean;
     };
     /** FeedOut */
     FeedOut: {
@@ -2129,6 +2155,26 @@ export interface operations {
         };
         content: {
           'application/json': unknown;
+        };
+      };
+    };
+  };
+  my_entitlements_v1_me_entitlements_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['EntitlementOut'][];
         };
       };
     };

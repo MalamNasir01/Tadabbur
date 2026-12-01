@@ -11,7 +11,7 @@ from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from . import account, admin, circles, content, hifz, user
+from . import account, admin, billing, circles, content, hifz, user
 from .db import session
 from .models import Ayah
 from .schemas import AyahOut, CardOut, PackOut, SearchHit, SurahDetailOut, SurahOut
@@ -31,6 +31,7 @@ app.include_router(user.router)
 app.include_router(hifz.router)
 app.include_router(circles.router)
 app.include_router(account.router)
+app.include_router(billing.router)
 if settings.app_env == "local":
     # Expo web preview and dev tools on this machine only.
     app.add_middleware(

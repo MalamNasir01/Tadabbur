@@ -93,6 +93,14 @@ Everything that is skipped, mocked or waiting on someone. Updated after every mi
 | 54 | Manual VoiceOver and TalkBack pass on a real device (onboarding → card → commit). The static check passes: every control has a role, and every input a label | You / tester | Needs a phone |
 | 55 | Verified parental consent (beyond the grown-up check) if listing in Apple Kids or Google Families (#26) | You | Decide before submission |
 
+## 🆕 Added in M6
+
+| # | Item | Owner | Notes |
+|---|---|---|---|
+| 56 | **Decide what (if anything) is paid, and the prices.** Proposal in `docs/pricing.md`; nothing is gated today | You | Before enabling purchases |
+| 57 | Run the NeMo fine-tuning notebook (GPU cost: your OK), after confirming the training-data licence | You + Claude | Then the benchmark decides the default engine |
+| 58 | Turn on tashkeel checks only once an engine passes the benchmark (DECISIONS #50) | Claude | Phase 2 |
+
 ## 📋 Before production traffic
 
 | # | Item |

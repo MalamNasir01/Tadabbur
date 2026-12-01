@@ -533,6 +533,37 @@ export type Database = {
         };
         Relationships: [];
       };
+      entitlements: {
+        Row: {
+          entitlement: string;
+          expires_at: string | null;
+          last_event_id: string | null;
+          product_id: string | null;
+          store: string | null;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          entitlement: string;
+          expires_at?: string | null;
+          last_event_id?: string | null;
+          product_id?: string | null;
+          store?: string | null;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          entitlement?: string;
+          expires_at?: string | null;
+          last_event_id?: string | null;
+          product_id?: string | null;
+          store?: string | null;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       hifz_plans: {
         Row: {
           ayah_end_id: number;

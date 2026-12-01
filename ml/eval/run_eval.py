@@ -62,28 +62,11 @@ class Timed:
         return str(out)
 
 
-_ORTHO = str.maketrans(
-    {
-        "ٱ": "ا",
-        "آ": "ا",
-        "أ": "ا",
-        "إ": "ا",
-        "ى": "ي",
-        "ؤ": "و",
-        "ئ": "ي",
-        "\u0670": None,
-        "\u0653": None,
-        "\u0654": None,
-        "\u0655": None,
-    }
-)
-
-
 def diac_tokens(text: str) -> list[str]:
-    """Words with harakat kept, spelling conventions unified (for diacritised WER)."""
-    from tadabbur_quran_text import normalise
+    """Words with harakat kept, spelling conventions unified (shared with the live service)."""
+    from tadabbur_quran_text import diacritised_tokens
 
-    return normalise(text, strip_tashkeel=False).translate(_ORTHO).split()
+    return diacritised_tokens(text)
 
 
 def expected_words(fixture: dict[str, Any], keys: list[str]) -> list[Any]:
@@ -121,7 +104,7 @@ def pct(v: list[float], p: float) -> float:
 
 async def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--engine", default="whisper", choices=["whisper", "mock"])
+    ap.add_argument("--engine", default="whisper", choices=["whisper", "nemo", "mock"])
     ap.add_argument(
         "--step", type=float, default=2.0, help="seconds of new audio between transcriptions"
     )

@@ -153,6 +153,58 @@ class WhisperQuranEngine:
         return await asyncio.get_running_loop().run_in_executor(None, self._run, pcm16_mono_16k)
 
 
+class NemoEngine:
+    """NVIDIA NeMo FastConformer (hybrid RNNT/CTC), e.g. our fine-tune of
+    `stt_ar_fastconformer_hybrid_large_pcd_v1.0` on Quran recitation (ml/notebooks). Phase 2.
+
+    Runs in the NeMo GPU container (ASR_ENGINE=nemo, NEMO_MODEL=gs://… or a local .nemo path,
+    downloaded at build time). Same interface as Whisper, so alignment, sessions and the app
+    don't change. `.nemo` archives must come from our own training runs (they are tar files of
+    config + weights; only load ones we produced and checksummed, like DECISIONS #37)."""
+
+    name = "nemo"
+
+    def __init__(self, model_path: str, device: str = "auto") -> None:
+        self.model_version = Path(model_path).name
+        self._path = model_path
+        self._device = device
+        self._model: Any = None
+        self.error: str | None = None
+        self._lock = threading.Lock()
+        threading.Thread(target=self._load, daemon=True).start()
+
+    def _load(self) -> None:
+        try:
+            import nemo.collections.asr as nemo_asr  # only in the NeMo container
+            import torch
+
+            model = nemo_asr.models.ASRModel.restore_from(self._path, map_location="cpu")
+            device = "cuda" if self._device == "auto" and torch.cuda.is_available() else "cpu"
+            self._model = model.to(device).eval()
+            log.info("NeMo model ready on %s", device)
+        except Exception as e:
+            self.error = f"{type(e).__name__}: {e}"[:500]
+            log.exception("NeMo model failed to load")
+
+    def is_ready(self) -> bool:
+        return self._model is not None
+
+    def _run(self, pcm: bytes) -> str:
+        import numpy as np
+
+        audio = np.frombuffer(pcm, dtype=np.int16).astype(np.float32) / 32768.0
+        with self._lock:
+            out = self._model.transcribe([audio], batch_size=1, verbose=False)
+        first = out[0] if isinstance(out, list) else out
+        text_ = getattr(first, "text", first)  # newer NeMo returns Hypothesis objects
+        return str(text_).strip()
+
+    async def transcribe(self, pcm16_mono_16k: bytes) -> str:
+        if not self.is_ready():
+            raise RuntimeError("model still loading")
+        return await asyncio.get_running_loop().run_in_executor(None, self._run, pcm16_mono_16k)
+
+
 # Safetensors conversion of the official weights (ml/models/convert_whisper.sh); baked into the
 # GPU image at the same relative path.
 LOCAL_MODEL = Path(__file__).resolve().parents[3] / ".cache" / "models" / "whisper-base-ar-quran"
@@ -172,4 +224,8 @@ def get_engine(name: str, model_id: str | None = None) -> ASREngine:
         return MockEngine()
     if name == "whisper":
         return WhisperQuranEngine(model_id)
-    raise NotImplementedError(f"ASR engine '{name}' is not available yet (NeMo: M6)")
+    if name == "nemo":
+        if not model_id or model_id == default_model():
+            raise RuntimeError("ASR_ENGINE=nemo needs ASR_MODEL_ID pointing at our .nemo file")
+        return NemoEngine(model_id)
+    raise NotImplementedError(f"unknown ASR engine '{name}'")
