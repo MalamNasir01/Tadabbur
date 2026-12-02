@@ -39,6 +39,9 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
+      - name: Expo doctor (missing native packages crash release builds, not Expo Go)
+        working-directory: apps/mobile
+        run: npx -y expo-doctor@1
       - name: Build app bundle
         run: pnpm --filter @tadabbur/mobile export
         env: { EXPO_PUBLIC_MOCK_MODE: 'true' }

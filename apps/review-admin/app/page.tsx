@@ -120,6 +120,7 @@ const FILTERS: [string, string][] = [
 function Queue({ session }: { session: Session }) {
   const [filter, setFilter] = useState(FILTERS[0]![1]);
   const [items, setItems] = useState<QueueItem[] | null>(null);
+  const [surah, setSurah] = useState('all');
   const [error, setError] = useState<string | null>(null);
   const load = useCallback(async () => {
     try {
@@ -132,6 +133,14 @@ function Queue({ session }: { session: Session }) {
   useEffect(() => {
     void load();
   }, [load]);
+  const shown = (items ?? []).filter((q) => surah === 'all' || q.surah_name === surah);
+  // Surahs in mushaf order (the API returns items sorted by surah, then ayah).
+  const surahCounts = [
+    ...(items ?? []).reduce(
+      (m, q) => m.set(q.surah_name, (m.get(q.surah_name) ?? 0) + 1),
+      new Map<string, number>(),
+    ),
+  ];
 
   return (
     <Shell
@@ -170,6 +179,37 @@ function Queue({ session }: { session: Session }) {
         ))}
       </div>
       {error ? <p style={{ color: '#8E1B1B' }}>{error}</p> : null}
+      {items && items.length > 0 ? (
+        <div
+          style={{
+            display: 'flex',
+            gap: 12,
+            alignItems: 'center',
+            marginBottom: 12,
+            flexWrap: 'wrap',
+          }}
+        >
+          <strong>
+            {shown.length} card{shown.length === 1 ? '' : 's'}
+            {surah !== 'all' ? ` in ${surah}` : ''}
+          </strong>
+          <label style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+            Surah
+            <select
+              value={surah}
+              onChange={(e) => setSurah(e.target.value)}
+              style={{ padding: 8, borderRadius: 8, border: `1px solid ${c.border}`, fontSize: 15 }}
+            >
+              <option value="all">All surahs ({items.length})</option>
+              {surahCounts.map(([name, n]) => (
+                <option key={name} value={name}>
+                  {name} ({n})
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      ) : null}
       {items && items.length === 0 ? <p style={{ color: c.textMuted }}>Nothing here.</p> : null}
       <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 15 }}>
         <thead>
@@ -182,7 +222,7 @@ function Queue({ session }: { session: Session }) {
           </tr>
         </thead>
         <tbody>
-          {items?.map((q) => (
+          {shown.map((q) => (
             <tr
               key={`${q.verse_key}-${q.version}-${q.language}`}
               style={{ borderBottom: `1px solid ${c.border}` }}

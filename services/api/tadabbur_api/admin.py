@@ -93,8 +93,12 @@ class Edit(BaseModel):
 
 @router.get("/review-queue")
 async def review_queue(
-    _: Reviewer, db: DB, status: str = "auto_checked,draft_ai,in_review,approved"
+    _: Reviewer,
+    db: DB,
+    status: str = "auto_checked,draft_ai,in_review,approved",
+    surah: int | None = None,
 ) -> list[QueueItem]:
+    """Cards to review in mushaf order (surah, then ayah); optionally one surah only."""
     wanted = [s for s in status.split(",") if s]
     rows = await db.execute(
         text("""select a.verse_key, su.name_simple, r.language, r.version, min(r.status) as status,
@@ -103,9 +107,10 @@ async def review_queue(
                 from public.reflections r
                 join public.ayahs a on a.id = r.ayah_id join public.surahs su on su.number = a.surah
                 where r.status = any(:st) and coalesce(r.model_id, '') <> 'sample'
-                group by a.id, a.verse_key, su.name_simple, r.language, r.version
-                order by max(r.updated_at) desc limit 200"""),
-        {"st": wanted},
+                  and (cast(:su as int) is null or a.surah = cast(:su as int))
+                group by a.id, a.surah, a.ayah, a.verse_key, su.name_simple, r.language, r.version
+                order by a.surah, a.ayah, r.version limit 7000"""),
+        {"st": wanted, "su": surah},
     )
     return [
         QueueItem(
