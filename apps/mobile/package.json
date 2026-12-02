@@ -6,6 +6,7 @@
     "@expo-google-fonts/amiri-quran": "^0.4.1",
     "@expo-google-fonts/inter": "^0.4.2",
     "@expo-google-fonts/noto-naskh-arabic": "^0.4.5",
+    "@siteed/audio-studio": "^3.2.2",
     "@supabase/supabase-js": "^2.120.0",
     "@tadabbur/design-tokens": "workspace:*",
     "@tadabbur/quran-text": "workspace:*",

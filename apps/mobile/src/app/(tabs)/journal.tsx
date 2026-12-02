@@ -174,7 +174,7 @@ interface Note {
 
 /** Voice notes: recorded on the device, stored in a private bucket folder only you can read. */
 function VoiceNotes() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const qc = useQueryClient();
   const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const [recording, setRecording] = useState(false);
@@ -221,7 +221,7 @@ function VoiceNotes() {
         .from('notes-audio')
         .upload(path, blob, { contentType: Platform.OS === 'web' ? 'audio/webm' : 'audio/mp4' });
       if (up.error) throw up.error;
-      const tr = await api.transcribe(path).catch(() => null);
+      const tr = await api.transcribe(path, i18n.language).catch(() => null);
       const { error } = await supabase
         .from('notes')
         .insert({ user_id: s.user.id, audio_path: path, transcript: tr?.transcript ?? null });

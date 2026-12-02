@@ -5,16 +5,27 @@ wss://speech…/v1/recite?session_id=…&token=…
   server → {type: word|position|summary|error|pong|ready}
 """
 
+import asyncio
 import json
 import logging
-from typing import Any
+import secrets
+from typing import Annotated, Any
 from uuid import UUID
 
 import jwt
-from fastapi import FastAPI, Response, WebSocket, WebSocketDisconnect
+from fastapi import (
+    FastAPI,
+    Header,
+    HTTPException,
+    Request,
+    Response,
+    WebSocket,
+    WebSocketDisconnect,
+)
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from .engines import MockEngine, get_engine
+from .notes import NotesTranscriber, default_notes_model
 from .session import Session
 from .settings import get_settings
 from .store import PgStore, Store
@@ -23,6 +34,11 @@ log = logging.getLogger("tadabbur.speech")
 settings = get_settings()
 settings.assert_safe()
 engine = get_engine(settings.asr_engine, settings.asr_model_id or None)
+notes = (
+    None
+    if settings.mock_mode
+    else NotesTranscriber(settings.notes_model_id or default_notes_model())
+)
 app = FastAPI(title="Tadabbur Speech", version="0.1.0")
 app.state.store = PgStore(
     create_async_engine(settings.database_url, pool_pre_ping=True, pool_size=5)
@@ -44,6 +60,38 @@ async def readyz(response: Response) -> dict[str, str]:
         err = getattr(engine, "error", None)
         return {"status": "failed", "error": err} if err else {"status": "loading"}
     return {"status": "ready", "engine": engine.name, "model": engine.model_version}
+
+
+MAX_NOTE_BYTES = 10_000_000  # ~10 MB: minutes of AAC audio
+
+
+@app.post("/v1/notes/transcribe")
+async def transcribe_note(
+    request: Request,
+    x_internal_token: Annotated[str, Header()] = "",
+    language: str | None = None,
+) -> dict[str, str | None]:
+    """Internal (API → speech): audio bytes in the body → transcript. Audio is never stored."""
+    if not settings.internal_token or not secrets.compare_digest(
+        x_internal_token, settings.internal_token
+    ):
+        raise HTTPException(401, "internal only")
+    if notes is None:
+        return {"transcript": None, "status": "mock"}
+    body = await request.body()
+    if not body or len(body) > MAX_NOTE_BYTES:
+        raise HTTPException(413, "audio missing or too large")
+    for _ in range(90):  # a cold instance loads the model in the background (~10-30 s)
+        if notes.is_ready() or notes.error:
+            break
+        await asyncio.sleep(1)
+    if not notes.is_ready():
+        return {"transcript": None, "status": "loading"}
+    try:
+        text_ = await notes.transcribe(body, language)
+    except ValueError:
+        raise HTTPException(422, "could not read that audio") from None
+    return {"transcript": text_ or None, "status": "done"}
 
 
 def verify(token: str, session_id: str) -> dict[str, Any] | None:

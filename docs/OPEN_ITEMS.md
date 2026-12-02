@@ -67,7 +67,7 @@ Everything that is skipped, mocked or waiting on someone. Updated after every mi
 
 | # | Item | Owner | Notes |
 |---|---|---|---|
-| 41 | **Development build for live Recite on phones** (native PCM microphone module, e.g. `@siteed/expo-audio-studio`). Needs either EAS Build (uses build credits: your OK) or a Mac that can run Xcode / Android Studio | You (decide) | Web preview works today |
+| 41 | ~~Development build for live Recite on phones~~ Done in code (DECISIONS #64): needs a new EAS build (your OK) and, for iPhone, the Apple Developer account | You | Code ready |
 | 42 | **Better evaluation data:** word-level injected mistakes (needs word timestamps), plus children, women and non-native reciters (recordings with consent) | You + Claude | v1 harness uses 2 professional reciters |
 | 43 | **GPU deploy of the speech service** (Cloud Run L4, europe-west1): needs your yes, the Tadabbur budget alert (#2) and the L4 quota checked | You | Asked at the end of M3 |
 | 44 | Revision queue (SM-2) built on recitation mistakes | Claude | M4 |
@@ -78,7 +78,7 @@ Everything that is skipped, mocked or waiting on someone. Updated after every mi
 
 | # | Item | Owner | Notes |
 |---|---|---|---|
-| 47 | **Speech-to-text provider for voice notes** (English + Hausa). Needs your OK: it's a paid API. Notes are stored now and can be transcribed later | You | Mock returns "pending" |
+| 47 | ~~Speech-to-text provider for voice notes~~ Our own multilingual Whisper (DECISIONS #65); deploy needs your OK. Hausa accuracy to be checked by a Hausa speaker | You | Code ready |
 | 48 | Display names: guests show as "Member" in circles until sign-up and profile names arrive (M5) | Claude | M5 |
 | 49 | Voice-note recording and the daily reminder need a phone (Expo Go) or a normal browser to test; the in-app browser pane blocks the microphone | You | Try on your phone |
 | 50 | Circle moderation (report or remove a post, leave a circle, teacher removes a member) | Claude | M5 |

@@ -264,10 +264,15 @@ function Recite({
       }
     } catch (e) {
       setState('idle');
+      capture.current?.stop();
+      client.current?.close();
+      const msg = String(e instanceof Error ? e.message : e);
       setError(
-        String(e instanceof Error ? e.message : e) === 'needs-dev-build'
+        msg === 'needs-dev-build'
           ? t('hifz.needsDevBuild')
-          : t('hifz.couldNotStart'),
+          : msg === 'mic-denied'
+            ? t('journal.micDenied')
+            : t('hifz.couldNotStart'),
       );
     }
   };
@@ -350,7 +355,7 @@ function Recite({
               ⓘ {t('hifz.needsDevBuild')}
             </Txt>
           ) : null}
-          {__DEV__ && canCaptureLive ? (
+          {__DEV__ && Platform.OS === 'web' ? (
             <Button
               kind="secondary"
               label={t('hifz.demo', { name: RECITER.name })}

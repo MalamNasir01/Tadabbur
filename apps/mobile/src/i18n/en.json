@@ -186,7 +186,7 @@
     "extras_one": "{{count}} extra word",
     "extras_other": "{{count}} extra words",
     "demo": "Demo: let {{name}} recite (dev)",
-    "needsDevBuild": "Live recitation on a phone needs the Tadabbur development build. Listen and Understand work now.",
+    "needsDevBuild": "Live recitation checking needs the installed Tadabbur app (it doesn't work in Expo Go). Listen and Understand work here.",
     "couldNotStart": "Couldn't start the session. Check your connection.",
     "gettingReady": "Getting ready… the recogniser is warming up. Try again in a moment.",
     "privacy": "Your audio is processed in memory and discarded.",

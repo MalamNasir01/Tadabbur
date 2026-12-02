@@ -176,3 +176,35 @@ def test_transcribe_only_own_notes(client: TestClient) -> None:
         "/v1/notes/transcribe", headers=auth(STUDENT), json={"path": f"{STUDENT}/n.m4a"}
     ).json()
     assert r["status"] == "pending_provider"
+
+
+def test_transcribe_sends_own_note_to_speech(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from tadabbur_api import circles
+
+    seen: dict[str, object] = {}
+
+    async def fake_fetch(_s: Settings, path: str) -> bytes:
+        seen["path"] = path
+        return b"audio-bytes"
+
+    async def fake_speech(_s: Settings, audio: bytes, language: str | None) -> object:
+        seen["audio"], seen["language"] = audio, language
+        return circles.TranscribeOut(transcript="Alhamdulillah, na gode", status="done")
+
+    monkeypatch.setattr(circles, "fetch_note_audio", fake_fetch)
+    monkeypatch.setattr(circles, "speech_transcribe", fake_speech)
+    r = client.post(
+        "/v1/notes/transcribe",
+        headers=auth(STUDENT),
+        json={"path": f"{STUDENT}/1.m4a", "language": "ha"},
+    )
+    assert r.json() == {"transcript": "Alhamdulillah, na gode", "status": "done"}
+    assert seen == {"path": f"{STUDENT}/1.m4a", "audio": b"audio-bytes", "language": "ha"}
+    bad = client.post(
+        "/v1/notes/transcribe",
+        headers=auth(STUDENT),
+        json={"path": f"{STUDENT}/../x.m4a", "language": "fr"},
+    )
+    assert bad.status_code == 422

@@ -96,6 +96,17 @@ const config: ExpoConfig = {
         dark: { image: './assets/splash-icon.png', backgroundColor: '#0F1A14' },
       },
     ],
+    [
+      // Live 16 kHz PCM for Hifz recitation checking (DECISIONS #64). Microphone only: no phone
+      // state, Bluetooth, background recording or notification permissions.
+      '@siteed/audio-studio',
+      {
+        enablePhoneStateHandling: false,
+        enableNotifications: false,
+        enableBackgroundAudio: false,
+        enableDeviceDetection: false,
+      },
+    ],
   ],
   web: { output: 'single', bundler: 'metro' },
   experiments: { typedRoutes: true },

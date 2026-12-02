@@ -22,3 +22,5 @@ ml
 design
 infra/terraform
 **/tests
+# Downloaded inside the image build instead (1 GB): keep it out of the upload.
+.cache/models/whisper-small
