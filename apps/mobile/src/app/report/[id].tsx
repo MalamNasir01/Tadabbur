@@ -3,6 +3,7 @@ import { createAudioPlayer } from 'expo-audio';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import Star from 'lucide-react-native/icons/star';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { api } from '@/api/client';
@@ -11,13 +12,15 @@ import { Badge } from '@/components/Badge';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
+import { Ornament } from '@/components/Ornament';
 import { ProgressRing } from '@/components/ProgressRing';
 import { Screen } from '@/components/Screen';
 import { toast } from '@/components/Toast';
 import { Txt } from '@/components/Txt';
 import { WordToken, type WordStatus } from '@/components/WordToken';
 import { wordAudioUrl } from '@/lib/quranAudio';
-import { spacing } from '@/theme';
+import { usePrefs } from '@/store/prefs';
+import { radii, spacing, useTheme } from '@/theme';
 
 const ICON: Record<string, string> = {
   wrong: '✕',
@@ -42,6 +45,42 @@ function playTimes(url: string, times: number) {
   p.play();
 }
 
+/** Stars and a kind word: encouragement only, never shame (§12.1). */
+function Celebrate({ accuracy }: { accuracy: number }) {
+  const { t } = useTranslation();
+  const c = useTheme();
+  const kidMode = usePrefs((s) => s.kidMode);
+  const stars = accuracy >= 90 ? 3 : accuracy >= 70 ? 2 : 1;
+  const key = accuracy >= 90 ? 'excellent' : accuracy >= 70 ? 'good' : 'start';
+  const size = kidMode ? 44 : 30;
+  return (
+    <View
+      accessible
+      accessibilityLabel={`${t('hifz.stars', { count: stars })}. ${t(`hifz.cheer.${key}`)}`}
+      style={[styles.cheer, { backgroundColor: c.primary }]}
+    >
+      <Ornament size={180} color={c.onPrimary} opacity={0.08} style={styles.cheerOrnament} />
+      <View style={styles.stars}>
+        {[0, 1, 2].map((i) => (
+          <Star
+            key={i}
+            size={size}
+            color={c.brandAccent}
+            fill={i < stars ? c.brandAccent : 'transparent'}
+          />
+        ))}
+      </View>
+      <Txt
+        variant={kidMode ? 'headline' : 'title'}
+        color={c.onPrimary}
+        style={{ textAlign: 'center' }}
+      >
+        {t(`hifz.cheer.${key}`)}
+      </Txt>
+    </View>
+  );
+}
+
 /** Session report (§12.5.5): accuracy ring, mistakes by type, weakest ayah, mistake detail. */
 export default function Report() {
   const { t } = useTranslation();
@@ -64,6 +103,7 @@ export default function Report() {
       ) : null}
       {r ? (
         <>
+          <Celebrate accuracy={r.accuracy ?? 0} />
           <View style={styles.top}>
             <ProgressRing
               value={r.accuracy ?? 0}
@@ -163,6 +203,15 @@ export default function Report() {
 }
 
 const styles = StyleSheet.create({
+  cheer: {
+    borderRadius: radii.xl,
+    padding: spacing.xl,
+    gap: spacing.md,
+    alignItems: 'center',
+    overflow: 'hidden',
+  },
+  cheerOrnament: { position: 'absolute', left: -50, top: -50 },
+  stars: { flexDirection: 'row', gap: spacing.sm },
   top: { flexDirection: 'row', gap: spacing.lg, alignItems: 'center' },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   mistake: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 48 },

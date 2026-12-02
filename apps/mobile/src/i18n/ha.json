@@ -17,7 +17,8 @@
     "retry": "Sake gwadawa",
     "close": "Rufe",
     "loading": "Ana lodawa…",
-    "minutes": "Minti {{count}}"
+    "minutes": "Minti {{count}}",
+    "cancel": "Soke"
   },
   "onboarding": {
     "welcomeTitle": "Yi tadabburin Alƙur'ani, 'yan mintuna a kowace rana",
@@ -61,7 +62,15 @@
     "myActions": "Ayyukanka",
     "reminderAt": "Tunatarwa {{time}}",
     "revisionDue_one": "Aya {{count}} na jiran bita · {{key}}",
-    "revisionDue_other": "Ayoyi {{count}} na jiran bita · na gaba {{key}}"
+    "revisionDue_other": "Ayoyi {{count}} na jiran bita · na gaba {{key}}",
+    "greetingKid": "Assalamu alaikum, ɗan tauraro",
+    "hifzStart": "Fara haddace sura",
+    "partOfDay": {
+      "morning": "Allah ya albarkaci safiyarka.",
+      "afternoon": "'Yan mintoci tare da Alƙur'ani da rana?",
+      "evening": "Maraice mai natsuwa don tunani.",
+      "night": "Ɗan lokaci na shiru kafin ka huta."
+    }
   },
   "quran": {
     "search": "Nemo da Larabci ko fassara",
@@ -206,7 +215,23 @@
     "playReciter": "Kunna mai karatu",
     "practise": "Maimaita ×3",
     "again": "Sake karantawa",
-    "shareTeacher": "Raba wa malami (tare da Da'irori)"
+    "shareTeacher": "Raba wa malami (tare da Da'irori)",
+    "warming": "Ana tada mai saurare… a karon farko yana iya ɗaukar minti ɗaya. Ka bar wannan shafin a buɗe.",
+    "connectionLost": "Haɗin ya katse. Danna Fara don ci gaba.",
+    "nowPlaying": "Ana kunna {{key}}",
+    "listenTitle": "Saurara da farko",
+    "round": "Zagaye {{round}} cikin {{total}}",
+    "playFrom": "Kunna daga {{key}}",
+    "heroBody": "Saurara, fahimta, sannan ka karanta. Kaɗan kowace rana.",
+    "ayahCount_one": "aya {{count}}",
+    "ayahCount_other": "ayoyi {{count}}",
+    "stars_one": "tauraro {{count}}",
+    "stars_other": "taurari {{count}}",
+    "cheer": {
+      "excellent": "MashaAllah! Karatu mai kyau.",
+      "good": "Aiki mai kyau. Ɗan ƙara gwadawa kuma za ka iya.",
+      "start": "Farawa mai kyau. Ka sake saurara, sannan ka sake gwadawa."
+    }
   },
   "journal": {
     "monthTitle": "Alƙur'aninka a aikace a wannan wata",

@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, View, type ViewProps } from 'react-native';
+import { Platform, Pressable, StyleSheet, View, type ViewProps } from 'react-native';
 
 import { radii, spacing, useTheme } from '@/theme';
 
@@ -32,5 +32,21 @@ export function Card({
 }
 
 const styles = StyleSheet.create({
-  base: { borderRadius: radii.lg, borderWidth: 1, padding: spacing.lg, gap: spacing.sm },
+  base: {
+    borderRadius: radii.xl,
+    borderWidth: StyleSheet.hairlineWidth,
+    padding: spacing.lg,
+    gap: spacing.sm,
+    // A soft lift so white cards read as pages on the warm background.
+    ...Platform.select({
+      ios: {
+        shadowColor: '#3B2F14',
+        shadowOpacity: 0.07,
+        shadowRadius: 12,
+        shadowOffset: { width: 0, height: 4 },
+      },
+      android: { elevation: 1 },
+      default: { boxShadow: '0 4px 12px rgba(59,47,20,0.07)' },
+    }),
+  },
 });

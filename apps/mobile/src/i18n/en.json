@@ -17,7 +17,8 @@
     "retry": "Try again",
     "close": "Close",
     "loading": "Loading…",
-    "minutes": "{{count}} min"
+    "minutes": "{{count}} min",
+    "cancel": "Cancel"
   },
   "onboarding": {
     "welcomeTitle": "Reflect on the Quran, a few minutes a day",
@@ -61,7 +62,15 @@
     "myActions": "Your actions",
     "reminderAt": "Reminder {{time}}",
     "revisionDue_one": "{{count}} ayah due · {{key}}",
-    "revisionDue_other": "{{count}} ayahs due · next {{key}}"
+    "revisionDue_other": "{{count}} ayahs due · next {{key}}",
+    "greetingKid": "Assalamu alaikum, little star",
+    "hifzStart": "Start memorising a surah",
+    "partOfDay": {
+      "morning": "May your morning be blessed.",
+      "afternoon": "A few minutes with the Quran this afternoon?",
+      "evening": "A calm evening to reflect.",
+      "night": "A quiet moment before you rest."
+    }
   },
   "quran": {
     "search": "Search Arabic or translation",
@@ -206,7 +215,23 @@
     "playReciter": "Play reciter",
     "practise": "Practise ×3",
     "again": "Recite again",
-    "shareTeacher": "Share with teacher (with Circles)"
+    "shareTeacher": "Share with teacher (with Circles)",
+    "warming": "Waking up the listener… this takes up to a minute the first time. Keep this screen open.",
+    "connectionLost": "The connection dropped. Tap Start to carry on.",
+    "nowPlaying": "Playing {{key}}",
+    "listenTitle": "Listen first",
+    "round": "Round {{round}} of {{total}}",
+    "playFrom": "Play from {{key}}",
+    "heroBody": "Listen, understand, then recite. A little each day.",
+    "ayahCount_one": "{{count}} ayah",
+    "ayahCount_other": "{{count}} ayahs",
+    "stars_one": "{{count}} star",
+    "stars_other": "{{count}} stars",
+    "cheer": {
+      "excellent": "MashaAllah! Beautifully recited.",
+      "good": "Great work. A little more practice and it is yours.",
+      "start": "Good start. Listen once more, then try again."
+    }
   },
   "journal": {
     "monthTitle": "Your Quran in action this month",

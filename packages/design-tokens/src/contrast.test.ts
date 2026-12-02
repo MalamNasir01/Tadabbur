@@ -13,6 +13,8 @@ describe('WCAG AA contrast', () => {
       expect(contrastRatio(c.text, c.surface)).toBeGreaterThanOrEqual(AA_TEXT);
       expect(contrastRatio(c.textMuted, c.background)).toBeGreaterThanOrEqual(AA_TEXT);
       expect(contrastRatio(c.textMuted, c.surface)).toBeGreaterThanOrEqual(AA_TEXT);
+      expect(contrastRatio(c.accentText, c.background)).toBeGreaterThanOrEqual(AA_TEXT);
+      expect(contrastRatio(c.accentText, c.surface)).toBeGreaterThanOrEqual(AA_TEXT);
     });
     it(`${name}: text on primary, secondary and container`, () => {
       expect(contrastRatio(c.onPrimary, c.primary)).toBeGreaterThanOrEqual(AA_TEXT);
