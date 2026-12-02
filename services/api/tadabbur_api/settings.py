@@ -21,6 +21,8 @@ class Settings(BaseSettings):
     speech_token_secret: str = "local-dev-only-speech-token-secret-32chars"
     speech_public_url: str = ""  # e.g. wss://speech-xyz.run.app in deployed environments
     internal_token: str = ""
+    # Browser origins allowed to call the API (the scholar review web app), comma-separated.
+    cors_origins: str = ""
     ask_per_user_per_hour: int = 20
     ask_per_ip_per_hour: int = 60
     qf_env: Literal["prelive", "production"] = "prelive"

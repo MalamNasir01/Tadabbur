@@ -5,6 +5,7 @@ Every change is kept in reflection_versions by a database trigger."""
 import json
 from datetime import datetime
 from typing import Annotated, Any, Literal
+from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
@@ -356,6 +357,9 @@ async def card_action(
 class ReportOut(BaseModel):
     id: str
     reflection_id: int | None
+    verse_key: str | None
+    version: int | None
+    layer: str | None
     reason: str
     details: str | None
     status: str
@@ -363,23 +367,54 @@ class ReportOut(BaseModel):
 
 
 @router.get("/reports")
-async def reports(_: Reviewer, db: DB) -> list[ReportOut]:
+async def reports(_: Reviewer, db: DB, status: str = "open,reviewing") -> list[ReportOut]:
+    """User reports on reflections (§12.5.4 "Report an issue"), newest first, with the ayah so a
+    reviewer can open the card. No reporter identity is shown (data minimisation, §5.4)."""
+    wanted = [x for x in status.split(",") if x in ("open", "reviewing", "closed")]
     rows = await db.execute(
         text(
-            "select id, reflection_id, reason, details, status, created_at from public.content_reports order by created_at desc limit 200"
-        )
+            """select cr.id, cr.reflection_id, a.verse_key, r.version, r.layer, cr.reason,
+                      cr.details, cr.status, cr.created_at
+               from public.content_reports cr
+               left join public.reflections r on r.id = cr.reflection_id
+               left join public.ayahs a on a.id = r.ayah_id
+               where cr.status = any(:s)
+               order by cr.created_at desc limit 200"""
+        ),
+        {"s": wanted or ["open", "reviewing"]},
     )
     return [
         ReportOut(
             id=str(r[0]),
             reflection_id=r[1],
-            reason=r[2],
-            details=r[3],
-            status=r[4],
-            created_at=r[5],
+            verse_key=r[2],
+            version=r[3],
+            layer=r[4],
+            reason=r[5],
+            details=r[6],
+            status=r[7],
+            created_at=r[8],
         )
         for r in rows.all()
     ]
+
+
+class ReportStatus(BaseModel):
+    status: Literal["open", "reviewing", "closed"]
+
+
+@router.post("/reports/{report_id}/status")
+async def set_report_status(
+    report_id: UUID, body: ReportStatus, _: Reviewer, db: DB
+) -> dict[str, str]:
+    done = await db.scalar(
+        text("update public.content_reports set status = :s where id = :i returning id"),
+        {"s": body.status, "i": report_id},
+    )
+    if done is None:
+        raise HTTPException(404, "report not found")
+    await db.commit()
+    return {"status": body.status}
 
 
 class AskLogOut(BaseModel):

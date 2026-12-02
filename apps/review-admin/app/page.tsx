@@ -27,16 +27,33 @@ export default function Home() {
 
 function SignIn() {
   const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState<string | null>(null);
+  const [code, setCode] = useState('');
+  const [sent, setSent] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
   return (
     <Shell>
       <form
         style={{ ...box, maxWidth: 380, margin: '80px auto', display: 'grid', gap: 12 }}
         onSubmit={async (e) => {
           e.preventDefault();
-          const { error: err } = await supabase.auth.signInWithPassword({ email, password });
-          setError(err ? err.message : null);
+          if (!sent) {
+            // Existing reviewer accounts only: reviewers are added by the product owner.
+            const { error } = await supabase.auth.signInWithOtp({
+              email: email.trim(),
+              // The email holds a sign-in link back to this site (and a code once custom SMTP
+              // lets us edit the template), so both paths work.
+              options: { shouldCreateUser: false, emailRedirectTo: window.location.origin },
+            });
+            setMsg(error ? 'No reviewer account for this email, or sending failed.' : null);
+            if (!error) setSent(true);
+          } else {
+            const { error } = await supabase.auth.verifyOtp({
+              email: email.trim(),
+              token: code.trim(),
+              type: 'email',
+            });
+            setMsg(error ? 'That code did not work. Check it or send a new one.' : null);
+          }
         }}
       >
         <h1 style={{ margin: 0, fontSize: 22 }}>Reviewer sign-in</h1>
@@ -44,26 +61,39 @@ function SignIn() {
           Email
           <input
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              setSent(false);
+            }}
             type="email"
+            autoComplete="email"
             required
             style={input}
           />
         </label>
-        <label>
-          Password
-          <input
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            type="password"
-            required
-            style={input}
-          />
-        </label>
-        {error ? <p style={{ color: '#8E1B1B', margin: 0 }}>{error}</p> : null}
-        <Btn>Sign in</Btn>
+        {sent ? (
+          <>
+            <p style={{ margin: 0 }}>
+              Check your email and tap <strong>Sign in</strong>. If the email shows a 6-digit code
+              instead, type it here.
+            </p>
+            <label>
+              6-digit code (if your email has one)
+              <input
+                value={code}
+                onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                required
+                style={{ ...input, letterSpacing: 6, fontSize: 20 }}
+              />
+            </label>
+          </>
+        ) : null}
+        {msg ? <p style={{ color: '#8E1B1B', margin: 0 }}>{msg}</p> : null}
+        <Btn>{sent ? 'Sign in with code' : 'Email me a sign-in link'}</Btn>
         <p style={{ color: c.textMuted, fontSize: 13, margin: 0 }}>
-          Local demo reviewer: see <code>docs/M2.md</code>.
+          Only reviewers added by the Tadabbur team can sign in.
         </p>
       </form>
     </Shell>
@@ -107,6 +137,9 @@ function Queue({ session }: { session: Session }) {
     <Shell
       right={
         <span style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+          <a href="/reports" style={{ color: c.primary, fontWeight: 600 }}>
+            User reports
+          </a>
           <span style={{ color: c.textMuted }}>{session.user.email}</span>
           <Btn kind="secondary" onClick={() => void supabase.auth.signOut()}>
             Sign out
