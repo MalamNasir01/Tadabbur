@@ -37,7 +37,10 @@ export default function HifzTab() {
         params: { range: `${p.ayah_start}-${p.ayah_end}`, plan: p.id },
       });
     },
-    onError: () => toast(t('ask.failed')),
+    onError: (e) => {
+      if (__DEV__) console.warn('hifz: create plan failed', e);
+      toast(t('ask.failed'));
+    },
   });
   const choices = (surahs.data ?? []).filter(
     (s) => s.available_ayahs > 0 && s.available_ayahs <= 30,

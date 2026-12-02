@@ -4,6 +4,7 @@ import {
   RecordingPresets,
   useAudioRecorder,
   requestRecordingPermissionsAsync,
+  setAudioModeAsync,
 } from 'expo-audio';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -196,6 +197,8 @@ function VoiceNotes() {
   const start = async () => {
     const perm = await requestRecordingPermissionsAsync();
     if (!perm.granted) return toast(t('journal.micDenied'));
+    // iOS refuses to record until the audio session allows it.
+    await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
     await recorder.prepareToRecordAsync();
     recorder.record();
     setRecording(true);
@@ -206,6 +209,8 @@ function VoiceNotes() {
     setSaving(true);
     try {
       await recorder.stop();
+      // Back to playback mode so voice notes play through the speaker on iOS.
+      await setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true });
       const uri = recorder.uri;
       if (!uri) throw new Error('no recording');
       const s = await ensureSession();
