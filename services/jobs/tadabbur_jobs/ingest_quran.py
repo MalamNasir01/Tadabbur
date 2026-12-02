@@ -26,7 +26,11 @@ import httpx
 from tadabbur_quran_text import normalise
 
 # Launch scope (CONFIG.md A): whole surahs, plus partial ranges.
-FULL_SURAHS: tuple[int, ...] = (1, 18, 36, 67, *range(78, 115))
+# Launch scope (CLAUDE.md §4 A5) plus the first expansion, approved 2026-12-02 (DECISIONS #63):
+# Luqman, As-Sajdah, Ad-Dukhan, Al-Hujurat, Ar-Rahman, Al-Waqi'ah, Al-Hashr, Al-Jumu'ah,
+# Al-Muzzammil, Al-Insan.
+EXPANSION_1: tuple[int, ...] = (31, 32, 44, 49, 55, 56, 59, 62, 73, 76)
+FULL_SURAHS: tuple[int, ...] = (1, 18, 36, 67, *EXPANSION_1, *range(78, 115))
 PARTIAL: dict[int, tuple[int, int]] = {
     2: (285, 286),  # Al-Baqarah 285–286
     38: (29, 29),  # Sad 38:29, the onboarding welcome ayah

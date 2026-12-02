@@ -91,8 +91,12 @@ def chunks(surah: int, ayah: int, body: str) -> list[Chunk]:
     return [Chunk(surah, ayah, p, i + 1) for i, p in enumerate(parts)]
 
 
+_ONLY: set[int] = set()  # --surahs: limit a run to these surahs (others are left untouched)
+
+
 def scope_surahs() -> list[int]:
-    return sorted({*FULL_SURAHS, *PARTIAL})
+    allowed = sorted({*FULL_SURAHS, *PARTIAL})
+    return [s for s in allowed if not _ONLY or s in _ONLY]
 
 
 def load_house_of_islam(edition: str) -> list[Chunk]:
@@ -231,7 +235,15 @@ def main(argv: list[str]) -> int:
     p.add_argument("source", choices=["house-of-islam", "qf"])
     p.add_argument("--edition", default="ar-tafsir-al-baghawi")
     p.add_argument("--resource-id", type=int, default=169)
-    return asyncio.run(run(p.parse_args(argv)))
+    p.add_argument(
+        "--surahs",
+        help="comma-separated surah numbers; only these are (re)loaded, so existing passages "
+        "and the citations that point at them elsewhere stay intact",
+    )
+    args = p.parse_args(argv)
+    if args.surahs:
+        _ONLY.update(int(x) for x in args.surahs.split(",") if x.strip())
+    return asyncio.run(run(args))
 
 
 def _env_from_file() -> None:
