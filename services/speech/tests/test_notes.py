@@ -55,3 +55,35 @@ def test_decode_phone_audio_to_16k_mono() -> None:
     assert abs(len(pcm) / 2 / SAMPLE_RATE - 1.0) < 0.1  # 1 s of 48 kHz audio → ~1 s at 16 kHz
     with pytest.raises(ValueError):
         decode_to_pcm16(b"not audio")
+
+
+def test_models_load_one_at_a_time(monkeypatch: pytest.MonkeyPatch) -> None:
+    """transformers can't load two models in parallel threads (cold start crashed the notes
+    model): both loaders must hold the shared lock while loading."""
+    import threading
+    import time
+
+    from tadabbur_speech import engines, notes
+
+    active, peak = 0, 0
+    guard = threading.Lock()
+
+    def slow_load(self: object) -> None:
+        nonlocal active, peak
+        with guard:
+            active += 1
+            peak = max(peak, active)
+        time.sleep(0.2)
+        with guard:
+            active -= 1
+
+    monkeypatch.setattr(engines.WhisperQuranEngine, "_load_model", slow_load)
+    monkeypatch.setattr(notes.NotesTranscriber, "_load_model", slow_load)
+    q = engines.WhisperQuranEngine.__new__(engines.WhisperQuranEngine)
+    n = notes.NotesTranscriber.__new__(notes.NotesTranscriber)
+    threads = [threading.Thread(target=q._load), threading.Thread(target=n._load)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert peak == 1

@@ -78,24 +78,30 @@ class NotesTranscriber:
             self.error = "notes model not installed"
 
     def _load(self) -> None:
-        try:
-            import torch
-            from transformers import WhisperForConditionalGeneration, WhisperProcessor
+        from .engines import LOAD_LOCK  # shared with the Quran model: they load in turn
 
-            device = "cuda:0" if torch.cuda.is_available() else "cpu"
-            dtype = torch.float16 if device.startswith("cuda") else torch.float32
-            log.info("loading notes model %s on %s", self.model_id, device)
-            model = WhisperForConditionalGeneration.from_pretrained(
-                self.model_id, use_safetensors=True, dtype=dtype
-            )
-            self._processor: Any = WhisperProcessor.from_pretrained(self.model_id)
-            self._model = model.to(device).eval()
-            self._torch, self._device, self._dtype = torch, device, dtype
-            self._ready = True
-            log.info("notes model ready")
-        except Exception as e:
+        try:
+            with LOAD_LOCK:
+                self._load_model()
+        except Exception as e:  # the notes endpoint reports it instead of waiting forever
             self.error = f"{type(e).__name__}: {e}"[:500]
             log.exception("notes model failed to load")
+
+    def _load_model(self) -> None:
+        import torch
+        from transformers import WhisperForConditionalGeneration, WhisperProcessor
+
+        device = "cuda:0" if torch.cuda.is_available() else "cpu"
+        dtype = torch.float16 if device.startswith("cuda") else torch.float32
+        log.info("loading notes model %s on %s", self.model_id, device)
+        model = WhisperForConditionalGeneration.from_pretrained(
+            self.model_id, use_safetensors=True, dtype=dtype
+        )
+        self._processor: Any = WhisperProcessor.from_pretrained(self.model_id)
+        self._model = model.to(device).eval()
+        self._torch, self._device, self._dtype = torch, device, dtype
+        self._ready = True
+        log.info("notes model ready")
 
     def is_ready(self) -> bool:
         return self._ready

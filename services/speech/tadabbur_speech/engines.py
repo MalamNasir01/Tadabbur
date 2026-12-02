@@ -10,6 +10,10 @@ log = logging.getLogger("tadabbur.speech")
 
 SAMPLE_RATE = 16_000
 
+# transformers' imports and from_pretrained() are not thread-safe (shared lazy modules and a
+# global "empty weights" init): the Quran and voice-note models load one after the other.
+LOAD_LOCK = threading.Lock()
+
 
 class ASREngine(Protocol):
     name: str
@@ -80,35 +84,39 @@ class WhisperQuranEngine:
 
     def _load(self) -> None:
         try:
-            import torch
-            from transformers import WhisperForConditionalGeneration, WhisperProcessor
-
-            device = self._device
-            if device == "auto":
-                device = "cuda:0" if torch.cuda.is_available() else "cpu"
-            log.info("loading %s on %s", self._model_id, device)
-            dtype = torch.float16 if device.startswith("cuda") else torch.float32
-            # Never unpickle weights: safetensors only (DECISIONS #37).
-            model = WhisperForConditionalGeneration.from_pretrained(
-                self._model_id, use_safetensors=True, torch_dtype=dtype
-            )
-            processor: Any = WhisperProcessor.from_pretrained(self._model_id)
-            self._processor = processor
-            self._model = model.to(device).eval()
-            self._torch, self._torch_device, self._dtype = torch, device, dtype
-            tok = processor.tokenizer
-            # <|startoftranscript|><|ar|><|transcribe|><|notimestamps|>: the fine-tune's own
-            # generation config predates language settings, so the prompt is given explicitly.
-            self._prompt = [
-                tok.convert_tokens_to_ids(t)
-                for t in ("<|startoftranscript|>", "<|ar|>", "<|transcribe|>", "<|notimestamps|>")
-            ]
-            self._eos = tok.eos_token_id
-            self._pipe = True  # ready marker
-            log.info("model ready")
+            with LOAD_LOCK:
+                self._load_model()
         except Exception as e:  # surface it: /readyz reports the error instead of "loading" forever
             self.error = f"{type(e).__name__}: {e}"[:500]
             log.exception("model failed to load")
+
+    def _load_model(self) -> None:
+        import torch
+        from transformers import WhisperForConditionalGeneration, WhisperProcessor
+
+        device = self._device
+        if device == "auto":
+            device = "cuda:0" if torch.cuda.is_available() else "cpu"
+        log.info("loading %s on %s", self._model_id, device)
+        dtype = torch.float16 if device.startswith("cuda") else torch.float32
+        # Never unpickle weights: safetensors only (DECISIONS #37).
+        model = WhisperForConditionalGeneration.from_pretrained(
+            self._model_id, use_safetensors=True, torch_dtype=dtype
+        )
+        processor: Any = WhisperProcessor.from_pretrained(self._model_id)
+        self._processor = processor
+        self._model = model.to(device).eval()
+        self._torch, self._torch_device, self._dtype = torch, device, dtype
+        tok = processor.tokenizer
+        # <|startoftranscript|><|ar|><|transcribe|><|notimestamps|>: the fine-tune's own
+        # generation config predates language settings, so the prompt is given explicitly.
+        self._prompt = [
+            tok.convert_tokens_to_ids(t)
+            for t in ("<|startoftranscript|>", "<|ar|>", "<|transcribe|>", "<|notimestamps|>")
+        ]
+        self._eos = tok.eos_token_id
+        self._pipe = True  # ready marker
+        log.info("model ready")
 
     def is_ready(self) -> bool:
         return self._pipe is not None
