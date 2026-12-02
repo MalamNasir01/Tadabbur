@@ -86,7 +86,7 @@ class NotesTranscriber:
             dtype = torch.float16 if device.startswith("cuda") else torch.float32
             log.info("loading notes model %s on %s", self.model_id, device)
             model = WhisperForConditionalGeneration.from_pretrained(
-                self.model_id, use_safetensors=True, torch_dtype=dtype
+                self.model_id, use_safetensors=True, dtype=dtype
             )
             self._processor: Any = WhisperProcessor.from_pretrained(self.model_id)
             self._model = model.to(device).eval()
