@@ -137,29 +137,60 @@ async def recite(ws: WebSocket, session_id: str, token: str) -> None:
     )
     await ws.send_json({"type": "ready", "words": len(expected), "engine": engine.name})
     received = 0
+    # Receiving and recognising run side by side: the socket is always read (so keep-alive
+    # pings are answered and the phone's frames never back up), and the recogniser takes
+    # whatever audio arrived since its last step. A slow step (CPU) then delays words by one
+    # step, never by a growing queue (DECISIONS #69).
+    frames: asyncio.Queue[bytes | None] = asyncio.Queue()
+    send_lock = asyncio.Lock()
+
+    async def send(ev: dict[str, Any]) -> None:
+        async with send_lock:
+            await ws.send_json(ev)
+
+    async def recognise() -> None:
+        while True:
+            batch = [await frames.get()]
+            while not frames.empty():
+                batch.append(frames.get_nowait())
+            audio = [b for b in batch if b is not None]
+            for k, data in enumerate(audio):
+                for ev in await session.feed(data, step=k == len(audio) - 1):
+                    await send(ev)
+            if None in batch:
+                return
+
+    worker = asyncio.create_task(recognise())
     try:
         while True:
             msg = await ws.receive()
             if msg.get("type") == "websocket.disconnect":
                 break
+            if worker.done():  # the recogniser failed: surface it rather than hang
+                worker.result()
             if (data := msg.get("bytes")) is not None:
                 if len(data) > MAX_FRAME or received + len(data) > MAX_SESSION_BYTES:
+                    worker.cancel()
                     return await _error(ws, "too_large", "audio frame or session too long")
                 received += len(data)
-                for ev in await session.feed(data):
-                    await ws.send_json(ev)
+                frames.put_nowait(data)
                 continue
             ctrl = json.loads(msg.get("text") or "{}")
             if ctrl.get("type") == "ping":
-                await ws.send_json({"type": "pong"})
+                await send({"type": "pong"})
             elif ctrl.get("type") == "stop":
+                frames.put_nowait(None)
+                await worker  # finish what was already heard
                 for ev in await session.finish():
-                    await ws.send_json(ev)
+                    await send(ev)
                 await store.save(sid, session.summary(), engine.model_version)
                 await ws.close()
                 return
     except WebSocketDisconnect:
         pass
+    finally:
+        if not worker.done():
+            worker.cancel()
     # Connection dropped: keep what was decided so far (the app can resume with a new session).
     if session.decided:
         await store.save(sid, session.summary(), engine.model_version)

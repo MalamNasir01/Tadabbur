@@ -117,7 +117,10 @@
     "share": "Share (Teach it)",
     "shareTitle": "Share this ayah",
     "shareNow": "Share image",
-    "shareWeb": "Sharing works in the app on your phone."
+    "shareWeb": "Sharing works in the app on your phone.",
+    "shareFooter": "Get the app: {{url}}",
+    "shareFailed": "Couldn't create the image. Please try again.",
+    "shareUnavailable": "Sharing is not available on this phone."
   },
   "settings": {
     "title": "Settings",
