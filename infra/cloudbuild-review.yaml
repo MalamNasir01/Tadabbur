@@ -7,7 +7,7 @@ substitutions:
   _TAG: manual
   _API_URL: https://tadabbur-api-480235407496.europe-west1.run.app
   _SUPABASE_URL: https://giusjagvyesscwrylujo.supabase.co
-  _SUPABASE_KEY: ""
+  _SUPABASE_KEY: ''
 steps:
   - name: gcr.io/cloud-builders/docker
     args:
@@ -23,5 +23,5 @@ steps:
       - -t
       - ${_REPO}/review-admin:${_TAG}
       - .
-images: ["${_REPO}/review-admin:${_TAG}"]
+images: ['${_REPO}/review-admin:${_TAG}']
 options: { logging: CLOUD_LOGGING_ONLY, dynamicSubstitutions: true }
