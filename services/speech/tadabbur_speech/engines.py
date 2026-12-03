@@ -97,11 +97,13 @@ class WhisperQuranEngine:
         device = self._device
         if device == "auto":
             device = "cuda:0" if torch.cuda.is_available() else "cpu"
+        if device == "cpu":
+            _cap_cpu_threads(torch)
         log.info("loading %s on %s", self._model_id, device)
         dtype = torch.float16 if device.startswith("cuda") else torch.float32
         # Never unpickle weights: safetensors only (DECISIONS #37).
         model = WhisperForConditionalGeneration.from_pretrained(
-            self._model_id, use_safetensors=True, torch_dtype=dtype
+            self._model_id, use_safetensors=True, dtype=dtype
         )
         processor: Any = WhisperProcessor.from_pretrained(self._model_id)
         self._processor = processor
@@ -159,6 +161,19 @@ class WhisperQuranEngine:
         if not self.is_ready():
             raise RuntimeError("model still loading")
         return await asyncio.get_running_loop().run_in_executor(None, self._run, pcm16_mono_16k)
+
+
+def _cap_cpu_threads(torch: Any) -> None:
+    """PyTorch sizes its thread pool from the host's cores, not the container's share; on Cloud
+    Run that oversubscribes the 4 vCPUs and slows every step. TORCH_THREADS overrides."""
+    import os
+
+    affinity = getattr(os, "sched_getaffinity", None)  # Linux only
+    cores = len(affinity(0)) if affinity else (os.cpu_count() or 4)
+    want = int(os.environ.get("TORCH_THREADS") or 0) or cores
+    if torch.get_num_threads() != want:
+        torch.set_num_threads(max(1, want))
+    log.info("torch threads: %d", torch.get_num_threads())
 
 
 def _cuda_available() -> bool:

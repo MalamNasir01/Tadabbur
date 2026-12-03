@@ -117,7 +117,10 @@
     "share": "Raba (Koyar)",
     "shareTitle": "Raba wannan aya",
     "shareNow": "Raba hoto",
-    "shareWeb": "Rabawa yana aiki a manhajar wayarka."
+    "shareWeb": "Rabawa yana aiki a manhajar wayarka.",
+    "shareFooter": "Sami manhajar: {{url}}",
+    "shareFailed": "Ba a iya ƙirƙirar hoton ba. Da fatan a sake gwadawa.",
+    "shareUnavailable": "Ba a iya rabawa a wannan wayar ba."
   },
   "settings": {
     "title": "Saituna",

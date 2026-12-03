@@ -199,3 +199,26 @@ async def test_tashkeel_flag_marks_vowel_mistakes_only_when_enabled() -> None:
     assert on.decided[3].status == "tashkeel"
     assert all(on.decided[i].status == "correct" for i in (0, 1, 2))
     assert off.decided[3].status == "correct"
+
+
+class CountingEngine(MockEngine):
+    calls = 0
+
+    async def transcribe(self, pcm16_mono_16k: bytes) -> str:
+        self.calls += 1
+        return await super().transcribe(pcm16_mono_16k)
+
+
+async def test_queued_frames_are_stored_without_transcribing_each_one() -> None:
+    """Frames that piled up while the recogniser was busy cost one step, not one each, so a slow
+    CPU step never builds a backlog (DECISIONS #69). Words still come out complete."""
+    eng = CountingEngine(PLAIN)
+    s = Session(engine=eng, expected=expected())
+    chunk = tone(0.25)
+    events: list[dict[str, Any]] = []
+    for k in range(24):  # 6 s arriving in three bursts of 8 frames
+        events += await s.feed(chunk, step=k % 8 == 7)
+    assert eng.calls <= 3
+    events += await s.finish()
+    words = [e for e in events if e["type"] == "word"]
+    assert [w["index"] for w in words] == list(range(9))

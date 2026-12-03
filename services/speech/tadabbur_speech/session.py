@@ -65,8 +65,12 @@ class Session:
     def _t_ms(self) -> int:
         return int((time.monotonic() - self.started) * 1000)
 
-    async def feed(self, pcm: bytes) -> list[dict[str, Any]]:
-        """Add ~250 ms of 16 kHz mono PCM16; returns any events that became certain."""
+    async def feed(self, pcm: bytes, *, step: bool = True) -> list[dict[str, Any]]:
+        """Add ~250 ms of 16 kHz mono PCM16; returns any events that became certain.
+
+        `step=False` only stores the audio (segments still close at pauses): the server passes
+        it for frames that queued up while the recogniser was busy, so only the newest audio is
+        transcribed and a slow step never builds a backlog."""
         self._audio += pcm
         self._since_step += len(pcm)
         self._last_chunk_at = time.monotonic()
@@ -82,7 +86,7 @@ class Session:
         if level >= SPEECH_RMS:
             self._spoke = True
             self._speech_rms.append(level)
-        if self._since_step < self.step_sec * BYTES_PER_SEC or not self._spoke:
+        if not step or self._since_step < self.step_sec * BYTES_PER_SEC or not self._spoke:
             if not self._spoke and n > 2 * BYTES_PER_SEC:
                 self._audio = self._audio[-BYTES_PER_SEC:]  # drop leading silence
             return []
