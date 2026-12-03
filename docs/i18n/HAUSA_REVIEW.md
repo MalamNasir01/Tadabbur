@@ -1,5 +1,8 @@
 # Hausa UI strings: review sheet
 
+**Send the editor `docs/i18n/Tadabbur-Hausa-review.xlsx`** (rebuild it from the current app texts with `python3 scripts/hausa-review-sheet.py`). It has every app text and the store listing, English beside Hausa, with "Correct?" and "Corrected Hausa" columns. When it comes back, the "Key" column maps each correction into `apps/mobile/src/i18n/ha.json`. The table below is an older snapshot, kept for history.
+
+
 Every Hausa string in the app is a **draft** written by Claude. Please mark each row OK or write the correction. Source of truth: `apps/mobile/src/i18n/ha.json` (a CI test keeps the keys in sync with English). Placeholders like `{{count}}` must stay as they are.
 
 | Key | English | Hausa draft | OK? / correction |
