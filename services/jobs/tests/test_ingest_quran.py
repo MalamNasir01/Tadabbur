@@ -42,9 +42,9 @@ class FakeSource:
         ]
 
 
-def test_scope_includes_partial_ranges_only() -> None:
-    assert in_scope(1, 7) and in_scope(112, 1) and in_scope(2, 285)
-    assert not in_scope(2, 255) and not in_scope(3, 1) and in_scope(38, 29)
+def test_scope_is_the_whole_quran() -> None:
+    # DECISIONS #73: all 114 surahs.
+    assert in_scope(1, 7) and in_scope(2, 255) and in_scope(3, 1) and in_scope(114, 6)
 
 
 def test_footnotes_removed_words_untouched() -> None:
@@ -55,7 +55,8 @@ def test_footnotes_removed_words_untouched() -> None:
 
 def test_fixture_keeps_text_exact_and_drops_verse_markers() -> None:
     fx = build_fixture(FakeSource())
-    assert {a["verse_key"] for a in fx["ayahs"] if a["surah"] == 2} == {"2:285", "2:286"}
+    assert len([a for a in fx["ayahs"] if a["surah"] == 2]) == 286
+    assert len({a["surah"] for a in fx["ayahs"]}) == 114
     a = fx["ayahs"][0]
     assert a["text_uthmani"] == ARABIC
     assert [w["position"] for w in a["words"]] == [1]

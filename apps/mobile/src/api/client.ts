@@ -57,6 +57,22 @@ async function postWith<T>(path: string, body: unknown, token: string): Promise<
   return (await res.json()) as T;
 }
 
+/** Authed DELETE (no response body expected). */
+async function del(path: string): Promise<void> {
+  await withSession(async (token) => {
+    let res: Response;
+    try {
+      res = await fetch(`${env.apiUrl}${path}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+    } catch {
+      throw new ApiError(0, 'offline');
+    }
+    if (!res.ok) throw new ApiError(res.status, `${path}: HTTP ${res.status}`);
+  });
+}
+
 export interface AskResult {
   refused: boolean;
   answer: string;
@@ -185,6 +201,7 @@ export const api = {
   ask: (verseKey: string, question: string) =>
     post<AskResult>('/v1/ask', { verse_key: verseKey, question }),
   plans: () => getAuthed<HifzPlan[]>('/v1/hifz/plans'),
+  removePlan: (id: string) => del(`/v1/hifz/plans/${id}`),
   createPlan: (start: string, end: string) =>
     post<HifzPlan>('/v1/hifz/plans', { ayah_start: start, ayah_end: end }),
   startSession: (start: string, end: string, planId?: string) =>

@@ -91,7 +91,9 @@ async def transcribe_note(
         text_ = await notes.transcribe(body, language)
     except ValueError:
         raise HTTPException(422, "could not read that audio") from None
-    return {"transcript": text_ or None, "status": "done"}
+    if not text_:  # silence or only filler from the recogniser
+        return {"transcript": None, "status": "empty"}
+    return {"transcript": text_, "status": "done"}
 
 
 def verify(token: str, session_id: str) -> dict[str, Any] | None:

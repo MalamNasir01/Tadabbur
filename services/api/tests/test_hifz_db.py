@@ -149,3 +149,50 @@ def test_session_validation(client: TestClient) -> None:
         "/v1/hifz/sessions", headers=auth(U1), json={"ayah_start": "1:7", "ayah_end": "1:1"}
     )
     assert bad.status_code == 422
+
+
+def test_same_range_reuses_the_plan_and_remove_deletes_copies(client: TestClient) -> None:
+    body = {"ayah_start": "113:1", "ayah_end": "113:5"}
+    a = client.post("/v1/hifz/plans", headers=auth(U2), json=body).json()
+    b = client.post("/v1/hifz/plans", headers=auth(U2), json=body).json()
+    assert a["id"] == b["id"]
+    # A copy left over from before de-duplication is folded into one row.
+    sql(
+        """insert into public.hifz_plans (user_id, ayah_start_id, ayah_end_id)
+           select user_id, ayah_start_id, ayah_end_id from public.hifz_plans where id = $1""",
+        UUID(a["id"]),
+    )
+    rows = [
+        p
+        for p in client.get("/v1/hifz/plans", headers=auth(U2)).json()
+        if p["ayah_start"] == "113:1"
+    ]
+    assert len(rows) == 1 and rows[0]["id"] == a["id"]
+    # Someone else can't remove it; the owner removes it and its copy.
+    assert client.delete(f"/v1/hifz/plans/{a['id']}", headers=auth(U1)).status_code == 404
+    assert client.delete(f"/v1/hifz/plans/{a['id']}", headers=auth(U2)).status_code == 204
+    left = [
+        p
+        for p in client.get("/v1/hifz/plans", headers=auth(U2)).json()
+        if p["ayah_start"] == "113:1"
+    ]
+    assert left == []
+
+
+def test_open_plans_are_limited(client: TestClient) -> None:
+    from tadabbur_api.hifz import MAX_PLANS
+
+    sql("delete from public.hifz_plans where user_id = $1", U2)
+    keys = (
+        [f"114:{n}" for n in range(1, 7)]
+        + [f"112:{n}" for n in range(1, 5)]
+        + ["1:1", "1:2", "1:3"]
+    )
+    codes = [
+        client.post(
+            "/v1/hifz/plans", headers=auth(U2), json={"ayah_start": k, "ayah_end": k}
+        ).status_code
+        for k in keys[: MAX_PLANS + 1]
+    ]
+    assert codes[:MAX_PLANS] == [200] * MAX_PLANS and codes[MAX_PLANS] == 409
+    sql("delete from public.hifz_plans where user_id = $1", U2)

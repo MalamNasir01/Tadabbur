@@ -87,3 +87,26 @@ def test_models_load_one_at_a_time(monkeypatch: pytest.MonkeyPatch) -> None:
     for t in threads:
         t.join()
     assert peak == 1
+
+
+def test_whisper_filler_is_not_a_transcript() -> None:
+    from tadabbur_speech.notes import is_hallucination
+
+    assert is_hallucination("you")
+    assert is_hallucination(" Thank you. ")
+    assert is_hallucination("...")
+    assert not is_hallucination("This week I will help my mother")
+
+
+def test_silence_has_no_speech_but_a_voice_does() -> None:
+    import math
+    import struct
+
+    from tadabbur_speech.notes import has_speech
+
+    quiet = b"\0\0" * 16000
+    voice = b"".join(
+        struct.pack("<h", int(3000 * math.sin(2 * math.pi * 200 * i / 16000))) for i in range(16000)
+    )
+    assert not has_speech(quiet)
+    assert has_speech(quiet + voice)

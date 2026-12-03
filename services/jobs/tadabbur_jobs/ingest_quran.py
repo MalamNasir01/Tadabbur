@@ -30,11 +30,11 @@ from tadabbur_quran_text import normalise
 # Luqman, As-Sajdah, Ad-Dukhan, Al-Hujurat, Ar-Rahman, Al-Waqi'ah, Al-Hashr, Al-Jumu'ah,
 # Al-Muzzammil, Al-Insan.
 EXPANSION_1: tuple[int, ...] = (31, 32, 44, 49, 55, 56, 59, 62, 73, 76)
-FULL_SURAHS: tuple[int, ...] = (1, 18, 36, 67, *EXPANSION_1, *range(78, 115))
-PARTIAL: dict[int, tuple[int, int]] = {
-    2: (285, 286),  # Al-Baqarah 285–286
-    38: (29, 29),  # Sad 38:29, the onboarding welcome ayah
-}
+# The whole Quran, owner's decision 2026-12-04 (DECISIONS #73): all 114 surahs, 6,236 ayahs
+# (Hafs 'an 'Asim count). Text and translations only; Tadabbur Cards still grow in reviewed
+# stages, so most ayahs show "no card yet" with Ask available.
+FULL_SURAHS: tuple[int, ...] = tuple(range(1, 115))
+PARTIAL: dict[int, tuple[int, int]] = {}
 
 # Development defaults (CONFIG.md A7, to be confirmed by the product owner).
 TRANSLATIONS: dict[int, tuple[str, str]] = {
@@ -294,7 +294,7 @@ def main(argv: list[str] | None = None) -> int:
     n_words = sum(len(a["words"]) for a in fx["ayahs"])
     print(
         f"ingest_quran: {len(fx['surahs'])} surahs, {len(fx['ayahs'])} ayahs, {n_words} words"
-        f" → {args.sql.relative_to(ROOT)}",
+        f" → {args.sql.relative_to(ROOT) if args.sql.is_relative_to(ROOT) else args.sql}",
         file=sys.stderr,
     )
     return 0

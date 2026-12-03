@@ -57,9 +57,30 @@ class PlanOut(BaseModel):
     best_accuracy: float | None
 
 
+MAX_PLANS = 12  # open plans per person; finish or remove one to add another
+
+
 @router.post("/plans")
 async def create_plan(body: PlanIn, user: CurrentUser, db: DB) -> PlanOut:
+    """Starting the same ayahs again reopens your existing plan instead of adding a copy."""
     a, b = await _range(db, body.ayah_start, body.ayah_end)
+    existing = await db.scalar(
+        text("""select id from public.hifz_plans
+                where user_id = :u and ayah_start_id = :a and ayah_end_id = :b and status <> 'done'
+                order by created_at limit 1"""),
+        {"u": user.id, "a": a, "b": b},
+    )
+    if existing is not None:
+        for p in await list_plans(user, db):
+            if p.ayah_start == body.ayah_start and p.ayah_end == body.ayah_end:
+                return p
+    open_ranges = await db.scalar(
+        text("""select count(distinct (ayah_start_id, ayah_end_id)) from public.hifz_plans
+                where user_id = :u and status <> 'done'"""),
+        {"u": user.id},
+    )
+    if (open_ranges or 0) >= MAX_PLANS:
+        raise HTTPException(409, "too_many_plans")
     pid = await db.scalar(
         text("""insert into public.hifz_plans (user_id, ayah_start_id, ayah_end_id, pace_ayahs_per_day)
                 values (:u, :a, :b, :p) returning id"""),
@@ -79,14 +100,18 @@ async def create_plan(body: PlanIn, user: CurrentUser, db: DB) -> PlanOut:
 
 @router.get("/plans")
 async def list_plans(user: CurrentUser, db: DB) -> list[PlanOut]:
+    """One row per range. Copies made before plans were de-duplicated are folded together:
+    their sessions count once, under the oldest plan (DECISIONS #72)."""
     rows = await db.execute(
-        text("""select p.id, sa.verse_key, ea.verse_key, p.pace_ayahs_per_day, p.status,
-                       count(r.id), max(r.accuracy)
+        text("""select (array_agg(p.id order by p.created_at))[1], sa.verse_key, ea.verse_key,
+                       min(p.pace_ayahs_per_day), min(p.status), count(r.id), max(r.accuracy),
+                       max(coalesce(r.ended_at, p.created_at)) as touched
                 from public.hifz_plans p
                 join public.ayahs sa on sa.id = p.ayah_start_id join public.ayahs ea on ea.id = p.ayah_end_id
                 left join public.recitation_sessions r on r.plan_id = p.id and r.ended_at is not null
                 where p.user_id = :u and p.status <> 'done'
-                group by p.id, sa.verse_key, ea.verse_key order by p.created_at desc"""),
+                group by p.ayah_start_id, p.ayah_end_id, sa.verse_key, ea.verse_key
+                order by touched desc"""),
         {"u": user.id},
     )
     return [
@@ -101,6 +126,21 @@ async def list_plans(user: CurrentUser, db: DB) -> list[PlanOut]:
         )
         for r in rows.all()
     ]
+
+
+@router.delete("/plans/{plan_id}", status_code=204)
+async def remove_plan(plan_id: UUID, user: CurrentUser, db: DB) -> None:
+    """Removes the plan and any copies of the same range. Past sessions and their reports stay
+    (their plan link becomes empty)."""
+    res = await db.execute(
+        text("""delete from public.hifz_plans p using public.hifz_plans t
+                where t.id = :id and t.user_id = :u and p.user_id = :u
+                  and p.ayah_start_id = t.ayah_start_id and p.ayah_end_id = t.ayah_end_id"""),
+        {"id": plan_id, "u": user.id},
+    )
+    await db.commit()
+    if not res.rowcount:  # type: ignore[attr-defined]
+        raise HTTPException(404, "plan not found")
 
 
 class SessionIn(BaseModel):
