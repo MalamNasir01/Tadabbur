@@ -1,0 +1,32 @@
+# Builds the Cloud Run images (api, reflection, speech on CPU and on the L4 GPU) in Google Cloud Build and pushes them to Artifact Registry.
+#   gcloud builds submit --config infra/cloudbuild.yaml --region europe-west1 .
+# Deploying is a separate, explicit step (docs/RELEASE.md), never automatic.
+substitutions:
+  _REPO: europe-west1-docker.pkg.dev/studio-6084005125-75144/tadabbur
+  _TAG: manual
+steps:
+  - id: api
+    name: gcr.io/cloud-builders/docker
+    args: ["build", "-f", "infra/service.Dockerfile", "--build-arg", "SERVICE=api", "-t", "${_REPO}/api:${_TAG}", "."]
+    waitFor: ["-"]
+  - id: reflection
+    name: gcr.io/cloud-builders/docker
+    args: ["build", "-f", "infra/service.Dockerfile", "--build-arg", "SERVICE=reflection", "-t", "${_REPO}/reflection:${_TAG}", "."]
+    waitFor: ["-"]
+  - id: speech-cpu
+    name: gcr.io/cloud-builders/docker
+    args: ["build", "-f", "infra/speech-cpu.Dockerfile", "-t", "${_REPO}/speech-cpu:${_TAG}", "."]
+    waitFor: ["-"]
+  - id: speech-gpu
+    name: gcr.io/cloud-builders/docker
+    args: ["build", "-f", "infra/speech.Dockerfile", "-t", "${_REPO}/speech:${_TAG}", "."]
+    waitFor: ["-"]
+images:
+  - ${_REPO}/api:${_TAG}
+  - ${_REPO}/reflection:${_TAG}
+  - ${_REPO}/speech-cpu:${_TAG}
+  - ${_REPO}/speech:${_TAG}
+options:
+  dynamicSubstitutions: true
+  logging: CLOUD_LOGGING_ONLY
+timeout: 3600s

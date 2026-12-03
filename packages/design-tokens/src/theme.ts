@@ -10,6 +10,10 @@ export interface ThemeColors {
   secondary: string;
   onSecondary: string;
   decorative: string;
+  /** Logo accent: large shapes and icons only. */
+  brandAccent: string;
+  /** Gold that passes AA for small text (section labels, highlights). */
+  accentText: string;
   container: string;
   onContainer: string;
   text: string;
@@ -26,18 +30,20 @@ export interface ThemeColors {
 
 export const colors: Record<ThemeName, ThemeColors> = {
   light: {
-    background: p.white,
-    surface: p.surfaceLight,
+    background: p.parchment,
+    surface: p.white,
     primary: p.green900,
     onPrimary: p.white,
     secondary: p.olive700,
     onSecondary: p.white,
     decorative: p.olive500,
+    brandAccent: p.gold,
+    accentText: p.goldText,
     container: p.oliveTint,
     onContainer: p.ink,
     text: p.ink,
     textMuted: p.inkMuted,
-    border: '#D9DFD3',
+    border: '#E6DFCC',
     feedback: {
       wrong: p.red600,
       skipped: p.grey600,
@@ -54,6 +60,8 @@ export const colors: Record<ThemeName, ThemeColors> = {
     secondary: p.olive300,
     onSecondary: p.nightBg,
     decorative: p.olive300,
+    brandAccent: p.goldLight,
+    accentText: p.goldTextDark,
     container: p.oliveTintDark,
     onContainer: p.nightText,
     text: p.nightText,
@@ -75,6 +83,8 @@ export const colors: Record<ThemeName, ThemeColors> = {
     secondary: '#3A4A1F',
     onSecondary: p.white,
     decorative: '#3A4A1F',
+    brandAccent: p.gold,
+    accentText: '#5C3D0A',
     container: p.oliveTint,
     onContainer: p.black,
     text: p.black,

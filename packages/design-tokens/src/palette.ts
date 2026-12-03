@@ -18,6 +18,13 @@ export const palette = {
   nightText: '#E6ECE6',
   nightMuted: '#9AA8A0',
   surfaceLight: '#F7F9F4',
+  // Warm paper background (DECISIONS #67): white cards sit on it like pages.
+  parchment: '#FAF6EC',
+  goldText: '#85601F',
+  goldTextDark: '#E0B46A',
+  // Logo accent (the gold centre of the ayah marker, DECISIONS #58). Decorative only, never text.
+  gold: '#B8893B',
+  goldLight: '#D4A85A',
   black: '#000000',
   // Feedback hues. Always paired with an icon or underline, never colour alone.
   red600: '#C62828',

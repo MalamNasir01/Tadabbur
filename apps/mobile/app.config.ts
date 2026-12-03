@@ -6,6 +6,7 @@ const BUNDLE_ID = process.env.APP_BUNDLE_ID ?? 'com.example.tadabbur';
 const config: ExpoConfig = {
   name: 'Tadabbur',
   slug: 'tadabbur',
+  owner: 'kwargana',
   scheme: 'tadabbur',
   // Web is a local preview only (DECISIONS #17); the shipped app is iOS + Android.
   platforms: ['ios', 'android', 'web'],
@@ -79,9 +80,40 @@ const config: ExpoConfig = {
       'android.permission.READ_CONTACTS',
     ],
   },
-  plugins: ['expo-router', 'expo-localization', 'expo-sqlite', 'expo-font', 'expo-splash-screen'],
+  plugins: [
+    'expo-router',
+    'expo-localization',
+    'expo-sqlite',
+    'expo-font',
+    [
+      'expo-splash-screen',
+      {
+        // Logo A, the ayah marker (DECISIONS #58): Zaitun green by day, night background in dark mode.
+        image: './assets/splash-icon.png',
+        imageWidth: 160,
+        resizeMode: 'contain',
+        backgroundColor: '#1E5631',
+        dark: { image: './assets/splash-icon.png', backgroundColor: '#0F1A14' },
+      },
+    ],
+    [
+      // Live 16 kHz PCM for Hifz recitation checking (DECISIONS #64). Microphone only: no phone
+      // state, Bluetooth, background recording or notification permissions.
+      '@siteed/audio-studio',
+      {
+        enablePhoneStateHandling: false,
+        enableNotifications: false,
+        enableBackgroundAudio: false,
+        enableDeviceDetection: false,
+      },
+    ],
+  ],
   web: { output: 'single', bundler: 'metro' },
   experiments: { typedRoutes: true },
+  // EAS project on the product owner's Expo account (public identifier, not a secret).
+  extra: { eas: { projectId: '4397fb27-539f-4ff3-84b0-97c70c1abfd3' } },
+  updates: { url: 'https://u.expo.dev/4397fb27-539f-4ff3-84b0-97c70c1abfd3' },
+  runtimeVersion: { policy: 'appVersion' },
 };
 
 export default config;

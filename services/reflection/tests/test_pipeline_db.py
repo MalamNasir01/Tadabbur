@@ -53,7 +53,9 @@ async def test_retrieval_only_returns_passages_for_that_ayah(db: AsyncSession) -
 
 async def test_sample_passages_are_refused_when_not_allowed(db: AsyncSession) -> None:
     aid = await db.scalar(text("select id from ayahs where verse_key = '112:1'"))
-    assert await retrieve(db, EMB, int(aid), "x", allow_sample=False) == []
+    # Licensed / public-domain passages (e.g. al-Baghawi) may come back; SAMPLE ones never.
+    ps = await retrieve(db, EMB, int(aid), "x", allow_sample=False)
+    assert not any(p.source_name.startswith("SAMPLE") for p in ps)
 
 
 async def test_draft_is_saved_auto_checked_with_citations_and_is_idempotent(

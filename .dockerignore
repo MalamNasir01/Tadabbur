@@ -9,9 +9,18 @@
 **/.ruff_cache
 **/.pytest_cache
 .git
-apps
+apps/mobile
+**/.next
 docs
 supabase
 .cache/*
 !.cache/models
 .cache/models/**/*.bin
+# Not needed by any service image (large downloads, notebooks, designs).
+data
+ml
+design
+infra/terraform
+**/tests
+# Downloaded inside the image build instead (1 GB): keep it out of the upload.
+.cache/models/whisper-small

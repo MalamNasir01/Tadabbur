@@ -1,0 +1,27 @@
+# Builds the scholar review web app image. The publishable key is passed at submit time
+# (public by design, kept out of Git so secret scanners stay quiet):
+#   gcloud builds submit --config infra/cloudbuild-review.yaml --region europe-west1 \
+#     --substitutions=_SUPABASE_KEY=sb_publishable_... .
+substitutions:
+  _REPO: europe-west1-docker.pkg.dev/studio-6084005125-75144/tadabbur
+  _TAG: manual
+  _API_URL: https://tadabbur-api-480235407496.europe-west1.run.app
+  _SUPABASE_URL: https://giusjagvyesscwrylujo.supabase.co
+  _SUPABASE_KEY: ""
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - -f
+      - infra/review-admin.Dockerfile
+      - --build-arg
+      - NEXT_PUBLIC_API_URL=${_API_URL}
+      - --build-arg
+      - NEXT_PUBLIC_SUPABASE_URL=${_SUPABASE_URL}
+      - --build-arg
+      - NEXT_PUBLIC_SUPABASE_ANON_KEY=${_SUPABASE_KEY}
+      - -t
+      - ${_REPO}/review-admin:${_TAG}
+      - .
+images: ["${_REPO}/review-admin:${_TAG}"]
+options: { logging: CLOUD_LOGGING_ONLY, dynamicSubstitutions: true }

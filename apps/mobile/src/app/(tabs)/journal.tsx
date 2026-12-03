@@ -4,13 +4,15 @@ import {
   RecordingPresets,
   useAudioRecorder,
   requestRecordingPermissionsAsync,
+  setAudioModeAsync,
 } from 'expo-audio';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 
 import { api } from '@/api/client';
 import { useMyActions } from '@/api/user';
+import { AyahLoader } from '@/components/AyahLoader';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
@@ -107,7 +109,7 @@ export default function Journal() {
             />
           </View>
         ) : (
-          <ActivityIndicator />
+          <AyahLoader />
         )}
         <Button
           kind="secondary"
@@ -172,7 +174,7 @@ interface Note {
 
 /** Voice notes: recorded on the device, stored in a private bucket folder only you can read. */
 function VoiceNotes() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const qc = useQueryClient();
   const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const [recording, setRecording] = useState(false);
@@ -195,6 +197,8 @@ function VoiceNotes() {
   const start = async () => {
     const perm = await requestRecordingPermissionsAsync();
     if (!perm.granted) return toast(t('journal.micDenied'));
+    // iOS refuses to record until the audio session allows it.
+    await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
     await recorder.prepareToRecordAsync();
     recorder.record();
     setRecording(true);
@@ -205,6 +209,8 @@ function VoiceNotes() {
     setSaving(true);
     try {
       await recorder.stop();
+      // Back to playback mode so voice notes play through the speaker on iOS.
+      await setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true });
       const uri = recorder.uri;
       if (!uri) throw new Error('no recording');
       const s = await ensureSession();
@@ -215,7 +221,7 @@ function VoiceNotes() {
         .from('notes-audio')
         .upload(path, blob, { contentType: Platform.OS === 'web' ? 'audio/webm' : 'audio/mp4' });
       if (up.error) throw up.error;
-      const tr = await api.transcribe(path).catch(() => null);
+      const tr = await api.transcribe(path, i18n.language).catch(() => null);
       const { error } = await supabase
         .from('notes')
         .insert({ user_id: s.user.id, audio_path: path, transcript: tr?.transcript ?? null });

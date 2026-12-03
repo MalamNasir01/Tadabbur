@@ -19,7 +19,7 @@ from .settings import Settings
 
 
 async def _embed(s: Settings, limit: int | None, verse_keys: list[str] | None) -> int:
-    engine = create_async_engine(s.database_url)
+    engine = create_async_engine(s.database_url, pool_pre_ping=True)
     async with async_sessionmaker(engine)() as db:
         n = await embed_missing(
             db,
@@ -37,7 +37,7 @@ async def _embed(s: Settings, limit: int | None, verse_keys: list[str] | None) -
 
 
 async def _draft(s: Settings, args: argparse.Namespace) -> int:
-    engine = create_async_engine(s.database_url)
+    engine = create_async_engine(s.database_url, pool_pre_ping=True)
     async with async_sessionmaker(engine, expire_on_commit=False)() as db:
         if args.verse_keys:
             keys = [k.strip() for k in args.verse_keys.split(",") if k.strip()]

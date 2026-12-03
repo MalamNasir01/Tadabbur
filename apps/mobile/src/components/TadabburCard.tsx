@@ -115,7 +115,11 @@ export function TadabburCard({
       ) : null}
 
       {!card ? (
-        <EmptyState title={t('card.comingSoonTitle')} body={t('card.comingSoon')} />
+        <>
+          <EmptyState title={t('card.comingSoonTitle')} body={t('card.comingSoon')} />
+          {/* Ask answers from the tafsir passages, so it works before a card is published. */}
+          {!compact && !kidMode ? <AskBox verseKey={ayah.verse_key} /> : null}
+        </>
       ) : (
         <>
           <SegmentedTabs<Tab>

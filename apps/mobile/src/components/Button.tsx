@@ -1,10 +1,12 @@
 import { ActivityIndicator, Platform, Pressable, StyleSheet, View } from 'react-native';
 
+import { palette } from '@tadabbur/design-tokens';
+
 import { radii, spacing, touchTarget, useTheme } from '@/theme';
 
 import { Txt } from './Txt';
 
-type Kind = 'primary' | 'secondary' | 'ghost';
+type Kind = 'primary' | 'secondary' | 'ghost' | 'accent';
 
 export function Button({
   label,
@@ -26,8 +28,23 @@ export function Button({
   testID?: string;
 }) {
   const c = useTheme();
-  const bg = kind === 'primary' ? c.primary : kind === 'secondary' ? c.container : 'transparent';
-  const fg = kind === 'primary' ? c.onPrimary : kind === 'secondary' ? c.onContainer : c.primary;
+  // accent: gold with dark ink text (white on gold fails AA), for buttons on green heroes.
+  const bg =
+    kind === 'primary'
+      ? c.primary
+      : kind === 'secondary'
+        ? c.container
+        : kind === 'accent'
+          ? c.brandAccent
+          : 'transparent';
+  const fg =
+    kind === 'primary'
+      ? c.onPrimary
+      : kind === 'secondary'
+        ? c.onContainer
+        : kind === 'accent'
+          ? palette.ink
+          : c.primary;
   return (
     <Pressable
       testID={testID}

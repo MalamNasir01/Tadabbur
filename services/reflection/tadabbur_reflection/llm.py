@@ -1,5 +1,6 @@
 """LLM + embedding interfaces. The NVIDIA API Catalog is OpenAI-compatible."""
 
+import asyncio
 import hashlib
 import json
 import math
@@ -9,6 +10,23 @@ from typing import Any, Literal, Protocol
 import httpx
 
 from .settings import Settings
+
+RETRY_STATUS = {429, 500, 502, 503, 504}
+
+
+async def post_with_backoff(
+    c: httpx.AsyncClient, path: str, *, attempts: int = 6, base_s: float = 5.0, **kw: Any
+) -> httpx.Response:
+    """NVIDIA's free endpoints rate-limit (429) and sometimes 502. Wait and retry (Retry-After if
+    given, else 5, 10, 20, 40, 80 s) instead of failing a long batch job halfway."""
+    for i in range(attempts):
+        r = await c.post(path, **kw)
+        if r.status_code not in RETRY_STATUS or i == attempts - 1:
+            return r
+        wait = r.headers.get("retry-after")
+        await asyncio.sleep(float(wait) if wait and wait.isdigit() else base_s * 2**i)
+    return r
+
 
 InputType = Literal["passage", "query"]
 
@@ -100,7 +118,8 @@ class NvidiaLLM:
 
     async def complete_json(self, system: str, user: str) -> LLMResult:
         async with httpx.AsyncClient(base_url=self._s.nvidia_base_url, timeout=180) as c:
-            r = await c.post(
+            r = await post_with_backoff(
+                c,
                 "/chat/completions",
                 headers={"Authorization": f"Bearer {self._s.nvidia_api_key}"},
                 json={
@@ -133,7 +152,8 @@ class NvidiaEmbedder:
 
     async def embed(self, texts: list[str], input_type: InputType) -> list[list[float]]:
         async with httpx.AsyncClient(base_url=self._s.nvidia_base_url, timeout=60) as c:
-            r = await c.post(
+            r = await post_with_backoff(
+                c,
                 "/embeddings",
                 headers={"Authorization": f"Bearer {self._s.nvidia_api_key}"},
                 json={

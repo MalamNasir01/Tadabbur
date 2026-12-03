@@ -20,7 +20,12 @@ class Settings(BaseSettings):
     # Signs the single-use speech WebSocket tokens; the same value is set on the speech service.
     speech_token_secret: str = "local-dev-only-speech-token-secret-32chars"
     speech_public_url: str = ""  # e.g. wss://speech-xyz.run.app in deployed environments
+    # Server-to-server address of the speech service (voice notes). Empty = derived from
+    # speech_public_url (wss→https); empty both = transcription stays "pending".
+    speech_url: str = ""
     internal_token: str = ""
+    # Browser origins allowed to call the API (the scholar review web app), comma-separated.
+    cors_origins: str = ""
     ask_per_user_per_hour: int = 20
     ask_per_ip_per_hour: int = 60
     qf_env: Literal["prelive", "production"] = "prelive"

@@ -2,9 +2,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Share, StyleSheet, Switch, TextInput, View } from 'react-native';
+import { Share, StyleSheet, Switch, TextInput, View } from 'react-native';
 
 import { api } from '@/api/client';
+import { AyahLoader } from '@/components/AyahLoader';
 import { Badge } from '@/components/Badge';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
@@ -88,7 +89,7 @@ export default function CircleScreen() {
   return (
     <Screen edges={[]}>
       <Stack.Screen options={{ title: f?.circle.name ?? '' }} />
-      {feed.isLoading ? <ActivityIndicator /> : null}
+      {feed.isLoading ? <AyahLoader /> : null}
       {f ? (
         <>
           <Card>

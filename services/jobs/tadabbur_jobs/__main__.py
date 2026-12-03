@@ -6,6 +6,7 @@ from . import ingest_quran
 
 JOBS = (
     "ingest_quran",
+    "ingest_tafsir",
     "embed_passages",
     "draft_reflections",
     "ingest_hadith",
@@ -21,6 +22,10 @@ def main(argv: list[str]) -> int:
     job, rest = argv[0], argv[1:]
     if job == "ingest_quran":
         return ingest_quran.main(rest)
+    if job == "ingest_tafsir":
+        from . import ingest_tafsir
+
+        return ingest_tafsir.main(rest)
     if job in ("embed_passages", "draft_reflections"):
         from tadabbur_reflection.jobs import main as reflection_jobs
 

@@ -5,21 +5,26 @@ place: creators become the circle's teacher; teachers see a student's report onl
 student shares with teachers (consent `teacher_share`); kid-mode accounts can't use circles.
 """
 
+import logging
 import secrets
 from datetime import date, datetime
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
+import httpx
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from . import content
+from .account import admin_client
 from .auth import CurrentUser, User
 from .db import session
 from .ratelimit import limiter
+from .settings import Settings, get_settings
 
+log = logging.getLogger("tadabbur.api")
 router = APIRouter(prefix="/v1", tags=["circles"])
 DB = Annotated[AsyncSession, Depends(session)]
 VerseKey = Annotated[str, Field(pattern=r"^\d{1,3}:\d{1,3}$")]
@@ -414,7 +419,8 @@ async def student_report(sid: UUID, circle_id: UUID, user: CurrentUser, db: DB) 
 
 
 class TranscribeIn(BaseModel):
-    path: str = Field(min_length=3, max_length=300)
+    path: str = Field(min_length=3, max_length=300, pattern=r"^[0-9a-f-]{36}/[\w.-]+$")
+    language: Literal["en", "ha", "ar"] | None = None
 
 
 class TranscribeOut(BaseModel):
@@ -422,10 +428,55 @@ class TranscribeOut(BaseModel):
     status: str
 
 
+def speech_http_url(s: Settings) -> str:
+    if s.speech_url:
+        return s.speech_url.rstrip("/")
+    if s.speech_public_url:
+        return s.speech_public_url.replace("wss://", "https://", 1).replace("ws://", "http://", 1)
+    return ""
+
+
+async def fetch_note_audio(s: Settings, path: str) -> bytes | None:  # replaced in tests
+    if not s.supabase_service_role_key:
+        return None
+    async with await admin_client(s) as c:
+        r = await c.get(f"/storage/v1/object/notes-audio/{path}")
+    return r.content if r.status_code == 200 else None
+
+
+async def speech_transcribe(s: Settings, audio: bytes, language: str | None) -> TranscribeOut:
+    url = speech_http_url(s)
+    if not url or not s.internal_token:
+        return TranscribeOut(transcript=None, status="pending_provider")
+    async with httpx.AsyncClient(timeout=180) as c:
+        r = await c.post(
+            f"{url}/v1/notes/transcribe",
+            params={"language": language} if language else None,
+            content=audio,
+            headers={
+                "X-Internal-Token": s.internal_token,
+                "Content-Type": "application/octet-stream",
+            },
+        )
+    r.raise_for_status()
+    d = r.json()
+    return TranscribeOut(transcript=d.get("transcript"), status=d.get("status", "done"))
+
+
 @router.post("/notes/transcribe")
-async def transcribe(body: TranscribeIn, user: CurrentUser) -> TranscribeOut:
-    """Voice note → transcript. Mock until a speech-to-text provider for English and Hausa is
-    approved (DECISIONS #40): the note is kept and can be transcribed later."""
+async def transcribe(
+    body: TranscribeIn, user: CurrentUser, s: Annotated[Settings, Depends(get_settings)]
+) -> TranscribeOut:
+    """Voice note → transcript with the multilingual Whisper on our speech service (English,
+    Hausa). Audio goes Storage → API → speech in memory and is never copied (DECISIONS #65). If
+    transcription fails the note is still kept and can be transcribed later."""
     if not body.path.startswith(f"{user.id}/"):
         raise HTTPException(403, "that note isn't yours")
-    return TranscribeOut(transcript=None, status="pending_provider")
+    audio = await fetch_note_audio(s, body.path)
+    if audio is None:
+        return TranscribeOut(transcript=None, status="pending_provider")
+    try:
+        return await speech_transcribe(s, audio, body.language)
+    except httpx.HTTPError:
+        log.warning("voice-note transcription failed", exc_info=True)
+        return TranscribeOut(transcript=None, status="failed")

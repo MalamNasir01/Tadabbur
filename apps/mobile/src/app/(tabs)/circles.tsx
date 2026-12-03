@@ -2,9 +2,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, StyleSheet, TextInput } from 'react-native';
+import { StyleSheet, TextInput } from 'react-native';
 
 import { api, ApiError } from '@/api/client';
+import { AyahLoader } from '@/components/AyahLoader';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
@@ -70,7 +71,7 @@ export default function CirclesTab() {
       <Txt variant="headline" accessibilityRole="header">
         {t('tabs.circles')}
       </Txt>
-      {circles.isLoading ? <ActivityIndicator /> : null}
+      {circles.isLoading ? <AyahLoader /> : null}
       {circles.data?.length ? (
         circles.data.map((x) => (
           <Card key={x.id} accessibilityLabel={x.name} onPress={() => open(x.id)}>

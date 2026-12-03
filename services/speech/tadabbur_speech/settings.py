@@ -15,6 +15,9 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+asyncpg://postgres:postgres@127.0.0.1:54322/postgres"
     # Shared with the API, which signs the single-use session tokens. Secret outside local.
     speech_token_secret: str = "local-dev-only-speech-token-secret-32chars"
+    # Shared with the API: only the API may send voice notes for transcription.
+    internal_token: str = ""
+    notes_model_id: str = ""  # empty = baked-in whisper-small (notes.default_notes_model)
 
     def assert_safe(self) -> None:
         if self.app_env == "prod":
@@ -22,6 +25,8 @@ class Settings(BaseSettings):
                 raise RuntimeError("prod needs a real ASR engine and MOCK_MODE=false")
             if self.speech_token_secret.startswith("local-dev-only"):
                 raise RuntimeError("SPEECH_TOKEN_SECRET must be set in prod")
+            if not self.internal_token:
+                raise RuntimeError("INTERNAL_TOKEN must be set in prod")
 
 
 @lru_cache

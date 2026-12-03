@@ -1,18 +1,11 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  ActivityIndicator,
-  FlatList,
-  Platform,
-  Pressable,
-  StyleSheet,
-  TextInput,
-  View,
-} from 'react-native';
+import { FlatList, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useSearch, useSurahs } from '@/api/hooks';
+import { AyahLoader } from '@/components/AyahLoader';
 import { EmptyState } from '@/components/EmptyState';
 import { QuranText } from '@/components/QuranText';
 import { SampleBanner } from '@/components/SampleBanner';
@@ -86,7 +79,7 @@ export default function QuranScreen() {
           keyExtractor={(h) => `${h.verse_key}-${h.match}`}
           contentContainerStyle={styles.list}
           ListEmptyComponent={
-            search.isFetching ? <ActivityIndicator /> : <EmptyState title={t('quran.noResults')} />
+            search.isFetching ? <AyahLoader /> : <EmptyState title={t('quran.noResults')} />
           }
           renderItem={({ item }) => (
             <Row onPress={() => openKey(item.verse_key)} label={item.verse_key}>
@@ -121,7 +114,7 @@ export default function QuranScreen() {
           initialNumToRender={20}
           ListEmptyComponent={
             surahs.isLoading ? (
-              <ActivityIndicator />
+              <AyahLoader />
             ) : (
               <EmptyState
                 title={t('today.apiDown')}

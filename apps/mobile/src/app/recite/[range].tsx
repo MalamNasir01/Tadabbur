@@ -1,14 +1,20 @@
 import { useQueries } from '@tanstack/react-query';
+import { palette } from '@tadabbur/design-tokens';
 import type { Ayah } from '@tadabbur/shared-types';
 import { createAudioPlayer, type AudioPlayer } from 'expo-audio';
 import * as Haptics from 'expo-haptics';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import Play from 'lucide-react-native/icons/play';
+import Repeat from 'lucide-react-native/icons/repeat';
+import Square from 'lucide-react-native/icons/square';
+import Volume2 from 'lucide-react-native/icons/volume-2';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { api } from '@/api/client';
 import { useLangs } from '@/api/hooks';
+import { AyahLoader } from '@/components/AyahLoader';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { Chip } from '@/components/Chip';
@@ -17,6 +23,7 @@ import { Screen } from '@/components/Screen';
 import { SegmentedTabs } from '@/components/SegmentedTabs';
 import { Txt } from '@/components/Txt';
 import { WordToken, type WordStatus } from '@/components/WordToken';
+import { AyahMarker, Ornament } from '@/components/Ornament';
 import { ayahAudioUrl, parseRange, RECITER } from '@/lib/quranAudio';
 import { canCaptureLive, playClipInto, startMic, type Capture } from '@/lib/recite/capture';
 import { RecitationClient, type ServerEvent } from '@/lib/recite/client';
@@ -61,7 +68,7 @@ export default function ReciteScreen() {
           { key: 'recite', label: t('hifz.recite') },
         ]}
       />
-      {!loaded ? <ActivityIndicator /> : null}
+      {!loaded ? <AyahLoader /> : null}
       {loaded && tab === 'listen' ? <Listen ayahs={data} /> : null}
       {loaded && tab === 'understand' ? (
         <Understand ayahs={data} onReady={() => setTab('recite')} />
@@ -76,40 +83,104 @@ export default function ReciteScreen() {
 function Listen({ ayahs }: { ayahs: Ayah[] }) {
   const { t } = useTranslation();
   const c = useTheme();
-  const [repeat, setRepeat] = useState(3);
+  const [repeat, setRepeat] = useState(1);
   const [current, setCurrent] = useState<number | null>(null);
+  const [round, setRound] = useState(1);
   const player = useRef<AudioPlayer | null>(null);
+  // Each play()/stop() bumps the generation; events from an older player are ignored. expo-audio
+  // can report didJustFinish more than once for one clip, which used to start the next ayah twice.
+  const gen = useRef(0);
   const lowData = usePrefs((s) => s.lowData);
 
-  const stop = () => {
-    player.current?.remove();
+  const release = () => {
+    const p = player.current;
     player.current = null;
-    setCurrent(null);
+    if (p) {
+      try {
+        p.pause();
+      } catch {
+        // already released
+      }
+      p.remove();
+    }
   };
+  const stop = () => {
+    gen.current += 1;
+    release();
+    setCurrent(null);
+    setRound(1);
+  };
+  // Release the player when leaving the screen.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => stop, []);
 
-  const play = (i = 0, round = 1) => {
+  const play = (i = 0, r = 1) => {
     if (i >= ayahs.length) {
-      if (round < repeat) play(0, round + 1);
+      if (r < repeat) play(0, r + 1);
       else stop();
       return;
     }
-    player.current?.remove();
+    release();
+    const mine = ++gen.current;
     const p = createAudioPlayer({ uri: ayahAudioUrl(ayahs[i]!.verse_key) });
     player.current = p;
     setCurrent(i);
+    setRound(r);
+    let finished = false;
     p.addListener('playbackStatusUpdate', (s) => {
-      if (s.didJustFinish) play(i + 1, round);
+      if (!s.didJustFinish || finished || gen.current !== mine) return;
+      finished = true;
+      play(i + 1, r);
     });
     p.play();
   };
 
+  const playing = current !== null;
   return (
     <View style={{ gap: spacing.lg }}>
+      <View style={[styles.player, { backgroundColor: c.primary }]}>
+        <Ornament size={180} color={c.onPrimary} opacity={0.08} style={styles.playerOrnament} />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={playing ? t('hifz.stop') : t('hifz.play')}
+          onPress={() => (playing ? stop() : play())}
+          style={({ pressed }) => [
+            styles.playBtn,
+            { backgroundColor: c.brandAccent, opacity: pressed ? 0.8 : 1 },
+          ]}
+        >
+          {playing ? (
+            <Square size={24} color={palette.ink} fill={palette.ink} />
+          ) : (
+            <Play size={28} color={palette.ink} fill={palette.ink} />
+          )}
+        </Pressable>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Txt variant="title" color={c.onPrimary}>
+            {playing
+              ? t('hifz.nowPlaying', { key: ayahs[current]!.verse_key })
+              : t('hifz.listenTitle')}
+          </Txt>
+          <Txt variant="caption" color={c.onPrimary} style={{ opacity: 0.85 }}>
+            {playing && repeat > 1
+              ? t('hifz.round', { round, total: repeat })
+              : t('hifz.reciterCredit', { name: RECITER.name })}
+          </Txt>
+        </View>
+      </View>
       <View style={styles.row}>
+        <Repeat size={18} color={c.textMuted} />
         <Txt variant="label">{t('hifz.repeat')}</Txt>
         {[1, 3, 5, 10].map((n) => (
-          <Chip key={n} label={`×${n}`} selected={repeat === n} onPress={() => setRepeat(n)} />
+          <Chip
+            key={n}
+            label={`×${n}`}
+            selected={repeat === n}
+            onPress={() => {
+              stop();
+              setRepeat(n);
+            }}
+          />
         ))}
       </View>
       {lowData ? (
@@ -117,26 +188,27 @@ function Listen({ ayahs }: { ayahs: Ayah[] }) {
           ⓘ {t('hifz.lowData')}
         </Txt>
       ) : null}
-      <Button
-        label={current === null ? `▶ ${t('hifz.play')}` : `■ ${t('hifz.stop')}`}
-        onPress={() => (current === null ? play() : stop())}
-      />
       {ayahs.map((a, i) => (
-        <View
+        <Pressable
           key={a.verse_key}
+          accessibilityRole="button"
+          accessibilityLabel={t('hifz.playFrom', { key: a.verse_key })}
+          onPress={() => play(i, 1)}
           style={[
             styles.ayah,
             {
-              borderColor: current === i ? c.secondary : c.border,
+              borderColor: current === i ? c.brandAccent : c.border,
               backgroundColor: current === i ? c.container : c.surface,
+              borderWidth: current === i ? 2 : 1,
             },
           ]}
         >
-          <Txt variant="caption" muted>
-            {a.verse_key}
-          </Txt>
+          <View style={styles.ayahHead}>
+            <AyahMarker n={Number(a.verse_key.split(':')[1])} />
+            {current === i ? <Volume2 size={18} color={c.brandAccent} /> : null}
+          </View>
           <QuranText>{a.text_uthmani}</QuranText>
-        </View>
+        </Pressable>
       ))}
       <Txt variant="caption" muted>
         {t('hifz.reciterCredit', { name: RECITER.name })} · {t('attribution')}
@@ -194,9 +266,9 @@ function Recite({
     [ayahs],
   );
   const [explained, setExplained] = useState(false);
-  const [state, setState] = useState<'idle' | 'connecting' | 'live' | 'paused' | 'finishing'>(
-    'idle',
-  );
+  const [state, setState] = useState<
+    'idle' | 'connecting' | 'warming' | 'live' | 'paused' | 'finishing'
+  >('idle');
   const [revealed, setRevealed] = useState<Record<number, Revealed>>({});
   const [extras, setExtras] = useState(0);
   const [peek, setPeek] = useState(false);
@@ -204,9 +276,36 @@ function Recite({
   const client = useRef<RecitationClient | null>(null);
   const capture = useRef<Capture | null>(null);
   const sessionId = useRef<string | null>(null);
+  // The speech server sleeps when nobody recites; its first connection can arrive before the
+  // model is loaded (close code 4503). Wait and reconnect quietly instead of showing an error.
+  const warm = useRef<{ tries: number; timer: ReturnType<typeof setTimeout> | null }>({
+    tries: 0,
+    timer: null,
+  });
+  const MAX_WARM_TRIES = 20; // ~80 s, longer than a cold start
+
+  const warmingUp = () => {
+    capture.current?.stop();
+    capture.current = null;
+    const old = client.current;
+    client.current = null;
+    old?.close();
+    if (warm.current.tries >= MAX_WARM_TRIES) {
+      warm.current.tries = 0;
+      setState('idle');
+      setError(t('hifz.gettingReady'));
+      return;
+    }
+    warm.current.tries += 1;
+    setState('warming');
+    warm.current.timer = setTimeout(() => void begin('mic'), 4000);
+  };
 
   const onEvent = (e: ServerEvent) => {
-    if (e.type === 'ready') setState('live');
+    if (e.type === 'ready') {
+      warm.current.tries = 0;
+      setState('live');
+    }
     if (e.type === 'word') {
       if (e.status === 'extra' || e.index === null) setExtras((n) => n + 1);
       else {
@@ -215,7 +314,10 @@ function Recite({
           void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       }
     }
-    if (e.type === 'error') setError(e.code === 'not_ready' ? t('hifz.gettingReady') : e.message);
+    if (e.type === 'error') {
+      if (e.code === 'not_ready') warmingUp();
+      else setError(e.message);
+    }
     if (e.type === 'summary' && sessionId.current) {
       if (Platform.OS !== 'web')
         void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -232,17 +334,22 @@ function Recite({
     setError(null);
     setRevealed({});
     setExtras(0);
-    setState('connecting');
+    if (warm.current.tries === 0) setState('connecting');
     try {
       const ticket = await api.startSession(start, end, planId);
       sessionId.current = ticket.session_id;
-      const cl = new RecitationClient(
+      const cl: RecitationClient = new RecitationClient(
         ticket.session_id,
         ticket.token,
         ticket.ws_url,
         onEvent,
         (reason) => {
-          if (reason) setError(reason);
+          // Ignore closes from a connection we already replaced (warm-up retries).
+          if (!reason || client.current !== cl) return;
+          capture.current?.stop();
+          capture.current = null;
+          setState('idle');
+          setError(t('hifz.connectionLost'));
         },
       );
       cl.connect();
@@ -262,11 +369,17 @@ function Recite({
         await playAll(0);
       }
     } catch (e) {
+      warm.current.tries = 0;
       setState('idle');
+      capture.current?.stop();
+      client.current?.close();
+      const msg = String(e instanceof Error ? e.message : e);
       setError(
-        String(e instanceof Error ? e.message : e) === 'needs-dev-build'
+        msg === 'needs-dev-build'
           ? t('hifz.needsDevBuild')
-          : t('hifz.couldNotStart'),
+          : msg === 'mic-denied'
+            ? t('journal.micDenied')
+            : t('hifz.couldNotStart'),
       );
     }
   };
@@ -278,6 +391,7 @@ function Recite({
   };
   useEffect(
     () => () => {
+      if (warm.current.timer) clearTimeout(warm.current.timer);
       capture.current?.stop();
       client.current?.close();
     },
@@ -349,7 +463,7 @@ function Recite({
               ⓘ {t('hifz.needsDevBuild')}
             </Txt>
           ) : null}
-          {__DEV__ && canCaptureLive ? (
+          {__DEV__ && Platform.OS === 'web' ? (
             <Button
               kind="secondary"
               label={t('hifz.demo', { name: RECITER.name })}
@@ -357,8 +471,24 @@ function Recite({
             />
           ) : null}
         </View>
+      ) : state === 'warming' ? (
+        <View style={{ gap: spacing.sm, alignItems: 'center' }}>
+          <AyahLoader />
+          <Txt muted style={{ textAlign: 'center' }}>
+            {t('hifz.warming')}
+          </Txt>
+          <Button
+            kind="ghost"
+            label={t('common.cancel')}
+            onPress={() => {
+              if (warm.current.timer) clearTimeout(warm.current.timer);
+              warm.current.tries = 0;
+              setState('idle');
+            }}
+          />
+        </View>
       ) : state === 'connecting' || state === 'finishing' ? (
-        <ActivityIndicator />
+        <AyahLoader />
       ) : (
         <View style={styles.row}>
           <Button
@@ -388,7 +518,24 @@ function Recite({
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, alignItems: 'center' },
-  ayah: { borderWidth: 1, borderRadius: radii.lg, padding: spacing.md, gap: spacing.xs },
+  ayah: { borderRadius: radii.lg, padding: spacing.md, gap: spacing.xs },
+  ayahHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  player: {
+    borderRadius: radii.xl,
+    padding: spacing.lg,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.lg,
+    overflow: 'hidden',
+  },
+  playerOrnament: { position: 'absolute', right: -40, top: -40 },
+  playBtn: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   board: { borderWidth: 1, borderRadius: radii.lg, padding: spacing.md, minHeight: 160 },
   words: { flexDirection: 'row-reverse', flexWrap: 'wrap', gap: spacing.xs, alignItems: 'center' },
   hidden: { height: 34, borderRadius: radii.md, margin: 4 },

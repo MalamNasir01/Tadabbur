@@ -52,7 +52,7 @@ export function ProgressRing({
           strokeDashoffset={circ * (1 - pct / 100)}
         />
       </Svg>
-      <Txt variant="title">{Math.round(pct)}%</Txt>
+      <Txt variant={size < 80 ? 'label' : 'title'}>{Math.round(pct)}%</Txt>
     </View>
   );
 }

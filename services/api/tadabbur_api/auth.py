@@ -62,9 +62,7 @@ async def current_user(
     claims = decode(auth[7:], s)
     uid = UUID(str(claims["sub"]))
     # A valid token for a deleted account (or a reset dev database) must not work (§5.4).
-    if not await db.scalar(
-        text("select exists(select 1 from auth.users where id = :u)"), {"u": uid}
-    ):
+    if not await db.scalar(text("select public.auth_user_exists(:u)"), {"u": uid}):
         raise HTTPException(401, "account no longer exists")
     roles = (
         await db.scalars(text("select role from public.user_roles where user_id = :u"), {"u": uid})

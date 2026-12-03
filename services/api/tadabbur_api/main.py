@@ -41,6 +41,15 @@ if settings.app_env == "local":
         allow_headers=["*"],
         expose_headers=["ETag"],
     )
+elif settings.cors_origins:
+    # Deployed: only the review web app's own address(es), never "*".
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=[o.strip() for o in settings.cors_origins.split(",") if o.strip()],
+        allow_methods=["GET", "POST"],
+        allow_headers=["Authorization", "Content-Type"],
+        expose_headers=["ETag"],
+    )
 
 
 def cached(request: Request, body: Any, max_age: int = 3600) -> Response:

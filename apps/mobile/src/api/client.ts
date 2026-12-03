@@ -209,6 +209,9 @@ export const api = {
     post<{ status: string }>(`/v1/assignments/${id}/submit`, { session_id: sessionId }),
   studentReport: (studentId: string, circleId: string) =>
     getAuthed<StudentReport>(`/v1/teacher/students/${studentId}/report?circle_id=${circleId}`),
-  transcribe: (path: string) =>
-    post<{ transcript: string | null; status: string }>('/v1/notes/transcribe', { path }),
+  transcribe: (path: string, language?: string) =>
+    post<{ transcript: string | null; status: string }>('/v1/notes/transcribe', {
+      path,
+      language: language && ['en', 'ha', 'ar'].includes(language) ? language : null,
+    }),
 };
