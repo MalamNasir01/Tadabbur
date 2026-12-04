@@ -41,6 +41,10 @@ def decode_to_pcm16(data: bytes, max_seconds: int = MAX_AUDIO_S) -> bytes:
             "pipe:0",
             "-t",
             str(max_seconds),
+            # Phones often record speech quietly (measured: peaks at 13% of full scale); level it
+            # so Whisper hears words instead of near-silence. dynaudnorm only lifts quiet parts.
+            "-af",
+            "dynaudnorm=f=250:g=15:p=0.9",
             "-f",
             "s16le",
             "-ac",
@@ -57,6 +61,39 @@ def decode_to_pcm16(data: bytes, max_seconds: int = MAX_AUDIO_S) -> bytes:
     if out.returncode != 0:
         raise ValueError(f"could not decode audio: {out.stderr.decode()[:200]}")
     return out.stdout
+
+
+# What Whisper says when it hears (almost) nothing: never shown as a transcript.
+HALLUCINATIONS = {
+    "you",
+    "thank you",
+    "thanks for watching",
+    "thank you for watching",
+    "bye",
+    "subtitles by the amara.org community",
+}
+
+
+def _clean(text: str) -> str:
+    return "".join(ch for ch in text.lower() if ch.isalnum() or ch == " ").strip()
+
+
+def is_hallucination(text: str) -> bool:
+    return _clean(text) in HALLUCINATIONS or not _clean(text)
+
+
+def has_speech(pcm: bytes, floor: int = 400) -> bool:
+    """Any 100 ms window loud enough to be speech (after levelling)."""
+    import array
+    import math
+
+    a = array.array("h", pcm[: len(pcm) // 2 * 2])
+    win = SAMPLE_RATE // 10
+    for i in range(0, max(1, len(a) - win + 1), win):
+        part = a[i : i + win]
+        if part and math.sqrt(sum(x * x for x in part) / len(part)) >= floor:
+            return True
+    return False
 
 
 def windows(pcm: bytes, seconds: int = WINDOW_S) -> list[bytes]:
@@ -123,11 +160,14 @@ class NotesTranscriber:
             with self._lock, torch.inference_mode():
                 ids = self._model.generate(feats, **kw)
             parts.append(self._processor.batch_decode(ids, skip_special_tokens=True)[0].strip())
-        return " ".join(p for p in parts if p)
+        text = " ".join(p for p in parts if p)
+        return "" if is_hallucination(text) else text
 
     async def transcribe(self, audio: bytes, language: str | None) -> str:
         if not self._ready:
             raise RuntimeError(self.error or "notes model still loading")
         loop = asyncio.get_running_loop()
         pcm = await loop.run_in_executor(None, decode_to_pcm16, audio)
+        if not has_speech(pcm):
+            return ""  # silence: nothing to transcribe (the API reports status "empty")
         return await loop.run_in_executor(None, self._run, pcm, language)

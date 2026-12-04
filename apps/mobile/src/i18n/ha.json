@@ -234,7 +234,17 @@
       "excellent": "MashaAllah! Karatu mai kyau.",
       "good": "Aiki mai kyau. Ɗan ƙara gwadawa kuma za ka iya.",
       "start": "Farawa mai kyau. Ka sake saurara, sannan ka sake gwadawa."
-    }
+    },
+    "tooManyPlans": "Kana da tsare-tsare 12 a buɗe. Cire wanda ka gama don fara wani.",
+    "planRemoved": "An cire tsarin. An ajiye zamanku na baya.",
+    "removePlan": "Cire tsari",
+    "removeAsk": "A cire wannan tsarin?",
+    "remove": "Cire",
+    "searchSurah": "Nemi cikin surori 114",
+    "inSections_one": "sashe {{count}}",
+    "inSections_other": "sassa {{count}}",
+    "section": "Ayoyi {{from}}–{{to}}",
+    "noSurah": "Babu surar da ta dace da wannan bincike."
   },
   "journal": {
     "monthTitle": "Alƙur'aninka a aikace a wannan wata",
@@ -262,7 +272,33 @@
     "micDenied": "An kashe izinin makirufo. Za ka iya kunna shi a Saituna.",
     "noStreaks": "Babu jerin kwanaki a nan: kowane mataki yana da daraja, a duk lokacin da ka ɗauka.",
     "taught_one": "mutumin da aka koya",
-    "taught_other": "mutanen da aka koya"
+    "taught_other": "mutanen da aka koya",
+    "gardenTitle": "Watanka tare da Alƙur'ani",
+    "gardenDays_one": "Rana {{count}} tare da Alƙur'ani a wannan wata",
+    "gardenDays_other": "Kwanaki {{count}} tare da Alƙur'ani a wannan wata",
+    "gardenEmpty": "Kowace rana da ka duba, ka yi tunani ko ka koyar da wani, akwati ɗaya zai haska.",
+    "promptLabel": "Tunanin yau",
+    "prompts": {
+      "0": "Wace aya ce ta zauna a zuciyarka a wannan mako, kuma me ya sa?",
+      "1": "Wace ni'ima ka lura da ita yau?",
+      "2": "Wa za ka iya raba wani abu da ka koya daga Alƙur'ani da shi?",
+      "3": "Wane ƙaramin canji ne zai kusantar da ranarka da abin da ka karanta?",
+      "4": "Yaushe ka ji kusanci da Allah kwanan nan?",
+      "5": "Me ya sauƙaƙa ko ya wahalar da aikinka a wannan mako?",
+      "6": "Wace kalma ko sunan Allah kake so ka ƙara fahimta?",
+      "7": "Yaya ka mu'amalanci mutanen da ke kusa da kai yau?",
+      "8": "Me kake so ka tambayi malami game da Alƙur'ani?",
+      "9": "Me kake godiya a kai a cikin iyalinka a wannan mako?"
+    },
+    "promptPlaceholder": "Rubuta 'yan kalmomi don kanka…",
+    "saveReflection": "Ajiye tunani",
+    "reflectionSaved": "An ajiye a sirri. Kai kaɗai za ka iya karantawa.",
+    "tooShort": "Ya yi gajere sosai. Ka ɗan daɗe kuma ka yi magana kusa da wayar.",
+    "recording": "Ana nadi {{time}}",
+    "transcribing": "Ana rubuta bayaninka…",
+    "couldNotHear": "Ba mu ji kalmomi a wannan nadi ba. Ka gwada yin magana kusa da wayar.",
+    "transcribeAgain": "Sake gwadawa",
+    "yesToast": "MashaAllah! Ka yi kyau."
   },
   "circles": {
     "youTeach": "Kai ne malami",

@@ -234,7 +234,17 @@
       "excellent": "MashaAllah! Beautifully recited.",
       "good": "Great work. A little more practice and it is yours.",
       "start": "Good start. Listen once more, then try again."
-    }
+    },
+    "tooManyPlans": "You have 12 open plans. Remove one you have finished to start another.",
+    "planRemoved": "Plan removed. Your past sessions are kept.",
+    "removePlan": "Remove plan",
+    "removeAsk": "Remove this plan?",
+    "remove": "Remove",
+    "searchSurah": "Search all 114 surahs",
+    "inSections_one": "{{count}} section",
+    "inSections_other": "{{count}} sections",
+    "section": "Ayahs {{from}}–{{to}}",
+    "noSurah": "No surah matches that search."
   },
   "journal": {
     "monthTitle": "Your Quran in action this month",
@@ -262,7 +272,33 @@
     "micDenied": "Microphone permission is off. You can turn it on in Settings.",
     "noStreaks": "No streaks here: every step counts, whenever you take it.",
     "taught_one": "person taught",
-    "taught_other": "people taught"
+    "taught_other": "people taught",
+    "gardenTitle": "Your month with the Quran",
+    "gardenDays_one": "{{count}} day with the Quran this month",
+    "gardenDays_other": "{{count}} days with the Quran this month",
+    "gardenEmpty": "Each day you check in, reflect or teach someone lights up a square.",
+    "promptLabel": "Today's reflection",
+    "prompts": {
+      "0": "Which ayah stayed with you this week, and why?",
+      "1": "What is one blessing you noticed today?",
+      "2": "Who could you share something you learned from the Quran with?",
+      "3": "What small change would bring your day closer to what you read?",
+      "4": "When did you feel close to Allah recently?",
+      "5": "What made your action easy or hard this week?",
+      "6": "Which word or name of Allah would you like to understand better?",
+      "7": "How did you treat the people around you today?",
+      "8": "What would you like to ask a teacher about the Quran?",
+      "9": "What are you grateful for in your family this week?"
+    },
+    "promptPlaceholder": "Write a few words for yourself…",
+    "saveReflection": "Save reflection",
+    "reflectionSaved": "Saved privately. Only you can read it.",
+    "tooShort": "That was very short. Hold on a little longer and speak close to the phone.",
+    "recording": "Recording {{time}}",
+    "transcribing": "Writing out your note…",
+    "couldNotHear": "We couldn't hear words in this note. Try speaking a little closer to the phone.",
+    "transcribeAgain": "Try again",
+    "yesToast": "MashaAllah! Well done."
   },
   "circles": {
     "youTeach": "You teach",
