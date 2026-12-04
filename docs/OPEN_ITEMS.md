@@ -46,7 +46,7 @@ Everything that is skipped, mocked or waiting on someone. Updated after every mi
 |---|---|---|---|
 | 28 | **The Qur'an Project book licence** (the 9th-edition PDF you shared). Its copyright page allows reproduction "as long as no changes are made to the material and notification is sent to the Publisher"; page 2 offers organisations the full files free under a memorandum of understanding. Verbatim quotes with credit look allowed after notification. AI-summarised reflections built from it arguably count as "changes", so we need their written OK. Registered in `sources` as `pending`; ingestion stays blocked. Draft email: `docs/licensing/quran-project-request.md` | You (send the email) | The PDF is not in the repo (public repo) |
 | 29 | KFGQPC Uthmanic Hafs / QPC font licence for in-app use. Until confirmed, Quran text uses Amiri Quran (DECISIONS #18) | You | M5 |
-| 30 | **Hausa UI strings review.** Owner approved the current drafts for testing (DECISIONS #71); live in the app. Editor review before the public store release: send `docs/i18n/Tadabbur-Hausa-review.xlsx` | Your Hausa editor | Before store release |
+| 30 | ~~Hausa UI strings review~~ **Done:** the product owner, a professional Hausa speaker, checked the app texts and store listing and approved them (DECISIONS #76) | — | Done |
 | 31 | Confirm default translations: English **Saheeh International (QF id 20)**, Hausa **Abubakar Mahmud Gumi (QF id 32)**. Alternatives: Abdel Haleem (85), Abubakar Mahmood Jummi (115) | You | Dev defaults in use |
 | 32 | **iOS Simulator not possible on this Mac** (current Xcode needs macOS 26.6; 11 GB free). Options: Expo Go on your phone (works now), Android Studio emulator (~10 GB), or EAS cloud builds (needs your OK, uses build credits) | You | M1 screenshots are from the web preview |
 | 33 | Visual regression test for 5 heavy-tashkeel ayahs (§5.2) and the Maestro smoke flow (§5.5) need a simulator or emulator. Carried to the first dev build | Claude | Blocked by #32 |
@@ -116,5 +116,5 @@ Everything that is skipped, mocked or waiting on someone. Updated after every mi
 | 24 | **NVIDIA production licensing / self-hosted NIM.** The build.nvidia.com free endpoints are under NVIDIA's API trial terms (the key page says "API testing use only", and keys expire after 6 months) |
 | 25 | Apply to NVIDIA Inception and Google for Startups Cloud credits |
 | 26 | Decide whether to list in Apple Kids / Google Families categories (affects kid mode and SDK rules) |
-| 27 | Hausa reviewer for AI-translated reflection text and the Hausa store listing |
+| 27 | Hausa reviewer for AI-translated reflection text (Hausa Tadabbur Cards). The Hausa store listing is approved (DECISIONS #76) |
 | 62 | **Custom SMTP for Supabase Auth emails** before inviting testers: the built-in sender only reaches team members and is rate-limited (docs/RELEASE.md) |

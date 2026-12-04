@@ -1,4 +1,4 @@
-# Bayanin shago: Hausa (DRAFT, needs review by the Hausa editor)
+# Bayanin shago: Hausa (approved by the product owner, 2026-12-04)
 
 - **Suna:** Tadabbur
 - **Ƙaramin take:** Yi tunani, aiki da haddar Alƙur'ani
