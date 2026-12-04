@@ -32,11 +32,26 @@ export default function SurahReader() {
   const [busy, setBusy] = useState(false);
   const list = useRef<FlatList<Ayah>>(null);
 
+  // Jump to the requested ayah once. It used to jump again whenever the surah data refreshed,
+  // pulling the reader back down while someone was scrolling up.
+  const jumped = useRef<string | null>(null);
   useEffect(() => {
-    if (!ayah || !surah.data) return;
+    if (!ayah || !surah.data || jumped.current === ayah) return;
     const idx = surah.data.ayahs.findIndex((a) => a.ayah === Number(ayah));
+    jumped.current = ayah;
     if (idx > 0) setTimeout(() => list.current?.scrollToIndex({ index: idx, animated: true }), 300);
   }, [ayah, surah.data]);
+  // Long surahs: rows far down aren't measured yet, so go near them first, then exactly there.
+  const retryJump = ({
+    index,
+    averageItemLength,
+  }: {
+    index: number;
+    averageItemLength: number;
+  }) => {
+    list.current?.scrollToOffset({ offset: index * averageItemLength, animated: false });
+    setTimeout(() => list.current?.scrollToIndex({ index, animated: true }), 120);
+  };
 
   const toggleDownload = async () => {
     setBusy(true);
@@ -96,7 +111,7 @@ export default function SurahReader() {
           data={s.ayahs}
           keyExtractor={(a) => a.verse_key}
           contentContainerStyle={styles.list}
-          onScrollToIndexFailed={() => undefined}
+          onScrollToIndexFailed={retryJump}
           ListHeaderComponent={
             <View style={styles.header}>
               <Txt style={styles.arabicName}>{s.name_arabic}</Txt>

@@ -15,6 +15,7 @@ class Store(Protocol):
     async def claim(self, session_id: UUID, jti: str) -> dict[str, Any] | None: ...
     async def expected_words(self, ayah_start_id: int, ayah_end_id: int) -> list[ExpectedWord]: ...
     async def save(self, session_id: UUID, summary: dict[str, Any], model_version: str) -> None: ...
+    async def quran_words(self) -> list[tuple[str, list[str]]]: ...
 
 
 class PgStore:
@@ -50,6 +51,18 @@ class PgStore:
                 )
             ).all()
         return [ExpectedWord(i, r[1], r[2], r[0], r[3], r[4]) for i, r in enumerate(rows)]
+
+    async def quran_words(self) -> list[tuple[str, list[str]]]:
+        """Every ayah's normalised words in mushaf order, for recite-to-find (~77k words)."""
+        async with self._e.connect() as c:
+            rows = (
+                await c.execute(
+                    text("""select a.verse_key, array_agg(w.text_normalised order by w.position)
+                            from public.ayahs a join public.words w on w.ayah_id = a.id
+                            group by a.id, a.verse_key order by a.id""")
+                )
+            ).all()
+        return [(str(r[0]), [str(w) for w in r[1]]) for r in rows]
 
     async def save(self, session_id: UUID, summary: dict[str, Any], model_version: str) -> None:
         async with self._e.begin() as c:

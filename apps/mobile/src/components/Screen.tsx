@@ -17,6 +17,9 @@ export function Screen({
     <ScrollView
       contentContainerStyle={styles.content}
       contentInsetAdjustmentBehavior="automatic"
+      nestedScrollEnabled
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
       {...rest}
     >
       <SampleBanner />

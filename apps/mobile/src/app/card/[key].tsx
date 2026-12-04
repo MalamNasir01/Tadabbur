@@ -19,7 +19,14 @@ export default function CardSheet() {
   // Hausa reflections need a Hausa reviewer first (§5.2); until then cards are English.
   const card = useCard(key, locale === 'ha' ? 'en' : 'en');
   return (
-    <ScrollView style={{ backgroundColor: c.background }} contentContainerStyle={styles.body}>
+    <ScrollView
+      style={{ backgroundColor: c.background }}
+      contentContainerStyle={styles.body}
+      // Lets the sheet and this list share vertical swipes on Android (scroll up works again).
+      nestedScrollEnabled
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
+    >
       {ayah.isLoading ? <AyahLoader /> : null}
       {ayah.isError ? <EmptyState title={t('card.notAvailable')} /> : null}
       {ayah.data ? (

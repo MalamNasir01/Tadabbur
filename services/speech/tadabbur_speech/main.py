@@ -23,9 +23,10 @@ from fastapi import (
     WebSocketDisconnect,
 )
 from sqlalchemy.ext.asyncio import create_async_engine
+from tadabbur_quran_text import QuranFinder, tokenise
 
 from .engines import MockEngine, get_engine
-from .notes import NotesTranscriber, default_notes_model
+from .notes import NotesTranscriber, decode_to_pcm16, default_notes_model, has_speech
 from .session import Session
 from .settings import get_settings
 from .store import PgStore, Store
@@ -94,6 +95,64 @@ async def transcribe_note(
     if not text_:  # silence or only filler from the recogniser
         return {"transcript": None, "status": "empty"}
     return {"transcript": text_, "status": "done"}
+
+
+MAX_FIND_BYTES = 2_000_000  # ~1 minute of AAC; recite-to-find needs a few seconds
+FIND_SECONDS = 20
+MOCK_RECITATION = "قل هو الله احد الله الصمد"  # what the mock engine "hears" (demo, no model)
+_finder: QuranFinder | None = None
+_finder_lock = asyncio.Lock()
+
+
+async def finder() -> QuranFinder:
+    """The whole-Quran index, built once per instance from the database (well under a second)."""
+    global _finder
+    async with _finder_lock:
+        if _finder is None:
+            store: Store = app.state.store
+            _finder = QuranFinder(await store.quran_words())
+        return _finder
+
+
+@app.post("/v1/identify")
+async def identify(
+    request: Request, x_internal_token: Annotated[str, Header()] = ""
+) -> dict[str, Any]:
+    """Internal (API → speech): a few seconds of recitation → the ayahs it matches, best first.
+    The Quran model hears the audio in memory; nothing is stored (§5.4)."""
+    if not settings.internal_token or not secrets.compare_digest(
+        x_internal_token, settings.internal_token
+    ):
+        raise HTTPException(401, "internal only")
+    body = await request.body()
+    if not body or len(body) > MAX_FIND_BYTES:
+        raise HTTPException(413, "audio missing or too large")
+    if engine.name == "mock":
+        heard = MOCK_RECITATION
+    else:
+        for _ in range(60):  # a cold instance is still loading the model
+            if engine.is_ready():
+                break
+            await asyncio.sleep(1)
+        if not engine.is_ready():
+            return {"status": "loading", "heard": None, "matches": []}
+        try:
+            pcm = await asyncio.get_running_loop().run_in_executor(
+                None, decode_to_pcm16, body, FIND_SECONDS
+            )
+        except ValueError:
+            raise HTTPException(422, "could not read that audio") from None
+        if not has_speech(pcm):
+            return {"status": "empty", "heard": None, "matches": []}
+        heard = await engine.transcribe(pcm)
+    matches = (await finder()).find(tokenise(heard))
+    return {
+        "status": "done" if matches else "not_found",
+        "heard": heard or None,
+        "matches": [
+            {"start": m.start, "end": m.end, "word": m.word, "score": m.score} for m in matches
+        ],
+    }
 
 
 def verify(token: str, session_id: str) -> dict[str, Any] | None:

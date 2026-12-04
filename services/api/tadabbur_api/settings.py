@@ -28,6 +28,9 @@ class Settings(BaseSettings):
     cors_origins: str = ""
     ask_per_user_per_hour: int = 20
     ask_per_ip_per_hour: int = 60
+    # Spoken questions and recite-to-find (speech service time, no NVIDIA cost).
+    voice_per_user_per_hour: int = 40
+    voice_per_ip_per_hour: int = 120
     qf_env: Literal["prelive", "production"] = "prelive"
     qf_client_id: str = ""
     qf_client_secret: str = ""

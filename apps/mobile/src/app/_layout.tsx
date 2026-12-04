@@ -7,6 +7,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { ToastHost } from '@/components/Toast';
@@ -78,12 +79,17 @@ export default function RootLayout() {
             name="card/[key]"
             options={{
               presentation: 'formSheet',
-              sheetAllowedDetents: [0.6, 1],
+              // Android's bottom sheet took upward swipes from the card's content (scrolling back
+              // up stalled or dragged the sheet), so Android opens it at full height; iOS keeps
+              // the half/full detents and scrolls the content once the sheet is fully open.
+              sheetAllowedDetents: Platform.OS === 'android' ? [1] : [0.6, 1],
+              sheetExpandsWhenScrolledToEdge: true,
               sheetGrabberVisible: true,
               sheetCornerRadius: 24,
               headerShown: false,
             }}
           />
+          <Stack.Screen name="assistant" options={{ presentation: 'modal', headerShown: false }} />
           <Stack.Screen name="settings" options={{ title: '' }} />
           <Stack.Screen name="recite/[range]" options={{ title: '' }} />
           <Stack.Screen name="report/[id]" options={{ title: '' }} />

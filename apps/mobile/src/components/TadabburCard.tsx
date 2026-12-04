@@ -95,6 +95,7 @@ export function TadabburCard({
           </Txt>
           <ScrollView
             horizontal
+            nestedScrollEnabled
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.words}
             // Words read right-to-left, so the row runs right-to-left too.

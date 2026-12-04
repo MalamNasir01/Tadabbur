@@ -1,6 +1,8 @@
 """Passage retrieval with pgvector. Only passages whose source is licensed (or SAMPLE passages in
 development) are ever retrieved, and only those covering the ayah in question."""
 
+import re
+
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -9,6 +11,34 @@ from .schema import Passage
 
 _ALLOWED = """(s.licence_status in ('licensed', 'public_domain')
                or (:allow_sample and s.name like 'SAMPLE%'))"""
+
+
+# Words every question uses that say nothing about the topic (Postgres drops the usual ones).
+_QUESTION_WORDS = {
+    "quran",
+    "say",
+    "says",
+    "tell",
+    "mean",
+    "means",
+    "meaning",
+    "ayah",
+    "ayahs",
+    "verse",
+    "verses",
+    "surah",
+    "explain",
+    "teach",
+    "teaches",
+    "learn",
+}
+
+
+def _any_words(q: str) -> str:
+    """'What does the Quran say about patience?' -> 'what | does | patience' for to_tsquery,
+    matching ayahs with ANY of the words (ranked by how well they match). Stop words drop out."""
+    words = [w for w in re.findall(r"[a-z]{3,}", q.lower()) if w not in _QUESTION_WORDS]
+    return " | ".join(list(dict.fromkeys(words))[:12])
 
 
 def _vec(v: list[float]) -> str:
@@ -37,6 +67,83 @@ async def retrieve(
     )
     return [
         Passage(id=r[0], source_type=r[1], source_name=r[2], text=r[3], grading=r[4], ref=r[5])
+        for r in rows.all()
+    ]
+
+
+async def retrieve_quran(
+    db: AsyncSession,
+    embedder: Embedder,
+    query: str,
+    *,
+    allow_sample: bool,
+    k: int = 8,
+) -> list[Passage]:
+    """Passages from anywhere in the Quran for a general question (the Quran assistant).
+
+    Two routes, merged: the closest passages by meaning (pgvector), and the ayahs whose English
+    translation contains the question's words (full-text search), each with its closest passage.
+    The second route catches plain topic questions ("patience", "parents") that the Arabic tafsir
+    alone may not rank first. Every passage carries its ayah and English translation."""
+    [qv] = await embedder.embed([query], "query")
+    # Room for both routes: up to 3 ayahs found by their words, the rest by meaning.
+    params = {
+        "qv": _vec(qv),
+        "q": _any_words(query),
+        "k": k,
+        "km": max(1, k - 3),
+        "allow_sample": allow_sample,
+    }
+    rows = await db.execute(
+        text(
+            f"""with by_meaning as (
+                  select p.id from public.passages p join public.sources s on s.id = p.source_id
+                  where p.embedding is not null and {_ALLOWED}
+                  order by p.embedding operator(extensions.<=>) cast(:qv as extensions.halfvec)
+                  limit :km
+                ), by_words as (
+                  select t.ayah_id from public.translations t
+                  where t.language = 'en' and :q <> ''
+                    and to_tsvector('english', t.text) @@ to_tsquery('english', :q)
+                  order by ts_rank(to_tsvector('english', t.text),
+                                   to_tsquery('english', :q)) desc, t.ayah_id
+                  limit 3
+                ), word_passages as (
+                  select (select p.id from public.passages p
+                          join public.sources s on s.id = p.source_id
+                          where p.ayah_start_id = w.ayah_id and p.embedding is not null and {_ALLOWED}
+                          order by p.embedding operator(extensions.<=>)
+                                   cast(:qv as extensions.halfvec), p.id
+                          limit 1) as id
+                  from by_words w
+                ), picked as (
+                  select id, 0 as route from by_meaning
+                  union select id, 1 from word_passages where id is not null
+                )
+                select p.id, s.type, s.name, p.text, p.grading, p.ref, a.verse_key,
+                       (select t.text from public.translations t
+                        where t.ayah_id = a.id and t.language = 'en' order by t.resource_id limit 1)
+                from (select id, min(route) as route from picked group by id) x
+                join public.passages p on p.id = x.id
+                join public.sources s on s.id = p.source_id
+                join public.ayahs a on a.id = p.ayah_start_id
+                order by x.route,
+                         p.embedding operator(extensions.<=>) cast(:qv as extensions.halfvec), p.id
+                limit :k"""
+        ),
+        params,
+    )
+    return [
+        Passage(
+            id=r[0],
+            source_type=r[1],
+            source_name=r[2],
+            text=r[3],
+            grading=r[4],
+            ref=r[5],
+            verse_key=r[6],
+            translation=r[7],
+        )
         for r in rows.all()
     ]
 

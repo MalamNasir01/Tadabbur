@@ -55,7 +55,7 @@ export default function Onboarding() {
         </Txt>
         <Button kind="ghost" label={t('common.skip')} onPress={finish} testID="onboarding-skip" />
       </View>
-      <ScrollView contentContainerStyle={styles.body}>
+      <ScrollView contentContainerStyle={styles.body} nestedScrollEnabled>
         <SampleBanner />
         {step === 'welcome' && <Welcome />}
         {step === 'demo' && <Demo />}
