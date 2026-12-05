@@ -3,6 +3,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { spacing, useTheme } from '@/theme';
 
+import { KeyboardAware, useScrollToFocusedInput } from './KeyboardAware';
 import { SampleBanner } from './SampleBanner';
 
 /** Scrollable page with edge-to-edge safe areas (§12.2). */
@@ -13,14 +14,18 @@ export function Screen({
   ...rest
 }: ScrollViewProps & { scroll?: boolean; edges?: ('top' | 'bottom')[] }) {
   const c = useTheme();
+  const keyboard = useScrollToFocusedInput(rest.onScroll);
   const body = scroll ? (
     <ScrollView
       contentContainerStyle={styles.content}
       contentInsetAdjustmentBehavior="automatic"
       nestedScrollEnabled
       keyboardShouldPersistTaps="handled"
-      keyboardDismissMode="on-drag"
+      // Drag down to put the keyboard away; the text box stays in sight while typing.
+      keyboardDismissMode="interactive"
+      automaticallyAdjustKeyboardInsets
       {...rest}
+      {...keyboard}
     >
       <SampleBanner />
       {children}
@@ -33,7 +38,7 @@ export function Screen({
   );
   return (
     <SafeAreaView edges={edges} style={[styles.root, { backgroundColor: c.background }]}>
-      {body}
+      <KeyboardAware>{body}</KeyboardAware>
     </SafeAreaView>
   );
 }

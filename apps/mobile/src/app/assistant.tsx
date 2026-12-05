@@ -16,8 +16,8 @@ import { type ComponentRef, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
+  Keyboard,
   KeyboardAvoidingView,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -167,6 +167,14 @@ function AskChat() {
   const [voice, setVoice] = useState<'idle' | 'writing'>('idle');
   const rec = useRecording();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const [focused, setFocused] = useState(false);
+  // When the keyboard opens, keep the latest message in sight just above the question box.
+  useEffect(() => {
+    const sub = Keyboard.addListener('keyboardDidShow', () =>
+      scroll.current?.scrollToEnd({ animated: true }),
+    );
+    return () => sub.remove();
+  }, []);
   const nextId = useRef(1);
 
   const send = async (text: string) => {
@@ -208,8 +216,9 @@ function AskChat() {
   return (
     <KeyboardAvoidingView
       style={{ flex: 1 }}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      keyboardVerticalOffset={Platform.OS === 'ios' ? 12 : 0}
+      // Both platforms: Android draws edge to edge, so the window no longer shrinks for the
+      // keyboard by itself and the question box would sit hidden behind it.
+      behavior="padding"
     >
       <ScrollView
         ref={scroll}
@@ -301,9 +310,19 @@ function AskChat() {
             accessibilityLabel={t('assistant.placeholder')}
             multiline
             maxLength={500}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
+            selectionColor={c.primary}
+            cursorColor={c.primary}
             style={[
               styles.input,
-              { borderColor: c.border, color: c.text, backgroundColor: c.surface },
+              {
+                // A clear ring while typing, so it is obvious where the words are going.
+                borderColor: focused ? c.primary : c.border,
+                borderWidth: focused ? 2 : 1,
+                color: c.text,
+                backgroundColor: c.surface,
+              },
             ]}
           />
           <Pressable
