@@ -50,6 +50,8 @@ class Passage(BaseModel):
     text: str
     grading: Grading | None = None
     ref: str | None = None
+    verse_key: str | None = None  # whole-Quran questions: the ayah this passage explains
+    translation: str | None = None  # …and its published English translation, for the model
 
     @property
     def is_sample(self) -> bool:

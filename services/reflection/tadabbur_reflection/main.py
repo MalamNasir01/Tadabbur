@@ -53,6 +53,15 @@ class AskOut(BaseModel):
     is_sample: bool
 
 
+class AskQuranIn(BaseModel):
+    question: str = Field(min_length=3, max_length=500)
+    language: str = "en"
+
+
+class AskQuranOut(AskOut):
+    ayahs: list[str]
+
+
 @app.get("/healthz")
 async def healthz() -> dict[str, str]:
     return {"status": "ok"}
@@ -79,4 +88,28 @@ async def ask(
         refused_reason=a.refused_reason,
         passages=[AskPassage(id=p.id, source_name=p.source_name, ref=p.ref) for p in a.passages],
         is_sample=any(p.is_sample for p in a.passages),
+    )
+
+
+@app.post("/internal/ask-quran", dependencies=[Depends(internal)])
+async def ask_quran(
+    body: AskQuranIn,
+    session: Annotated[AsyncSession, Depends(db)],
+    s: Annotated[Settings, Depends(get_settings)],
+) -> AskQuranOut:
+    a = await qa.ask_quran(
+        session,
+        get_llm(s, bulk=True),
+        get_embedder(s),
+        question=body.question,
+        language=body.language,
+        allow_sample=s.allow_sample_sources,
+    )
+    return AskQuranOut(
+        refused=a.refused,
+        answer=a.answer,
+        refused_reason=a.refused_reason,
+        passages=[AskPassage(id=p.id, source_name=p.source_name, ref=p.ref) for p in a.passages],
+        is_sample=any(p.is_sample for p in a.passages),
+        ayahs=a.ayahs,
     )

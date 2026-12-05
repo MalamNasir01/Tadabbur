@@ -25,6 +25,9 @@ All public content endpoints set `Cache-Control` and a strong `ETag` (send `If-N
 |---|---|---|
 | POST | `/v1/actions/{action_id}/commit` | `{reminder_at}`; idempotent per active action; the phone schedules the reminder |
 | POST | `/v1/ask` | `{verse_key, question}` → answer with sources, or the fixed refusal. Rate-limited (20/user/h, 60/IP/h), off in kid mode, logged anonymously in `ask_logs` |
+| POST | `/v1/assistant/ask` | `{question, lang}` → the Quran assistant: an answer from tafsir anywhere in the Quran (≤150 words, English), its sources, and the ayahs it relied on (name, Arabic, translation in `lang`) to open. Same rules, limits and anonymous log as `/v1/ask` (`ayah_id` empty); off in kid mode |
+| POST | `/v1/assistant/transcribe?language=en\|ha\|ar` | Audio body (≤2 MB) → `{text, status}`: a spoken question as text the user can edit. Audio passes to the speech service in memory, never stored. 40/user/h; off in kid mode |
+| POST | `/v1/search/voice?lang=` | Audio body (≤2 MB, a few seconds of recitation) → `{status, matches}`: up to 3 ayahs, best first, each with name, Arabic, translation, `end` (recitation can run into the next ayah) and `score`. Works in kid mode. 40/user/h |
 
 Bookmarks, reports (`content_reports`) and reading your own actions go straight through supabase-js under RLS.
 

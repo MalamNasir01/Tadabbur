@@ -57,6 +57,34 @@ async function postWith<T>(path: string, body: unknown, token: string): Promise<
   return (await res.json()) as T;
 }
 
+/** Authed upload of a short recording (the assistant). The audio is sent once and never stored. */
+async function postAudio<T>(path: string, uri: string): Promise<T> {
+  let audio: ArrayBuffer;
+  try {
+    audio = await (await fetch(uri)).arrayBuffer();
+  } catch {
+    throw new ApiError(0, 'no recording');
+  }
+  return withSession(async (token) => {
+    let res: Response;
+    try {
+      res = await fetch(`${env.apiUrl}${path}`, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/octet-stream',
+          Authorization: `Bearer ${token}`,
+        },
+        body: audio,
+      });
+    } catch {
+      throw new ApiError(0, 'offline');
+    }
+    if (!res.ok) throw new ApiError(res.status, `${path}: HTTP ${res.status}`);
+    return (await res.json()) as T;
+  });
+}
+
 /** Authed DELETE (no response body expected). */
 async function del(path: string): Promise<void> {
   await withSession(async (token) => {
@@ -182,6 +210,31 @@ export interface StudentReport {
   frequent_mistakes: { verse_key: string; word: string; count: number }[];
 }
 
+export interface AyahLink {
+  verse_key: string;
+  surah: number;
+  ayah: number;
+  surah_name: string;
+  text_uthmani: string;
+  translation: string | null;
+}
+
+export interface AssistantAnswer {
+  refused: boolean;
+  answer: string;
+  sources: { display_ref: string; source_name: string }[];
+  ayahs: AyahLink[];
+  is_sample: boolean;
+}
+
+export interface VoiceMatch extends AyahLink {
+  end: string;
+  score: number;
+}
+
+type Lang = 'en' | 'ha' | 'ar';
+const lang = (l: string): Lang => (l === 'ha' || l === 'ar' ? l : 'en');
+
 export const api = {
   meta: () =>
     get<{ mock_mode: boolean; sample_label: string | null; attribution: string }>('/v1/meta'),
@@ -200,6 +253,16 @@ export const api = {
     ),
   ask: (verseKey: string, question: string) =>
     post<AskResult>('/v1/ask', { verse_key: verseKey, question }),
+  // The Quran assistant: questions about the whole Quran, spoken questions, recite to find.
+  assistantAsk: (question: string, l: string) =>
+    post<AssistantAnswer>('/v1/assistant/ask', { question, lang: lang(l) }),
+  assistantTranscribe: (uri: string, l: string) =>
+    postAudio<{ text: string | null; status: string }>(
+      `/v1/assistant/transcribe?language=${lang(l)}`,
+      uri,
+    ),
+  findByRecitation: (uri: string, l: string) =>
+    postAudio<{ status: string; matches: VoiceMatch[] }>(`/v1/search/voice?lang=${lang(l)}`, uri),
   plans: () => getAuthed<HifzPlan[]>('/v1/hifz/plans'),
   removePlan: (id: string) => del(`/v1/hifz/plans/${id}`),
   createPlan: (start: string, end: string) =>

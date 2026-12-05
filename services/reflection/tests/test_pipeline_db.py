@@ -10,7 +10,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from tadabbur_reflection import drafting, qa
 from tadabbur_reflection.llm import LLMResult, MockEmbedder, MockLLM
-from tadabbur_reflection.retrieval import embed_missing, retrieve
+from tadabbur_reflection.retrieval import embed_missing, retrieve, retrieve_quran
 
 
 def _db_up() -> bool:
@@ -49,6 +49,19 @@ async def test_retrieval_only_returns_passages_for_that_ayah(db: AsyncSession) -
     aid = await db.scalar(text("select id from ayahs where verse_key = '112:1'"))
     ps = await retrieve(db, EMB, int(aid), "Say He is Allah, One", allow_sample=True)
     assert ps and all("112:1" in (p.ref or "") for p in ps)
+
+
+async def test_quran_retrieval_searches_every_ayah_with_refs_and_translations(
+    db: AsyncSession,
+) -> None:
+    await embed_missing(db, EMB, allow_sample=True, limit=200)
+    ps = await retrieve_quran(db, EMB, "Allah is One, the Eternal Refuge", allow_sample=True)
+    assert ps and len(ps) <= 8
+    assert all(p.verse_key and p.translation for p in ps)
+    # The keyword route finds Surat al-Ikhlas by its English translation.
+    assert any(p.verse_key and p.verse_key.startswith("112:") for p in ps)
+    only_licensed = await retrieve_quran(db, EMB, "Allah is One", allow_sample=False)
+    assert not any(p.is_sample for p in only_licensed)
 
 
 async def test_sample_passages_are_refused_when_not_allowed(db: AsyncSession) -> None:
