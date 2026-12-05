@@ -285,6 +285,7 @@ function PromptCard() {
   const c = useTheme();
   const qc = useQueryClient();
   const [text, setText] = useState('');
+  const [focused, setFocused] = useState(false);
   const [dayOfYear] = useState(() =>
     Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / 86_400_000),
   );
@@ -321,7 +322,19 @@ function PromptCard() {
         placeholder={t('journal.promptPlaceholder')}
         placeholderTextColor={c.textMuted}
         accessibilityLabel={t('journal.promptPlaceholder')}
-        style={[styles.input, { backgroundColor: c.surface, color: c.text }]}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        selectionColor={c.primary}
+        cursorColor={c.primary}
+        style={[
+          styles.input,
+          {
+            backgroundColor: c.surface,
+            color: c.text,
+            // A gold ring while typing (the card is teal, so a teal ring would vanish).
+            borderColor: focused ? c.brandAccent : 'transparent',
+          },
+        ]}
       />
       <Button
         kind="accent"
@@ -542,6 +555,7 @@ const styles = StyleSheet.create({
   promptOrnament: { position: 'absolute', right: -40, top: -40 },
   input: {
     borderRadius: radii.lg,
+    borderWidth: 2,
     padding: spacing.md,
     minHeight: 88,
     textAlignVertical: 'top',
