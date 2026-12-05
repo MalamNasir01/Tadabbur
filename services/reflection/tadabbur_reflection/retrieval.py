@@ -111,9 +111,9 @@ async def retrieve_quran(
                 ), word_passages as (
                   select (select p.id from public.passages p
                           join public.sources s on s.id = p.source_id
-                          where p.ayah_start_id = w.ayah_id and p.embedding is not null and {_ALLOWED}
+                          where p.ayah_start_id = w.ayah_id and {_ALLOWED}
                           order by p.embedding operator(extensions.<=>)
-                                   cast(:qv as extensions.halfvec), p.id
+                                   cast(:qv as extensions.halfvec) nulls last, p.id
                           limit 1) as id
                   from by_words w
                 ), picked as (
@@ -128,7 +128,8 @@ async def retrieve_quran(
                 join public.sources s on s.id = p.source_id
                 join public.ayahs a on a.id = p.ayah_start_id
                 order by x.route,
-                         p.embedding operator(extensions.<=>) cast(:qv as extensions.halfvec), p.id
+                         p.embedding operator(extensions.<=>) cast(:qv as extensions.halfvec)
+                           nulls last, p.id
                 limit :k"""
         ),
         params,
