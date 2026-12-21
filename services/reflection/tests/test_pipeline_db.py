@@ -55,7 +55,9 @@ async def test_quran_retrieval_searches_every_ayah_with_refs_and_translations(
     db: AsyncSession,
 ) -> None:
     await embed_missing(db, EMB, allow_sample=True, limit=200)
-    ps = await retrieve_quran(db, EMB, "Allah is One, the Eternal Refuge", allow_sample=True)
+    # A sentence only Surat al-Ikhlas has: CI now seeds the whole Quran (6,236 ayahs), where a
+    # general one ("Allah is One") ranks long ayahs that repeat "Allah" first.
+    ps = await retrieve_quran(db, EMB, "He neither begets nor is born", allow_sample=True)
     assert ps and len(ps) <= 8
     assert all(p.verse_key and p.translation for p in ps)
     # The keyword route finds Surat al-Ikhlas by its English translation.

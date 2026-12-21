@@ -62,5 +62,22 @@
     "export": "expo export --platform ios --platform android --output-dir dist",
     "export:scan": "expo export --platform ios --platform android --no-bytecode --output-dir dist-scan"
   },
-  "private": true
+  "private": true,
+  "expo": {
+    "install": {
+      "exclude": [
+        "expo",
+        "expo-router",
+        "react-native",
+        "react-native-screens",
+        "@expo/metro-runtime",
+        "expo-file-system",
+        "expo-notifications",
+        "expo-secure-store",
+        "expo-sqlite",
+        "expo-status-bar",
+        "expo-updates"
+      ]
+    }
+  }
 }
