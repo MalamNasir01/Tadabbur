@@ -453,5 +453,21 @@
     "welcomeTitle": "Yi kowace tambaya game da Alƙur'ani",
     "welcomeBody": "Amsoshi suna fitowa daga tafsirin malamai na da, tare da ayoyin domin ka karanta, ka yi tadabburi, ka haddace.",
     "offline": "Ba ka da intanet. Haɗa intanet don yin tambaya."
+  },
+  "mushaf": {
+    "shelf": "Rumbun Mushafi",
+    "shelfBody": "Buɗe kowane juzu'i ka karanta shafi bayan shafi, kamar Mushafi da aka buga. Ɓoye kalmomin don gwada kanka.",
+    "continue": "Ci gaba · shafi {{page}}",
+    "juz": "Juzu'i {{n}}",
+    "juzShort": "JUZU'I {{n}}",
+    "juzHizb": "Juzu'i {{juz}} · Hizbi {{hizb}}",
+    "page": "Shafi {{n}}",
+    "hide": "Ɓoye",
+    "show": "Nuna",
+    "mistakes": "Kurakurai",
+    "mistakesOn": "Kalmomin da ka yi kuskure a karatun kwanan nan an ja musu layi ja.",
+    "hiddenWord": "Kalma a ɓoye. Taɓa don ka leƙa.",
+    "recite": "Karanta wannan shafin",
+    "openSurah": "Buɗe {{name}} a Mushafi"
   }
 }

@@ -453,5 +453,21 @@
     "welcomeTitle": "Ask anything about the Quran",
     "welcomeBody": "Answers come from classical tafsir, with the ayahs so you can read, reflect and memorise.",
     "offline": "You're offline. Connect to the internet to ask."
+  },
+  "mushaf": {
+    "shelf": "Mushaf shelf",
+    "shelfBody": "Open any juz and read page by page, just like a printed mushaf. Hide the words to test yourself.",
+    "continue": "Continue · page {{page}}",
+    "juz": "Juz {{n}}",
+    "juzShort": "JUZ {{n}}",
+    "juzHizb": "Juz {{juz}} · Hizb {{hizb}}",
+    "page": "Page {{n}}",
+    "hide": "Hide",
+    "show": "Show",
+    "mistakes": "Mistakes",
+    "mistakesOn": "Words you missed in recent recitations are underlined in red.",
+    "hiddenWord": "Hidden word. Tap to peek.",
+    "recite": "Recite this page",
+    "openSurah": "Open {{name}} in the mushaf"
   }
 }

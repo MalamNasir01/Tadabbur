@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Surah } from '@tadabbur/shared-types';
 import { router } from 'expo-router';
+import BookOpen from 'lucide-react-native/icons/book-open';
 import Mic from 'lucide-react-native/icons/mic';
 import Search from 'lucide-react-native/icons/search';
 import Trash2 from 'lucide-react-native/icons/trash-2';
@@ -15,12 +16,14 @@ import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { Chip } from '@/components/Chip';
 import { EmptyState } from '@/components/EmptyState';
+import { MushafShelf } from '@/components/MushafShelf';
 import { AyahMarker, Ornament } from '@/components/Ornament';
 import { ProgressRing } from '@/components/ProgressRing';
 import { Screen } from '@/components/Screen';
 import { toast } from '@/components/Toast';
 import { Txt } from '@/components/Txt';
 import { sections } from '@/lib/hifz';
+import { pageOfSurah } from '@/lib/mushaf';
 import { radii, spacing, typography, useTheme } from '@/theme';
 
 /** Hifz Studio (§12.5.5): your plans, and any surah of the Quran to start a new one. */
@@ -92,6 +95,8 @@ export default function HifzTab() {
           {t('hifz.heroBody')}
         </Txt>
       </View>
+
+      <MushafShelf />
 
       {plans.isLoading ? <AyahLoader /> : null}
       {plans.data?.length ? (
@@ -214,6 +219,20 @@ export default function HifzTab() {
                   </View>
                   {busy ? <ActivityIndicator color={c.primary} /> : null}
                   <Text style={[styles.arabic, { color: c.text }]}>{s.name_arabic}</Text>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={t('mushaf.openSurah', { name: s.name_simple })}
+                    hitSlop={6}
+                    onPress={() =>
+                      router.push({
+                        pathname: '/mushaf/[page]',
+                        params: { page: String(pageOfSurah(s.number)) },
+                      })
+                    }
+                    style={[styles.openBook, { backgroundColor: c.container }]}
+                  >
+                    <BookOpen size={18} color={c.onContainer} />
+                  </Pressable>
                 </Pressable>
                 {open === s.number ? (
                   <View style={styles.chips}>
@@ -278,4 +297,11 @@ const styles = StyleSheet.create({
   },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, paddingLeft: spacing.sm },
   arabic: { fontFamily: typography.family.arabicUi, fontSize: 20 },
+  openBook: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });

@@ -92,6 +92,7 @@ export default function RootLayout() {
           <Stack.Screen name="assistant" options={{ presentation: 'modal', headerShown: false }} />
           <Stack.Screen name="settings" options={{ title: '' }} />
           <Stack.Screen name="recite/[range]" options={{ title: '' }} />
+          <Stack.Screen name="mushaf/[page]" options={{ headerShown: false }} />
           <Stack.Screen name="report/[id]" options={{ title: '' }} />
           <Stack.Screen name="circle/[id]" options={{ title: '' }} />
           <Stack.Screen name="student/[id]" options={{ title: '' }} />

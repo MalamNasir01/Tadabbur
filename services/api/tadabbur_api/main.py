@@ -4,11 +4,11 @@ import re
 from datetime import date
 from typing import Annotated, Any
 
-from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
+from fastapi import Depends, FastAPI, HTTPException, Path, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from pydantic import BaseModel
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from . import account, admin, assistant, billing, circles, content, hifz, user
@@ -97,6 +97,26 @@ async def get_surah(
         raise HTTPException(404, "surah not found")
     ayahs = await content.ayahs_where(db, Ayah.surah == number, languages=_langs(translations))
     return cached(request, SurahDetailOut(**s.model_dump(), ayahs=ayahs))
+
+
+@app.get("/v1/pages/{page}", response_model=list[AyahOut])
+async def get_page(
+    request: Request,
+    db: DB,
+    page: Annotated[int, Path(ge=1, le=604)],
+    translations: Annotated[str, Query()] = "",
+) -> Response:
+    """Ayahs (with words) whose words appear on this mushaf page: those that start on it, plus
+    the one before, which may run onto it. The app places the words with its line layout."""
+    langs = _langs(translations) if translations else []
+    first = await db.scalar(select(func.min(Ayah.id)).where(Ayah.page == page))
+    if first is None:
+        raise HTTPException(404, "page not available")
+    last = await db.scalar(select(func.max(Ayah.id)).where(Ayah.page == page))
+    found = await content.ayahs_where(
+        db, Ayah.id.between(first - 1, last), languages=langs, words=True
+    )
+    return cached(request, found)
 
 
 _VERSE_KEY = re.compile(r"^\d{1,3}:\d{1,3}$")
