@@ -5,6 +5,7 @@ import os
 import socket
 from collections.abc import AsyncIterator
 
+import httpx
 import pytest
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
@@ -55,13 +56,43 @@ async def test_quran_retrieval_searches_every_ayah_with_refs_and_translations(
     db: AsyncSession,
 ) -> None:
     await embed_missing(db, EMB, allow_sample=True, limit=200)
-    ps = await retrieve_quran(db, EMB, "Allah is One, the Eternal Refuge", allow_sample=True)
+    # A sentence only Surat al-Ikhlas has: CI now seeds the whole Quran (6,236 ayahs), where a
+    # general one ("Allah is One") ranks long ayahs that repeat "Allah" first.
+    ps = await retrieve_quran(db, EMB, "He neither begets nor is born", allow_sample=True)
     assert ps and len(ps) <= 8
     assert all(p.verse_key and p.translation for p in ps)
     # The keyword route finds Surat al-Ikhlas by its English translation.
     assert any(p.verse_key and p.verse_key.startswith("112:") for p in ps)
     only_licensed = await retrieve_quran(db, EMB, "Allah is One", allow_sample=False)
     assert not any(p.is_sample for p in only_licensed)
+
+
+class DownEmbedder:
+    """NVIDIA's embedding endpoint when it is "DEGRADED" (2026-12-21)."""
+
+    dims = 2048
+
+    async def embed(self, texts: list[str], input_type: str) -> list[list[float]]:
+        req = httpx.Request("POST", "https://integrate.api.nvidia.com/v1/embeddings")
+        raise httpx.HTTPStatusError(
+            "400 DEGRADED", request=req, response=httpx.Response(400, request=req)
+        )
+
+
+async def test_questions_fall_back_to_keywords_when_embeddings_are_down(
+    db: AsyncSession,
+) -> None:
+    aid = await db.scalar(text("select id from ayahs where verse_key = '112:1'"))
+    ps = await retrieve(db, DownEmbedder(), int(aid), "Who is Allah?", allow_sample=True)  # type: ignore[arg-type]
+    assert ps and all("112:1" in (p.ref or "") for p in ps)
+    found = await retrieve_quran(
+        db,
+        DownEmbedder(),  # type: ignore[arg-type]
+        "He neither begets nor is born",
+        allow_sample=True,
+    )
+    assert found and all(p.verse_key and p.translation for p in found)
+    assert any(p.verse_key and p.verse_key.startswith("112:") for p in found)
 
 
 async def test_sample_passages_are_refused_when_not_allowed(db: AsyncSession) -> None:
