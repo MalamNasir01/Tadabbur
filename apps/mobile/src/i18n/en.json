@@ -392,7 +392,7 @@
     "deleteForever": "Delete permanently",
     "deleted": "Your account and data were deleted.",
     "deleteFailed": "Deletion failed. Nothing was removed; please try again.",
-    "deleteWeb": "You can also delete your account on the web: tadabbur.app/delete-account"
+    "deleteWeb": "You can also delete your account on the web: {{url}}"
   },
   "signin": {
     "sendCode": "Email me a sign-in code",

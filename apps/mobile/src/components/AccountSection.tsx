@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, Switch, TextInput, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, Switch, TextInput, View } from 'react-native';
 
 import {
   type ConsentType,
@@ -15,6 +15,7 @@ import {
   setDisplayName,
   setKidMode,
 } from '@/lib/account';
+import { env } from '@/config/env';
 import { usePrefs } from '@/store/prefs';
 import { radii, spacing, useTheme } from '@/theme';
 
@@ -237,8 +238,14 @@ export function AccountSection() {
             </View>
           </View>
         )}
-        <Txt variant="caption" muted>
-          {t('account.deleteWeb')}
+        <Txt
+          variant="caption"
+          muted
+          accessibilityRole="link"
+          onPress={() => void Linking.openURL(env.deleteAccountUrl)}
+          style={{ textDecorationLine: 'underline' }}
+        >
+          {t('account.deleteWeb', { url: env.deleteAccountUrl.replace(/^https:\/\//, '') })}
         </Txt>
       </Card>
     </View>

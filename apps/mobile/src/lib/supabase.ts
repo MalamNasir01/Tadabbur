@@ -46,13 +46,24 @@ export const supabase = createClient(env.supabaseUrl, env.supabaseAnonKey || 'mi
  * Guest first (§12.1): an anonymous Supabase user is created the first time the user does
  * something that must be saved. Signing up later links an identity and keeps the data (M5).
  */
+// One guest sign-in at a time: on first launch several screens ask at once, and without this
+// each made its own guest account (found in the web test, DECISIONS #80).
+let starting: Promise<Session> | null = null;
+
 export async function ensureSession(): Promise<Session> {
   const { data } = await supabase.auth.getSession();
   if (data.session) return data.session;
-  const { data: signed, error } = await supabase.auth.signInAnonymously();
-  if (error || !signed.session)
-    throw new Error(error?.message ?? 'could not start a guest session');
-  return signed.session;
+  starting ??= (async () => {
+    try {
+      const { data: signed, error } = await supabase.auth.signInAnonymously();
+      if (error || !signed.session)
+        throw new Error(error?.message ?? 'could not start a guest session');
+      return signed.session;
+    } finally {
+      starting = null;
+    }
+  })();
+  return starting;
 }
 
 /** Drop a session the server no longer accepts (e.g. the account was deleted). */
