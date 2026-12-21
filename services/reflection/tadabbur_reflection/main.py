@@ -75,7 +75,7 @@ async def ask(
 ) -> AskOut:
     a = await qa.ask(
         session,
-        get_llm(s, bulk=True),
+        get_llm(s, bulk=True, fast=True),
         get_embedder(s),
         verse_key=body.verse_key,
         question=body.question,
@@ -99,7 +99,7 @@ async def ask_quran(
 ) -> AskQuranOut:
     a = await qa.ask_quran(
         session,
-        get_llm(s, bulk=True),
+        get_llm(s, bulk=True, fast=True),
         get_embedder(s),
         question=body.question,
         language=body.language,

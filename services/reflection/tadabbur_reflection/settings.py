@@ -21,6 +21,13 @@ class Settings(BaseSettings):
     # costs tokens (and can exhaust the budget), so it is off unless set (DECISIONS #24).
     llm_thinking: bool = False
     llm_max_tokens: int = 2000
+    # Google Gemini (AI Studio key; owner's request, DECISIONS #84). OpenAI-compatible endpoint.
+    # When set, questions use Gemini first and fall back to NVIDIA; drafting falls back to it.
+    gemini_api_key: str = ""
+    gemini_base_url: str = "https://generativelanguage.googleapis.com/v1beta/openai"
+    gemini_model_id: str = "gemini-4-hydrogen"
+    # Questions: wait this long for the first model before trying the backup.
+    llm_fallback_after_s: float = 25.0
     # Dev only: lets drafting use the SAMPLE passages source. Refused in prod.
     allow_sample_sources: bool = True
     # Shared secret the API sends on internal calls. Required outside local.
@@ -34,8 +41,8 @@ class Settings(BaseSettings):
                 raise RuntimeError("ALLOW_SAMPLE_SOURCES must be false in prod")
         if self.app_env != "local" and not self.internal_token:
             raise RuntimeError("INTERNAL_TOKEN is required outside local development")
-        if not self.mock_mode and not self.nvidia_api_key:
-            raise RuntimeError("NVIDIA_API_KEY is required when MOCK_MODE=false")
+        if not self.mock_mode and not (self.nvidia_api_key or self.gemini_api_key):
+            raise RuntimeError("NVIDIA_API_KEY or GEMINI_API_KEY is required when MOCK_MODE=false")
 
 
 @lru_cache

@@ -15,6 +15,7 @@ Frameworks: Nigeria Data Protection Act 2023 and GDPR (diaspora users).
 | Supabase | database, auth, storage | EU (Frankfurt) | planned |
 | Google Cloud | API, speech, AI services | EU (europe-west1) | planned |
 | NVIDIA API Catalog | AI drafting (no user data sent) | US | planned; production licence pending |
+| Google (Gemini API, paid tier) | Answers to "Ask" questions; backup for drafting. Receives the question text (no user ID or account details) and source passages. Paid-tier terms: not used to train Google models | US / global | active (DECISIONS #84) |
 | Expo (EAS) | builds, push notifications | US | planned |
 | SMS provider (Twilio/Termii) | phone sign-in codes | TBD | not chosen |
 | Sentry, PostHog EU | crash reports, analytics | EU | skipped for now |

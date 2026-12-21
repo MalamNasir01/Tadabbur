@@ -64,6 +64,7 @@ Feedback colours are unchanged from CLAUDE.md §12.3. Each one is always paired 
 |---|---|---|---|
 | NVIDIA API base URL | `NVIDIA_BASE_URL` | `https://integrate.api.nvidia.com/v1` | ✅ |
 | NVIDIA API key | `NVIDIA_API_KEY` | Secret, in `services/reflection/.env` only. Working (used for the M2 test) | ✅ |
+| Google Gemini API key | `GEMINI_API_KEY` (+ `GEMINI_MODEL_ID`, default `gemini-4-hydrogen`) | Secret, in `services/reflection/.env` locally and Secret Manager `tadabbur-gemini-api-key` in the cloud. Questions use Gemini first, NVIDIA second; drafting the reverse (DECISIONS #84). Must be on the **paid tier** (billing on): the free tier lets Google use the data | ✅ |
 | LLM (drafting) | `LLM_MODEL_ID` | `nvidia/nemotron-3.5-super-vl-120b-a12b` (verified with your key; DECISIONS #23) | ✅ |
 | LLM (bulk, Q&A) | `LLM_MODEL_ID_BULK` | `nvidia/nemotron-3.5-lightning-30b-a3b` | ✅ |
 | Model reasoning | `LLM_THINKING` | `false` for strict-JSON drafting (DECISIONS #24) | ✅ |
