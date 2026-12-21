@@ -1,8 +1,9 @@
-"""LLM + embedding interfaces. The NVIDIA API Catalog is OpenAI-compatible."""
+"""LLM + embedding interfaces. The NVIDIA API Catalog and Google Gemini are OpenAI-compatible."""
 
 import asyncio
 import hashlib
 import json
+import logging
 import math
 from dataclasses import dataclass
 from typing import Any, Literal, Protocol
@@ -10,6 +11,8 @@ from typing import Any, Literal, Protocol
 import httpx
 
 from .settings import Settings
+
+log = logging.getLogger(__name__)
 
 RETRY_STATUS = {429, 500, 502, 503, 504}
 
@@ -170,8 +173,88 @@ class NvidiaEmbedder:
         return vectors
 
 
-def get_llm(s: Settings, *, bulk: bool = False) -> LLMClient:
-    return MockLLM() if s.mock_mode else NvidiaLLM(s, bulk=bulk)
+class GeminiLLM:
+    """Google Gemini through its OpenAI-compatible endpoint (AI Studio key)."""
+
+    def __init__(self, s: Settings) -> None:
+        self._s = s
+        self.model_id = s.gemini_model_id
+
+    async def complete_json(self, system: str, user: str) -> LLMResult:
+        async with httpx.AsyncClient(base_url=self._s.gemini_base_url, timeout=120) as c:
+            r = await post_with_backoff(
+                c,
+                "/chat/completions",
+                attempts=3,
+                base_s=2.0,
+                headers={"Authorization": f"Bearer {self._s.gemini_api_key}"},
+                json={
+                    "model": self.model_id,
+                    "temperature": 0.2,
+                    "max_tokens": self._s.llm_max_tokens,
+                    "reasoning_effort": "low",  # JSON from given passages needs little thinking
+                    "response_format": {"type": "json_object"},
+                    "messages": [
+                        {"role": "system", "content": system},
+                        {"role": "user", "content": user},
+                    ],
+                },
+            )
+            r.raise_for_status()
+            body = r.json()
+        usage = body.get("usage") or {}
+        return LLMResult(
+            text=str(body["choices"][0]["message"]["content"]),
+            model_id=self.model_id,
+            tokens_in=int(usage.get("prompt_tokens", 0)),
+            tokens_out=int(usage.get("completion_tokens", 0)),
+        )
+
+
+class FallbackLLM:
+    """Try the first model; if it fails, returns no JSON, or takes longer than `timeout_s`,
+    use the next. The same prompt and the same checks apply whichever model answers."""
+
+    def __init__(self, models: list[LLMClient], timeout_s: float | None = None) -> None:
+        self._models = models
+        self._timeout = timeout_s
+        self.model_id = models[0].model_id
+
+    async def complete_json(self, system: str, user: str) -> LLMResult:
+        last: Exception | None = None
+        for i, m in enumerate(self._models):
+            is_last = i == len(self._models) - 1
+            try:
+                coro = m.complete_json(system, user)
+                res = await (
+                    coro if is_last or not self._timeout else asyncio.wait_for(coro, self._timeout)
+                )
+                parse_json(res.text)  # an unreadable reply counts as a failure
+                return res
+            except (httpx.HTTPError, TimeoutError, ValueError, KeyError) as e:
+                last = e
+                if not is_last:
+                    log.warning(
+                        "%s failed (%s); trying %s",
+                        m.model_id,
+                        type(e).__name__,
+                        self._models[i + 1].model_id,
+                    )
+        assert last is not None
+        raise last
+
+
+def get_llm(s: Settings, *, bulk: bool = False, fast: bool = False) -> LLMClient:
+    """`fast`: answering a person who is waiting (questions). Gemini first when configured,
+    because it answers in seconds; NVIDIA second. Drafting (batch) keeps NVIDIA first."""
+    if s.mock_mode:
+        return MockLLM()
+    nvidia: list[LLMClient] = [NvidiaLLM(s, bulk=bulk)] if s.nvidia_api_key else []
+    gemini: list[LLMClient] = [GeminiLLM(s)] if s.gemini_api_key else []
+    models = gemini + nvidia if fast else nvidia + gemini
+    if len(models) == 1:
+        return models[0]
+    return FallbackLLM(models, timeout_s=s.llm_fallback_after_s if fast else None)
 
 
 def get_embedder(s: Settings) -> Embedder:
