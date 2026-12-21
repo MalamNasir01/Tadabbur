@@ -120,3 +120,5 @@ Everything that is skipped, mocked or waiting on someone. Updated after every mi
 | 27 | Hausa reviewer for AI-translated reflection text (Hausa Tadabbur Cards). The Hausa store listing is approved (DECISIONS #76) |
 | 62 | **Custom SMTP for Supabase Auth emails** before inviting testers: the built-in sender only reaches team members and is rate-limited (docs/RELEASE.md) |
 | 80 | **Expo SDK 58 patch updates (11 packages, incl. React Native 0.88.2, expo-router 58.1, react-native-screens 4.31).** Held back with `expo.install.exclude` in `apps/mobile/package.json` (DECISIONS #82) because they change native code: install them with `npx expo install --fix`, remove the exclude list, and bump the runtime version in the same change as the next APK/IPA build. |
+| 81 | **Ihya: the 12 books missing from Wikisource** (Arabic), and **English Vols. II–IV** (the owner has Vol. I). Add the text to `data/sources/` and re-run `ingest_ihya` (docs/licensing/ihya.md) |
+| 82 | **Keep the Darul-Ishaat permission email** and check it covers use in a paid app, and which credit line they want (docs/licensing/ihya.md) |
