@@ -1,8 +1,10 @@
 """Passage retrieval with pgvector. Only passages whose source is licensed (or SAMPLE passages in
 development) are ever retrieved, and only those covering the ayah in question."""
 
+import logging
 import re
 
+import httpx
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -45,6 +47,21 @@ def _vec(v: list[float]) -> str:
     return "[" + ",".join(f"{x:.6f}" for x in v) + "]"
 
 
+log = logging.getLogger(__name__)
+
+
+async def _query_vector(embedder: Embedder, query: str) -> str | None:
+    """The question as a vector, or None when the embedding service is down (NVIDIA answered
+    "DEGRADED function cannot be invoked" on 2026-12-21, DECISIONS #81). Questions then fall
+    back to keyword search instead of failing: the answer checks are the same either way."""
+    try:
+        [qv] = await embedder.embed([query], "query")
+    except httpx.HTTPError as e:
+        log.warning("embedding unavailable, using keyword search: %s", e)
+        return None
+    return _vec(qv)
+
+
 async def retrieve(
     db: AsyncSession,
     embedder: Embedder,
@@ -54,7 +71,8 @@ async def retrieve(
     allow_sample: bool,
     k: int = 8,
 ) -> list[Passage]:
-    [qv] = await embedder.embed([query], "query")
+    qv = await _query_vector(embedder, query)
+    # Without a vector the ayah's passages keep their stored order (the ayah's own tafsir first).
     rows = await db.execute(
         text(
             f"""select p.id, s.type, s.name, p.text, p.grading, p.ref
@@ -63,7 +81,7 @@ async def retrieve(
                 order by p.embedding operator(extensions.<=>) cast(:qv as extensions.halfvec) nulls last, p.id
                 limit :k"""
         ),
-        {"aid": ayah_id, "qv": _vec(qv), "k": k, "allow_sample": allow_sample},
+        {"aid": ayah_id, "qv": qv, "k": k, "allow_sample": allow_sample},
     )
     return [
         Passage(id=r[0], source_type=r[1], source_name=r[2], text=r[3], grading=r[4], ref=r[5])
@@ -85,13 +103,15 @@ async def retrieve_quran(
     translation contains the question's words (full-text search), each with its closest passage.
     The second route catches plain topic questions ("patience", "parents") that the Arabic tafsir
     alone may not rank first. Every passage carries its ayah and English translation."""
-    [qv] = await embedder.embed([query], "query")
-    # Room for both routes: up to 3 ayahs found by their words, the rest by meaning.
+    qv = await _query_vector(embedder, query)
+    # Room for both routes: up to 3 ayahs found by their words, the rest by meaning. Without a
+    # vector (embedding service down) the words route fills every place.
     params = {
-        "qv": _vec(qv),
+        "qv": qv,
         "q": _any_words(query),
         "k": k,
-        "km": max(1, k - 3),
+        "km": max(1, k - 3) if qv else 0,
+        "kw": 3 if qv else k,
         "allow_sample": allow_sample,
     }
     rows = await db.execute(
@@ -107,7 +127,7 @@ async def retrieve_quran(
                     and to_tsvector('english', t.text) @@ to_tsquery('english', :q)
                   order by ts_rank(to_tsvector('english', t.text),
                                    to_tsquery('english', :q)) desc, t.ayah_id
-                  limit 3
+                  limit :kw
                 ), word_passages as (
                   select (select p.id from public.passages p
                           join public.sources s on s.id = p.source_id

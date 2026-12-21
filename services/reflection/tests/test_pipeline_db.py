@@ -5,6 +5,7 @@ import os
 import socket
 from collections.abc import AsyncIterator
 
+import httpx
 import pytest
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
@@ -62,6 +63,29 @@ async def test_quran_retrieval_searches_every_ayah_with_refs_and_translations(
     assert any(p.verse_key and p.verse_key.startswith("112:") for p in ps)
     only_licensed = await retrieve_quran(db, EMB, "Allah is One", allow_sample=False)
     assert not any(p.is_sample for p in only_licensed)
+
+
+class DownEmbedder:
+    """NVIDIA's embedding endpoint when it is "DEGRADED" (2026-12-21)."""
+
+    dims = 2048
+
+    async def embed(self, texts: list[str], input_type: str) -> list[list[float]]:
+        req = httpx.Request("POST", "https://integrate.api.nvidia.com/v1/embeddings")
+        raise httpx.HTTPStatusError(
+            "400 DEGRADED", request=req, response=httpx.Response(400, request=req)
+        )
+
+
+async def test_questions_fall_back_to_keywords_when_embeddings_are_down(
+    db: AsyncSession,
+) -> None:
+    aid = await db.scalar(text("select id from ayahs where verse_key = '112:1'"))
+    ps = await retrieve(db, DownEmbedder(), int(aid), "Who is Allah?", allow_sample=True)  # type: ignore[arg-type]
+    assert ps and all("112:1" in (p.ref or "") for p in ps)
+    found = await retrieve_quran(db, DownEmbedder(), "Allah is One", allow_sample=True)  # type: ignore[arg-type]
+    assert found and all(p.verse_key and p.translation for p in found)
+    assert any(p.verse_key and p.verse_key.startswith("112:") for p in found)
 
 
 async def test_sample_passages_are_refused_when_not_allowed(db: AsyncSession) -> None:
