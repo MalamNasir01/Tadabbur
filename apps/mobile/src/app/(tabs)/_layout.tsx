@@ -16,7 +16,12 @@ export default function TabsLayout() {
   if (!onboarded) return <Redirect href="/onboarding" />;
   return (
     <View style={{ flex: 1 }}>
-      <NativeTabs tintColor={c.primary} backgroundColor={c.background}>
+      <NativeTabs
+        tintColor={c.primary}
+        backgroundColor={c.background}
+        // The pill behind the selected tab (Android and web): light, so the green label reads.
+        indicatorColor={c.container}
+      >
         <NativeTabs.Trigger name="index">
           <NativeTabs.Trigger.Label>{t('tabs.today')}</NativeTabs.Trigger.Label>
           <NativeTabs.Trigger.Icon sf="sun.max" md="today" />

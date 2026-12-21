@@ -392,7 +392,7 @@
     "deleteForever": "Goge har abada",
     "deleted": "An goge asusunka da bayananka.",
     "deleteFailed": "Gogewa ta gaza. Ba a cire komai ba; da fatan ka sake gwadawa.",
-    "deleteWeb": "Hakanan za ka iya goge asusunka a yanar gizo: tadabbur.app/delete-account"
+    "deleteWeb": "Hakanan za ka iya goge asusunka a yanar gizo: {{url}}"
   },
   "signin": {
     "sendCode": "Aiko min lambar shiga ta imel",

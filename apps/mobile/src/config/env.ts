@@ -18,4 +18,9 @@ export const env = {
   supabaseAnonKey: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '',
   apiUrl: process.env.EXPO_PUBLIC_API_URL || `http://${devHost()}:8000`,
   mockMode: (process.env.EXPO_PUBLIC_MOCK_MODE ?? 'true') === 'true',
+  // The account-deletion web page (both stores require one). The review site serves it until
+  // Tadabbur has its own domain; set EXPO_PUBLIC_DELETE_ACCOUNT_URL then.
+  deleteAccountUrl:
+    process.env.EXPO_PUBLIC_DELETE_ACCOUNT_URL ||
+    'https://tadabbur-review-480235407496.europe-west1.run.app/delete-account',
 } as const;
