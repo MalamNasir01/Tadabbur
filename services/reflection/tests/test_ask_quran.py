@@ -112,3 +112,19 @@ async def test_unsafe_answers_become_the_refusal(out: dict[str, Any], reason: st
 async def test_mock_mode_answers_from_the_first_passage() -> None:
     a = await ask(MockLLM())
     assert not a.refused and a.ayahs == ["2:153"]
+
+
+async def test_embedding_outage_does_not_break_questions() -> None:
+    """When NVIDIA's embedding endpoint fails, retrieval gets no vector (keyword search) instead
+    of an error that would fail the whole question."""
+    import httpx
+    from tadabbur_reflection.retrieval import _query_vector
+
+    class Down:
+        dims = 16
+
+        async def embed(self, texts: list[str], input_type: str) -> list[list[float]]:
+            raise httpx.ConnectError("down")
+
+    assert await _query_vector(Down(), "patience") is None  # type: ignore[arg-type]
+    assert (await _query_vector(EMB, "patience") or "").startswith("[")
