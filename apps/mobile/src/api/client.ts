@@ -240,6 +240,8 @@ export const api = {
     get<{ mock_mode: boolean; sample_label: string | null; attribution: string }>('/v1/meta'),
   surahs: () => get<Surah[]>('/v1/surahs'),
   surah: (n: number, langs: string) => get<SurahDetail>(`/v1/surahs/${n}?translations=${langs}`),
+  /** Ayahs (with words) on one mushaf page; the app places them with its line layout. */
+  page: (n: number) => get<Ayah[]>(`/v1/pages/${n}`),
   ayah: (key: string, langs: string) =>
     get<Ayah>(`/v1/ayahs/${key}?translations=${langs}&words=true`),
   card: (key: string, lang: string) => get<Card>(`/v1/ayahs/${key}/card?lang=${lang}`),
@@ -264,6 +266,10 @@ export const api = {
   findByRecitation: (uri: string, l: string) =>
     postAudio<{ status: string; matches: VoiceMatch[] }>(`/v1/search/voice?lang=${lang(l)}`, uri),
   plans: () => getAuthed<HifzPlan[]>('/v1/hifz/plans'),
+  mistakes: (days = 90) =>
+    getAuthed<{ verse_key: string; position: number; expected: string; count: number }[]>(
+      `/v1/hifz/mistakes?days=${days}`,
+    ),
   removePlan: (id: string) => del(`/v1/hifz/plans/${id}`),
   createPlan: (start: string, end: string) =>
     post<HifzPlan>('/v1/hifz/plans', { ayah_start: start, ayah_end: end }),

@@ -109,3 +109,14 @@ def test_pack_is_gzipped_versioned_and_published_only(client: TestClient) -> Non
     body = r.json()
     assert len(body["ayahs"]) == 7 and len(body["version"]) == 16
     assert "UNPUBLISHED" not in r.text
+
+
+def test_mushaf_page_returns_every_ayah_on_it_with_words(client: TestClient) -> None:
+    r = client.get("/v1/pages/604")
+    assert r.status_code == 200 and "max-age" in r.headers["cache-control"]
+    keys = [a["verse_key"] for a in r.json()]
+    # Page 604 is al-Ikhlas, al-Falaq and an-Nas; the ayah before (111:5) may run onto it.
+    assert {"112:1", "113:1", "114:6"} <= set(keys)
+    assert all(a["words"] for a in r.json())
+    assert client.get("/v1/pages/0").status_code == 422
+    assert client.get("/v1/pages/605").status_code == 422

@@ -22,6 +22,7 @@ export interface Prefs {
   analytics: boolean; // opt-in (DECISIONS #46)
   installId: string | null; // random, per install; never linked to the account
   bookmarks: string[]; // verse keys; synced to Supabase once sign-in lands (M5)
+  lastMushafPage: number | null; // where the mushaf shelf's "Continue" opens
 }
 
 interface PrefsActions {
@@ -45,6 +46,7 @@ export const DEFAULT_PREFS: Prefs = {
   analytics: false,
   installId: null,
   bookmarks: [],
+  lastMushafPage: null,
 };
 
 const storage: StateStorage = {
