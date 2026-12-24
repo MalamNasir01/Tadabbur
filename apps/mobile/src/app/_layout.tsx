@@ -89,6 +89,17 @@ export default function RootLayout() {
               headerShown: false,
             }}
           />
+          <Stack.Screen
+            name="book/[id]"
+            options={{
+              presentation: 'formSheet',
+              sheetAllowedDetents: Platform.OS === 'android' ? [1] : [0.75, 1], // as for the card
+              sheetExpandsWhenScrolledToEdge: true,
+              sheetGrabberVisible: true,
+              sheetCornerRadius: 28,
+              headerShown: false,
+            }}
+          />
           <Stack.Screen name="assistant" options={{ presentation: 'modal', headerShown: false }} />
           <Stack.Screen name="settings" options={{ title: '' }} />
           <Stack.Screen name="recite/[range]" options={{ title: '' }} />

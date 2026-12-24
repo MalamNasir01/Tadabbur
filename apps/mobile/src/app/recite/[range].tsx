@@ -13,7 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { api } from '@/api/client';
-import { useLangs } from '@/api/hooks';
+import { useLangs, useSurahs } from '@/api/hooks';
 import { AyahLoader } from '@/components/AyahLoader';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
@@ -41,24 +41,35 @@ function keysBetween(start: string, end: string): string[] {
 /** Listen → Understand first → Recite (§12.5.5). */
 export default function ReciteScreen() {
   const { t } = useTranslation();
-  const { range, plan, assignment } = useLocalSearchParams<{
+  const {
+    range,
+    plan,
+    assignment,
+    tab: first,
+  } = useLocalSearchParams<{
     range: string;
     plan?: string;
     assignment?: string;
+    tab?: Tab;
   }>();
   const [start, end] = parseRange(range);
   const keys = useMemo(() => keysBetween(start, end), [start, end]);
   const langs = useLangs();
+  const surahs = useSurahs();
+  const [no, from] = start.split(':');
+  const to = end.split(':').pop();
+  const name = surahs.data?.find((s) => String(s.number) === no)?.name_simple ?? no;
+  const title = `${name} ${from === to ? from : `${from}–${to}`}`;
   const ayahs = useQueries({
     queries: keys.map((k) => ({ queryKey: ['ayah', k, langs], queryFn: () => api.ayah(k, langs) })),
   });
   const loaded = ayahs.every((q) => q.data);
   const data = ayahs.map((q) => q.data).filter((a): a is Ayah => !!a);
-  const [tab, setTab] = useState<Tab>('listen');
+  const [tab, setTab] = useState<Tab>(first === 'recite' ? 'recite' : 'listen');
 
   return (
     <Screen edges={[]}>
-      <Stack.Screen options={{ title: `${start} – ${end}` }} />
+      <Stack.Screen options={{ title }} />
       <SegmentedTabs<Tab>
         value={tab}
         onChange={setTab}

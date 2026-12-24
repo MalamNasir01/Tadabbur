@@ -59,6 +59,7 @@
     "web": "expo start --web",
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
+    "test": "vitest run",
     "export": "expo export --platform ios --platform android --output-dir dist",
     "export:scan": "expo export --platform ios --platform android --no-bytecode --output-dir dist-scan"
   },

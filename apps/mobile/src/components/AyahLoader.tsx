@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, View } from 'react-native';
+import { Animated, Easing, View } from 'react-native';
 import Svg, { G, Rect } from 'react-native-svg';
 import { useTranslation } from 'react-i18next';
 
+import { useReduceMotion } from '@/lib/motion';
 import { useTheme } from '@/theme';
 
 import { Txt } from './Txt';
@@ -24,17 +25,7 @@ export function AyahLoader({
   const { t } = useTranslation();
   const [spin] = useState(() => new Animated.Value(0));
   const [pulse] = useState(() => new Animated.Value(0));
-  const [still, setStill] = useState(false);
-
-  useEffect(() => {
-    let alive = true;
-    void AccessibilityInfo.isReduceMotionEnabled().then((v) => alive && setStill(v));
-    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setStill);
-    return () => {
-      alive = false;
-      sub.remove();
-    };
-  }, []);
+  const still = useReduceMotion();
 
   useEffect(() => {
     if (still) return;

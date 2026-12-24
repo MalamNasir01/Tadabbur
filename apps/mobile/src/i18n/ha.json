@@ -18,7 +18,8 @@
     "close": "Rufe",
     "loading": "Ana lodawa…",
     "minutes": "Minti {{count}}",
-    "cancel": "Soke"
+    "cancel": "Soke",
+    "clear": "Goge"
   },
   "onboarding": {
     "welcomeTitle": "Yi tadabburin Alƙur'ani, 'yan mintuna a kowace rana",
@@ -172,7 +173,7 @@
     "sessions_one": "Zama {{count}}",
     "sessions_other": "Zama {{count}}",
     "best": "mafi kyau {{value}}%",
-    "emptyBody": "Don haddace shafi, buɗe shi ka taɓa Haddace. Zai jira ka a nan.",
+    "emptyBody": "Taɓa sura don saurare, karantawa ko haddacewa.",
     "fromQuran": "Duba Alƙur'ani",
     "listen": "Saurara",
     "understand": "Fahimta",
@@ -235,9 +236,7 @@
     "planRemoved": "An cire tsarin. An ajiye zamanku na baya.",
     "removePlan": "Cire tsari",
     "removeAsk": "A cire wannan tsarin?",
-    "remove": "Cire",
-    "searchSurah": "Nemi cikin surori 114",
-    "noSurah": "Babu surar da ta dace da wannan bincike."
+    "remove": "Cire"
   },
   "journal": {
     "monthTitle": "Alƙur'aninka a aikace a wannan wata",
@@ -458,10 +457,33 @@
     "mistakesOn": "Kalmomin da ka yi kuskure a karatun kwanan nan an ja musu layi ja.",
     "hiddenWord": "Kalma a ɓoye. Taɓa don ka leƙa.",
     "recite": "Karanta wannan shafin",
-    "openSurah": "Buɗe {{name}} a Mushafi",
     "begin": "Buɗe Mushafi",
     "juzReading": "Juzu'i {{n}}, inda kake karantawa",
     "memorise": "Haddace",
     "planAdded": "An ƙara cikin shirye-shiryenka: {{range}}"
+  },
+  "shelf": {
+    "surahs": "Surori",
+    "juzTab": "Juzu'i",
+    "search": "Sunan sura, lamba, ko 2:255",
+    "nothing": "Babu surar da ta dace. Gwada suna, lamba, ko aya kamar 2:255.",
+    "pages_one": "Shafi {{from}}",
+    "pages_other": "Shafuka {{from}}–{{to}}",
+    "ayahs_one": "aya {{count}}",
+    "ayahs_other": "ayoyi {{count}}",
+    "choose": "Zaɓi ayoyinka",
+    "from": "Daga aya",
+    "to": "Zuwa aya",
+    "less": "{{what}}, rage ɗaya",
+    "more": "{{what}}, ƙara ɗaya",
+    "reciteAyahs": "Karanta {{from}}–{{to}}",
+    "reciteAyah": "Karanta aya {{from}}",
+    "listen": "Saurara",
+    "read": "Duba",
+    "inJuz": "A cikin wannan juzu'in",
+    "readJuz": "Karanta daga shafi {{page}}",
+    "whole": "Dukan sura",
+    "readingNow": "Ana karantawa",
+    "part": "Ayoyi {{from}}–{{to}}"
   }
 }
