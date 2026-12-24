@@ -72,8 +72,11 @@
         "react-native-screens",
         "@expo/metro-runtime",
         "expo-file-system",
+        "expo-linking",
         "expo-notifications",
         "expo-secure-store",
+        "expo-sharing",
+        "expo-splash-screen",
         "expo-sqlite",
         "expo-status-bar",
         "expo-updates"
