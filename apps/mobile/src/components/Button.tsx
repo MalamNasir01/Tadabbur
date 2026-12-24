@@ -1,9 +1,10 @@
-import { ActivityIndicator, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
 
 import { palette } from '@tadabbur/design-tokens';
 
 import { radii, spacing, touchTarget, useTheme } from '@/theme';
 
+import { Springy } from './Springy';
 import { Txt } from './Txt';
 
 type Kind = 'primary' | 'secondary' | 'ghost' | 'accent';
@@ -46,7 +47,7 @@ export function Button({
           ? palette.ink
           : c.primary;
   return (
-    <Pressable
+    <Springy
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={label}
@@ -55,12 +56,12 @@ export function Button({
       disabled={disabled || loading}
       onPress={onPress}
       android_ripple={{ color: c.border }}
-      style={({ pressed }) => [
+      style={[
         styles.base,
         {
           backgroundColor: bg,
           borderColor: kind === 'ghost' ? 'transparent' : bg,
-          opacity: disabled ? 0.45 : pressed && Platform.OS === 'ios' ? 0.7 : 1,
+          opacity: disabled ? 0.45 : 1,
         },
       ]}
     >
@@ -74,7 +75,7 @@ export function Button({
           </Txt>
         </View>
       )}
-    </Pressable>
+    </Springy>
   );
 }
 

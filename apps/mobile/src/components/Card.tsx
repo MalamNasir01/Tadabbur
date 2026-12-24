@@ -1,7 +1,9 @@
 import { palette } from '@tadabbur/design-tokens';
-import { Platform, Pressable, StyleSheet, View, type ViewProps } from 'react-native';
+import { Platform, StyleSheet, View, type ViewProps } from 'react-native';
 
 import { radii, spacing, useTheme } from '@/theme';
+
+import { Springy } from './Springy';
 
 export function Card({
   children,
@@ -14,15 +16,15 @@ export function Card({
   const s = [styles.base, { backgroundColor: c.surface, borderColor: c.border }, style];
   if (onPress) {
     return (
-      <Pressable
+      <Springy
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel}
         onPress={onPress}
         android_ripple={{ color: c.border }}
-        style={({ pressed }) => [s, pressed && { opacity: 0.85 }]}
+        style={s}
       >
         {children}
-      </Pressable>
+      </Springy>
     );
   }
   return (

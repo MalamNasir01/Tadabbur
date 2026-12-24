@@ -18,7 +18,8 @@
     "close": "Close",
     "loading": "Loading…",
     "minutes": "{{count}} min",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "clear": "Clear"
   },
   "onboarding": {
     "welcomeTitle": "Reflect on the Quran, a few minutes a day",
@@ -172,7 +173,7 @@
     "sessions_one": "{{count}} session",
     "sessions_other": "{{count}} sessions",
     "best": "best {{value}}%",
-    "emptyBody": "To memorise a page, open it and tap Memorise. It will wait for you here.",
+    "emptyBody": "Tap a surah to listen, recite or memorise it.",
     "fromQuran": "Browse the Quran",
     "listen": "Listen",
     "understand": "Understand",
@@ -235,9 +236,7 @@
     "planRemoved": "Plan removed. Your past sessions are kept.",
     "removePlan": "Remove plan",
     "removeAsk": "Remove this plan?",
-    "remove": "Remove",
-    "searchSurah": "Search all 114 surahs",
-    "noSurah": "No surah matches that search."
+    "remove": "Remove"
   },
   "journal": {
     "monthTitle": "Your Quran in action this month",
@@ -458,10 +457,33 @@
     "mistakesOn": "Words you missed in recent recitations are underlined in red.",
     "hiddenWord": "Hidden word. Tap to peek.",
     "recite": "Recite this page",
-    "openSurah": "Open {{name}} in the mushaf",
     "begin": "Open the mushaf",
     "juzReading": "Juz {{n}}, where you are reading",
     "memorise": "Memorise",
     "planAdded": "Added to your plans: {{range}}"
+  },
+  "shelf": {
+    "surahs": "Surahs",
+    "juzTab": "Juz",
+    "search": "Surah name, number, or 2:255",
+    "nothing": "No surah matches that. Try a name, a number, or an ayah like 2:255.",
+    "pages_one": "Page {{from}}",
+    "pages_other": "Pages {{from}}–{{to}}",
+    "ayahs_one": "{{count}} ayah",
+    "ayahs_other": "{{count}} ayahs",
+    "choose": "Choose your ayahs",
+    "from": "From ayah",
+    "to": "To ayah",
+    "less": "{{what}}, one less",
+    "more": "{{what}}, one more",
+    "reciteAyahs": "Recite {{from}}–{{to}}",
+    "reciteAyah": "Recite ayah {{from}}",
+    "listen": "Listen",
+    "read": "Read",
+    "inJuz": "In this juz",
+    "readJuz": "Read from page {{page}}",
+    "whole": "Whole surah",
+    "readingNow": "Reading now",
+    "part": "Ayahs {{from}}–{{to}}"
   }
 }
