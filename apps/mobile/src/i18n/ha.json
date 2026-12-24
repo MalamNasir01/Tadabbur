@@ -172,9 +172,7 @@
     "sessions_one": "Zama {{count}}",
     "sessions_other": "Zama {{count}}",
     "best": "mafi kyau {{value}}%",
-    "emptyTitle": "Fara haddace",
-    "emptyBody": "Zaɓi sura a ƙasa. Za ka saurara, ka fahimce ta cikin minti ɗaya, sannan ka karanta da gyara kai tsaye.",
-    "startPlan": "Fara shiri",
+    "emptyBody": "Don haddace shafi, buɗe shi ka taɓa Haddace. Zai jira ka a nan.",
     "fromQuran": "Duba Alƙur'ani",
     "listen": "Saurara",
     "understand": "Fahimta",
@@ -226,8 +224,6 @@
     "round": "Zagaye {{round}} cikin {{total}}",
     "playFrom": "Kunna daga {{key}}",
     "heroBody": "Saurara, fahimta, sannan ka karanta. Kaɗan kowace rana.",
-    "ayahCount_one": "aya {{count}}",
-    "ayahCount_other": "ayoyi {{count}}",
     "stars_one": "tauraro {{count}}",
     "stars_other": "taurari {{count}}",
     "cheer": {
@@ -241,9 +237,6 @@
     "removeAsk": "A cire wannan tsarin?",
     "remove": "Cire",
     "searchSurah": "Nemi cikin surori 114",
-    "inSections_one": "sashe {{count}}",
-    "inSections_other": "sassa {{count}}",
-    "section": "Ayoyi {{from}}–{{to}}",
     "noSurah": "Babu surar da ta dace da wannan bincike."
   },
   "journal": {
@@ -455,11 +448,8 @@
     "offline": "Ba ka da intanet. Haɗa intanet don yin tambaya."
   },
   "mushaf": {
-    "shelf": "Rumbun Mushafi",
-    "shelfBody": "Buɗe kowane juzu'i ka karanta shafi bayan shafi, kamar Mushafi da aka buga. Ɓoye kalmomin don gwada kanka.",
     "continue": "Ci gaba · shafi {{page}}",
     "juz": "Juzu'i {{n}}",
-    "juzShort": "JUZU'I {{n}}",
     "juzHizb": "Juzu'i {{juz}} · Hizbi {{hizb}}",
     "page": "Shafi {{n}}",
     "hide": "Ɓoye",
@@ -468,6 +458,10 @@
     "mistakesOn": "Kalmomin da ka yi kuskure a karatun kwanan nan an ja musu layi ja.",
     "hiddenWord": "Kalma a ɓoye. Taɓa don ka leƙa.",
     "recite": "Karanta wannan shafin",
-    "openSurah": "Buɗe {{name}} a Mushafi"
+    "openSurah": "Buɗe {{name}} a Mushafi",
+    "begin": "Buɗe Mushafi",
+    "juzReading": "Juzu'i {{n}}, inda kake karantawa",
+    "memorise": "Haddace",
+    "planAdded": "An ƙara cikin shirye-shiryenka: {{range}}"
   }
 }

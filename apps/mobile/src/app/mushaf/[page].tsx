@@ -1,5 +1,6 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
+import BookmarkPlus from 'lucide-react-native/icons/bookmark-plus';
 import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import Eye from 'lucide-react-native/icons/eye';
 import EyeOff from 'lucide-react-native/icons/eye-off';
@@ -10,7 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { FlatList, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { api } from '@/api/client';
+import { ApiError, api } from '@/api/client';
 import { useSurahs } from '@/api/hooks';
 import { MushafPage, type MushafMode } from '@/components/MushafPage';
 import { toast } from '@/components/Toast';
@@ -98,6 +99,24 @@ export default function MushafScreen() {
     const next = !showMistakes;
     setShowMistakes(next);
     if (next) toast(t('mushaf.mistakesOn'));
+  };
+
+  const qc = useQueryClient();
+  const addPlan = useMutation({
+    mutationFn: (range: string) => {
+      const [from, to] = range.split('-') as [string, string];
+      return api.createPlan(from, to);
+    },
+    onSuccess: (p) => {
+      void qc.invalidateQueries({ queryKey: ['plans'] });
+      toast(t('mushaf.planAdded', { range: `${p.ayah_start} – ${p.ayah_end}` }));
+    },
+    onError: (e) =>
+      toast(e instanceof ApiError && e.status === 409 ? t('hifz.tooManyPlans') : t('ask.failed')),
+  });
+  const memorise = () => {
+    const range = reciteRangeForPage(current);
+    if (range) addPlan.mutate(range);
   };
 
   const recite = () => {
@@ -203,6 +222,18 @@ export default function MushafScreen() {
         >
           <Mic size={26} color={c.onPrimary} />
         </Pressable>
+        <Pressable
+          testID="mushaf-memorise"
+          accessibilityRole="button"
+          accessibilityLabel={t('mushaf.memorise')}
+          accessibilityState={{ busy: addPlan.isPending }}
+          disabled={addPlan.isPending}
+          onPress={memorise}
+          style={[styles.pill, styles.memorise, { borderColor: c.border, top: (DOCK - TOUCH) / 2 }]}
+        >
+          <BookmarkPlus size={18} color={c.primary} />
+          <Txt variant="caption">{t('mushaf.memorise')}</Txt>
+        </Pressable>
       </View>
     </View>
   );
@@ -243,6 +274,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderTopWidth: StyleSheet.hairlineWidth,
   },
+  memorise: { position: 'absolute', right: spacing.md },
   fab: {
     width: 60,
     height: 60,

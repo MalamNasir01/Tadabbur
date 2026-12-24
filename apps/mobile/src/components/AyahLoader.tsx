@@ -8,10 +8,18 @@ import { useTheme } from '@/theme';
 import { Txt } from './Txt';
 
 /**
- * Loading indicator built from the logo (the ayah marker, DECISIONS #58): the star turns slowly
+ * Loading indicator built from the ayah marker: the star turns slowly
  * while its gold centre pulses. Holds still when the user has "reduce motion" on (§12.3).
  */
-export function AyahLoader({ size = 56, label }: { size?: number; label?: string }) {
+export function AyahLoader({
+  size = 56,
+  label,
+  color,
+}: {
+  size?: number;
+  label?: string;
+  color?: string;
+}) {
   const c = useTheme();
   const { t } = useTranslation();
   const [spin] = useState(() => new Animated.Value(0));
@@ -65,7 +73,7 @@ export function AyahLoader({ size = 56, label }: { size?: number; label?: string
       <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
         <Animated.View style={{ position: 'absolute', transform: [{ rotate }] }}>
           <Svg width={size} height={size} viewBox="0 0 100 100">
-            <G fill="none" stroke={c.primary} strokeWidth={5} strokeLinejoin="round">
+            <G fill="none" stroke={color ?? c.primary} strokeWidth={5} strokeLinejoin="round">
               <Rect x={22} y={22} width={56} height={56} rx={6} />
               <Rect x={22} y={22} width={56} height={56} rx={6} rotation={45} origin="50, 50" />
             </G>

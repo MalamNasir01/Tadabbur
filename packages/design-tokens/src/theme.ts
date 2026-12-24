@@ -7,6 +7,9 @@ export interface ThemeColors {
   surface: string;
   primary: string;
   onPrimary: string;
+  /** Deep Green panels (today's ayah, prompts, players): the same green in light and dark. */
+  hero: string;
+  onHero: string;
   secondary: string;
   onSecondary: string;
   decorative: string;
@@ -30,20 +33,22 @@ export interface ThemeColors {
 
 export const colors: Record<ThemeName, ThemeColors> = {
   light: {
-    background: p.parchment,
+    background: p.oliveTint,
     surface: p.white,
     primary: p.green900,
     onPrimary: p.white,
+    hero: p.green900,
+    onHero: p.white,
     secondary: p.olive700,
     onSecondary: p.white,
     decorative: p.olive500,
     brandAccent: p.gold,
-    accentText: p.goldText,
-    container: p.oliveTint,
+    accentText: p.olive700,
+    container: p.oliveTintDeep,
     onContainer: p.ink,
     text: p.ink,
     textMuted: p.inkMuted,
-    border: '#E6DFCC',
+    border: p.oliveBorder,
     feedback: {
       wrong: p.red600,
       skipped: p.grey600,
@@ -53,20 +58,22 @@ export const colors: Record<ThemeName, ThemeColors> = {
     },
   },
   dark: {
-    background: p.nightBg,
-    surface: p.nightSurface,
-    primary: p.green300,
-    onPrimary: p.nightBg,
-    secondary: p.olive300,
-    onSecondary: p.nightBg,
-    decorative: p.olive300,
-    brandAccent: p.goldLight,
-    accentText: p.goldTextDark,
-    container: p.oliveTintDark,
-    onContainer: p.nightText,
-    text: p.nightText,
-    textMuted: p.nightMuted,
-    border: '#2C3B32',
+    background: p.ink,
+    surface: p.inkSurface,
+    primary: p.olive300,
+    onPrimary: p.ink,
+    hero: p.green900,
+    onHero: p.white,
+    secondary: p.oliveTint,
+    onSecondary: p.ink,
+    decorative: p.olive500,
+    brandAccent: p.gold,
+    accentText: p.gold,
+    container: p.inkContainer,
+    onContainer: p.oliveTint,
+    text: p.oliveTint,
+    textMuted: p.mutedOnInk,
+    border: p.inkBorder,
     feedback: {
       wrong: p.red300,
       skipped: p.grey400,
@@ -80,11 +87,13 @@ export const colors: Record<ThemeName, ThemeColors> = {
     surface: p.white,
     primary: '#0B3B1E',
     onPrimary: p.white,
+    hero: '#0B3B1E',
+    onHero: p.white,
     secondary: '#3A4A1F',
     onSecondary: p.white,
     decorative: '#3A4A1F',
     brandAccent: p.gold,
-    accentText: '#5C3D0A',
+    accentText: '#3A4A1F',
     container: p.oliveTint,
     onContainer: p.black,
     text: p.black,
@@ -116,6 +125,19 @@ export const typography = {
     latinSemiBold: 'Inter-SemiBold',
     latinBold: 'Inter-Bold',
   },
-  quran: { defaultSize: 28, minSize: 26, maxSize: 48, lineHeightRatio: 1.9 },
+  quran: {
+    defaultSize: 28,
+    minSize: 26,
+    maxSize: 48,
+    lineHeightRatio: 1.9,
+    // Amiri Quran's real reach, measured over every word of the mushaf (DECISIONS #87), in ems from
+    // the baseline. Phones cut off whatever is drawn outside a text box, so every box that holds
+    // Quran text must be at least this tall (§5.2).
+    inkAbove: 1.82,
+    inkBelow: 0.96,
+    // The font's own line box (hhea): where the baseline sits when a line height is set.
+    fontAscent: 1.815,
+    fontDescent: 0.634,
+  },
   scale: { caption: 12, body: 16, bodyLarge: 18, title: 20, headline: 24, display: 32 },
 } as const;

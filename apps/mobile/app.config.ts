@@ -17,6 +17,7 @@ const config: ExpoConfig = {
   ios: {
     bundleIdentifier: BUNDLE_ID,
     supportsTablet: true,
+    icon: { light: './assets/icon.png', dark: './assets/icon-dark.png' },
     // Apple privacy manifest (§13). We use these "required reason" APIs only through Expo modules.
     privacyManifests: {
       NSPrivacyTracking: false,
@@ -67,9 +68,8 @@ const config: ExpoConfig = {
   android: {
     package: BUNDLE_ID,
     adaptiveIcon: {
-      backgroundColor: '#1E5631',
+      backgroundColor: '#E8EDDC',
       foregroundImage: './assets/android-icon-foreground.png',
-      backgroundImage: './assets/android-icon-background.png',
       monochromeImage: './assets/android-icon-monochrome.png',
     },
     predictiveBackGestureEnabled: true,
@@ -88,12 +88,12 @@ const config: ExpoConfig = {
     [
       'expo-splash-screen',
       {
-        // Logo A, the ayah marker (DECISIONS #58): Zaitun green by day, night background in dark mode.
+        // Owner's logo (DECISIONS #86): light artwork on Soft Olive, dark artwork on Deep Green.
         image: './assets/splash-icon.png',
-        imageWidth: 160,
+        imageWidth: 180,
         resizeMode: 'contain',
-        backgroundColor: '#1E5631',
-        dark: { image: './assets/splash-icon.png', backgroundColor: '#0F1A14' },
+        backgroundColor: '#E8EDDC',
+        dark: { image: './assets/splash-icon-dark.png', backgroundColor: '#1E5631' },
       },
     ],
     [

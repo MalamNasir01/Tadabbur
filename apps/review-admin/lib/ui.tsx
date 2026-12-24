@@ -24,8 +24,17 @@ export function Shell({ children, right }: { children: ReactNode; right?: ReactN
       >
         <a
           href="/"
-          style={{ color: c.primary, fontWeight: 700, textDecoration: 'none', fontSize: 18 }}
+          style={{
+            color: c.primary,
+            fontWeight: 700,
+            textDecoration: 'none',
+            fontSize: 18,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 10,
+          }}
         >
+          <img src="/logo.svg" alt="" width={36} height={36} style={{ borderRadius: 8 }} />
           Tadabbur · Scholar Review
         </a>
         {right}

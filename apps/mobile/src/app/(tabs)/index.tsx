@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { palette } from '@tadabbur/design-tokens';
 import { useNetworkState } from 'expo-network';
 import { router } from 'expo-router';
 // Per-icon imports keep the bundle small (Metro does not tree-shake barrels).
@@ -20,6 +21,7 @@ import { AyahLoader } from '@/components/AyahLoader';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
+import { Logo } from '@/components/Logo';
 import { Ornament } from '@/components/Ornament';
 import { QuranText } from '@/components/QuranText';
 import { Screen } from '@/components/Screen';
@@ -55,6 +57,7 @@ export default function TodayScreen() {
   return (
     <Screen>
       <View style={styles.header}>
+        <Logo size={52} />
         <View style={{ flex: 1, gap: 2 }}>
           {hijri ? (
             <Txt variant="label" color={c.accentText}>
@@ -87,15 +90,15 @@ export default function TodayScreen() {
       ) : null}
 
       {/* Today's ayah: the heart of the screen. */}
-      <View style={[styles.hero, { backgroundColor: c.primary }]}>
-        <Ornament size={220} color={c.onPrimary} opacity={0.07} style={styles.heroOrnament} />
+      <View style={[styles.hero, { backgroundColor: c.hero }]}>
+        <Ornament size={220} color={c.onHero} opacity={0.07} style={styles.heroOrnament} />
         <View style={styles.heroLabel}>
           <View style={[styles.dot, { backgroundColor: c.brandAccent }]} />
-          <Txt variant="label" color={c.onPrimary} style={styles.caps}>
+          <Txt variant="label" color={c.onHero} style={styles.caps}>
             {t('today.todaysAyah')}
           </Txt>
         </View>
-        {daily.isLoading ? <AyahLoader /> : null}
+        {daily.isLoading ? <AyahLoader color={c.onHero} /> : null}
         {daily.isError ? (
           <View style={{ backgroundColor: c.surface, borderRadius: radii.lg }}>
             <EmptyState
@@ -107,20 +110,20 @@ export default function TodayScreen() {
         ) : null}
         {daily.data ? (
           <>
-            <QuranText style={{ color: c.onPrimary }}>{daily.data.text_uthmani}</QuranText>
+            <QuranText style={{ color: c.onHero }}>{daily.data.text_uthmani}</QuranText>
             {en ? (
-              <Txt color={c.onPrimary} style={{ opacity: 0.92 }}>
+              <Txt color={c.onHero} style={{ opacity: 0.92 }}>
                 {en.text}
               </Txt>
             ) : null}
-            <Txt variant="caption" color={c.onPrimary} style={{ opacity: 0.8 }}>
+            <Txt variant="caption" color={c.onHero} style={{ opacity: 0.8 }}>
               {daily.data.verse_key}
               {en ? ` · ${en.source_name}` : ''}
             </Txt>
             <Button
               testID="today-reflect"
               kind="accent"
-              icon={<BookOpen size={18} color="#1A2420" />}
+              icon={<BookOpen size={18} color={palette.ink} />}
               label={t('today.reflect')}
               onPress={() =>
                 router.push({ pathname: '/card/[key]', params: { key: daily.data.verse_key } })
@@ -222,7 +225,7 @@ function Tile({
         <View style={[styles.iconWrap, { backgroundColor: c.container }]}>{icon}</View>
         {badge ? (
           <View style={[styles.badge, { backgroundColor: c.brandAccent }]}>
-            <Txt variant="caption" color="#1A2420" style={{ fontWeight: '700' }}>
+            <Txt variant="caption" color={palette.ink} style={{ fontWeight: '700' }}>
               {badge}
             </Txt>
           </View>
@@ -237,7 +240,7 @@ function Tile({
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
+  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   avatar: {
     width: 44,
     height: 44,

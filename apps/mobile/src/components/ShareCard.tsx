@@ -2,7 +2,7 @@ import type { Ayah } from '@tadabbur/shared-types';
 import * as Sharing from 'expo-sharing';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Image, Modal, Platform, StyleSheet, View } from 'react-native';
+import { Modal, Platform, StyleSheet, View } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
 
 import { radii, spacing, useTheme } from '@/theme';
@@ -10,12 +10,11 @@ import { radii, spacing, useTheme } from '@/theme';
 import { DOWNLOAD_URL } from '@/lib/links';
 
 import { Button } from './Button';
+import { Logo } from './Logo';
 import { Divider, Ornament } from './Ornament';
 import { QuranText } from './QuranText';
 import { toast } from './Toast';
 import { Txt } from './Txt';
-
-const LOGO = require('../../assets/icon.png') as number;
 
 /**
  * Teach it (§12.5.4): renders an image with the ayah, its translation, the "explain to a child"
@@ -67,20 +66,15 @@ export function ShareCard({ ayah, teachLine }: { ayah: Ayah; teachLine: string |
               collapsable={false}
               style={[styles.card, { backgroundColor: c.surface, borderColor: c.brandAccent }]}
             >
-              <View style={[styles.band, { backgroundColor: c.primary }]}>
-                <Ornament
-                  size={140}
-                  color={c.onPrimary}
-                  opacity={0.1}
-                  style={styles.bandOrnament}
-                />
-                <Image source={LOGO} style={styles.logo} accessibilityIgnoresInvertColors />
-                <Txt variant="bodyStrong" color={c.onPrimary}>
+              <View style={[styles.band, { backgroundColor: c.hero }]}>
+                <Ornament size={140} color={c.onHero} opacity={0.1} style={styles.bandOrnament} />
+                <Logo size={32} on="green" />
+                <Txt variant="bodyStrong" color={c.onHero}>
                   Tadabbur
                 </Txt>
                 <Txt
                   variant="caption"
-                  color={c.onPrimary}
+                  color={c.onHero}
                   style={{ marginLeft: 'auto', opacity: 0.9 }}
                 >
                   Quran {ayah.verse_key}
@@ -140,7 +134,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   bandOrnament: { position: 'absolute', right: -30, top: -50 },
-  logo: { width: 28, height: 28, borderRadius: 6 },
   body: { padding: spacing.xl, gap: spacing.md },
   teach: { borderRadius: radii.md, padding: spacing.md, gap: spacing.xs },
   row: { flexDirection: 'row', gap: spacing.md, alignItems: 'center' },

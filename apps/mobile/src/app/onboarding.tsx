@@ -10,6 +10,7 @@ import { AyahLoader } from '@/components/AyahLoader';
 import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
 import { EmptyState } from '@/components/EmptyState';
+import { Logo } from '@/components/Logo';
 import { QuranText } from '@/components/QuranText';
 import { SampleBanner } from '@/components/SampleBanner';
 import { TadabburCard } from '@/components/TadabburCard';
@@ -146,6 +147,7 @@ function Welcome() {
   const ayah = useAyah('38:29');
   return (
     <View style={{ gap: spacing.lg }}>
+      <Logo size={96} />
       <Txt variant="display">{t('onboarding.welcomeTitle')}</Txt>
       <Txt muted variant="title">
         {t('onboarding.welcomeBody')}

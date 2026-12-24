@@ -306,12 +306,12 @@ function PromptCard() {
     onError: () => toast(t('ask.failed')),
   });
   return (
-    <View style={[styles.prompt, { backgroundColor: c.primary }]}>
-      <Ornament size={160} color={c.onPrimary} opacity={0.08} style={styles.promptOrnament} />
-      <Txt variant="label" color={c.onPrimary} style={styles.caps}>
+    <View style={[styles.prompt, { backgroundColor: c.hero }]}>
+      <Ornament size={160} color={c.onHero} opacity={0.08} style={styles.promptOrnament} />
+      <Txt variant="label" color={c.onHero} style={styles.caps}>
         {t('journal.promptLabel')}
       </Txt>
-      <Txt variant="title" color={c.onPrimary}>
+      <Txt variant="title" color={c.onHero}>
         {t(`journal.prompts.${dayOfYear % PROMPTS}`)}
       </Txt>
       <TextInput

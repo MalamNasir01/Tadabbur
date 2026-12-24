@@ -172,9 +172,7 @@
     "sessions_one": "{{count}} session",
     "sessions_other": "{{count}} sessions",
     "best": "best {{value}}%",
-    "emptyTitle": "Start memorising",
-    "emptyBody": "Pick a surah below. You'll listen, understand it in a minute, then recite with live feedback.",
-    "startPlan": "Start a plan",
+    "emptyBody": "To memorise a page, open it and tap Memorise. It will wait for you here.",
     "fromQuran": "Browse the Quran",
     "listen": "Listen",
     "understand": "Understand",
@@ -226,8 +224,6 @@
     "round": "Round {{round}} of {{total}}",
     "playFrom": "Play from {{key}}",
     "heroBody": "Listen, understand, then recite. A little each day.",
-    "ayahCount_one": "{{count}} ayah",
-    "ayahCount_other": "{{count}} ayahs",
     "stars_one": "{{count}} star",
     "stars_other": "{{count}} stars",
     "cheer": {
@@ -241,9 +237,6 @@
     "removeAsk": "Remove this plan?",
     "remove": "Remove",
     "searchSurah": "Search all 114 surahs",
-    "inSections_one": "{{count}} section",
-    "inSections_other": "{{count}} sections",
-    "section": "Ayahs {{from}}–{{to}}",
     "noSurah": "No surah matches that search."
   },
   "journal": {
@@ -455,11 +448,8 @@
     "offline": "You're offline. Connect to the internet to ask."
   },
   "mushaf": {
-    "shelf": "Mushaf shelf",
-    "shelfBody": "Open any juz and read page by page, just like a printed mushaf. Hide the words to test yourself.",
     "continue": "Continue · page {{page}}",
     "juz": "Juz {{n}}",
-    "juzShort": "JUZ {{n}}",
     "juzHizb": "Juz {{juz}} · Hizb {{hizb}}",
     "page": "Page {{n}}",
     "hide": "Hide",
@@ -468,6 +458,10 @@
     "mistakesOn": "Words you missed in recent recitations are underlined in red.",
     "hiddenWord": "Hidden word. Tap to peek.",
     "recite": "Recite this page",
-    "openSurah": "Open {{name}} in the mushaf"
+    "openSurah": "Open {{name}} in the mushaf",
+    "begin": "Open the mushaf",
+    "juzReading": "Juz {{n}}, where you are reading",
+    "memorise": "Memorise",
+    "planAdded": "Added to your plans: {{range}}"
   }
 }

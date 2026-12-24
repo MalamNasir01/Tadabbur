@@ -57,9 +57,9 @@ function Celebrate({ accuracy }: { accuracy: number }) {
     <View
       accessible
       accessibilityLabel={`${t('hifz.stars', { count: stars })}. ${t(`hifz.cheer.${key}`)}`}
-      style={[styles.cheer, { backgroundColor: c.primary }]}
+      style={[styles.cheer, { backgroundColor: c.hero }]}
     >
-      <Ornament size={180} color={c.onPrimary} opacity={0.08} style={styles.cheerOrnament} />
+      <Ornament size={180} color={c.onHero} opacity={0.08} style={styles.cheerOrnament} />
       <View style={styles.stars}>
         {[0, 1, 2].map((i) => (
           <Star
@@ -72,7 +72,7 @@ function Celebrate({ accuracy }: { accuracy: number }) {
       </View>
       <Txt
         variant={kidMode ? 'headline' : 'title'}
-        color={c.onPrimary}
+        color={c.onHero}
         style={{ textAlign: 'center' }}
       >
         {t(`hifz.cheer.${key}`)}
