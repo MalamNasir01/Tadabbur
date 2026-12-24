@@ -6,6 +6,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { arabicNumber, page as layoutOf, type Segment } from '@/lib/mushaf';
 import { spacing, typography, useTheme } from '@/theme';
 
+import { QuranLine } from './QuranLine';
+
 export type MushafMode = 'read' | 'hide';
 
 interface Props {
@@ -56,9 +58,9 @@ export const MushafPage = memo(function MushafPage({
   const inner = width - pad * 2;
   const headerH = 36;
   const footerH = 28;
-  const lineH = Math.floor((height - headerH - footerH - pad) / LINES);
-  const fontSize = Math.max(14, Math.min(lineH * 0.6, inner / 15));
   const short = layout.l.length < LINES; // pages 1–2: a few centred lines, like the printed mushaf
+  const lineH = Math.floor(((height - headerH - footerH - pad) / LINES) * (short ? 1.5 : 1));
+  const fontSize = Math.max(14, Math.min(lineH * 0.6, inner / (short ? 13 : 15)));
   const wordLines = layout.l.filter((l) => typeof l !== 'string').length;
   // One text size for the whole page (as in print): the widest line decides the scale.
   const pageScale =
@@ -82,26 +84,30 @@ export const MushafPage = memo(function MushafPage({
             return (
               <View
                 key={i}
+                accessible
+                accessibilityRole="header"
+                accessibilityLabel={surahNames.get(s) ?? ''}
                 style={[
                   styles.banner,
                   { height: lineH - 6, borderColor: c.brandAccent, backgroundColor: c.container },
                 ]}
               >
-                <Text
-                  accessibilityRole="header"
-                  style={[styles.bannerText, { color: c.onContainer, fontSize: fontSize * 0.9 }]}
+                <QuranLine
+                  height={lineH - 10}
+                  fontSize={fontSize * 0.85}
+                  style={{ color: c.onContainer }}
                 >
                   {`سُورَةُ ${surahNames.get(s) ?? ''}`}
-                </Text>
+                </QuranLine>
               </View>
             );
           }
           if (line === 'B') {
             return (
               <View key={i} style={[styles.center, { height: lineH }]}>
-                <Text style={[styles.quran, { color: c.text, fontSize, lineHeight: lineH }]}>
+                <QuranLine height={lineH} fontSize={fontSize} style={{ color: c.text }}>
                   {bismillah ?? ''}
-                </Text>
+                </QuranLine>
               </View>
             );
           }
@@ -187,18 +193,18 @@ function MushafLine({
             accessibilityLabel={hidden ? t('mushaf.hiddenWord') : (text ?? '')}
             accessibilityLanguage={hidden ? undefined : 'ar'}
             onPress={() => onWord(key, p)}
-            hitSlop={{ top: 4, bottom: 4 }}
+            style={hidden && [styles.hidden, { backgroundColor: c.container }]}
           >
-            <Text
+            <QuranLine
+              height={height}
+              fontSize={fontSize}
               style={[
-                styles.quran,
-                { fontSize, lineHeight: height, color: wrong ? c.feedback.wrong : c.text },
-                wrong && styles.wrong,
-                hidden && { color: 'transparent', backgroundColor: c.container, borderRadius: 6 },
+                { color: hidden ? 'transparent' : wrong ? c.feedback.wrong : c.text },
+                wrong && !hidden && styles.wrong,
               ]}
             >
               {text ?? ' '}
-            </Text>
+            </QuranLine>
           </Pressable>
         ),
       });
@@ -256,8 +262,13 @@ function EndMarker({ n, size }: { n: number; size: number }) {
       ]}
     >
       <Text
-        maxFontSizeMultiplier={1}
-        style={{ fontFamily: typography.family.quran, fontSize: size * 0.42, color: c.text }}
+        allowFontScaling={false}
+        style={{
+          fontFamily: typography.family.arabicUi,
+          fontSize: size * 0.42,
+          lineHeight: size * 0.8,
+          color: c.text,
+        }}
       >
         {arabicNumber(n)}
       </Text>
@@ -273,24 +284,24 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
   headText: { fontFamily: typography.family.latin, fontSize: 12 },
-  surahName: { fontFamily: typography.family.quran, fontSize: 18, writingDirection: 'rtl' },
+  surahName: { fontFamily: typography.family.arabicUi, fontSize: 18, writingDirection: 'rtl' },
   body: { flex: 1, justifyContent: 'center' },
   bodyShort: { justifyContent: 'center', alignItems: 'center' },
   center: { alignItems: 'center', justifyContent: 'center' },
   banner: {
     marginVertical: 3,
+    alignSelf: 'stretch',
     borderWidth: 1.5,
     borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  bannerText: { fontFamily: typography.family.quran, writingDirection: 'rtl' },
-  quran: { fontFamily: typography.family.quran, writingDirection: 'rtl', textAlign: 'center' },
+  hidden: { borderRadius: 6 },
   wrong: { textDecorationLine: 'underline' },
   lineBox: { alignItems: 'center', justifyContent: 'center', overflow: 'visible' },
   line: { flexDirection: 'row-reverse', alignItems: 'center' },
   item: { flexShrink: 0 },
   marker: { borderWidth: 1.2, alignItems: 'center', justifyContent: 'center', marginHorizontal: 2 },
   footer: { alignItems: 'center', justifyContent: 'center' },
-  pageNo: { fontFamily: typography.family.quran, fontSize: 16 },
+  pageNo: { fontFamily: typography.family.arabicUi, fontSize: 16 },
 });

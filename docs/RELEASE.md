@@ -8,6 +8,7 @@ Filled in during M5. EAS profiles: `development`, `preview` (internal testing), 
 1. `cd apps/mobile && npx eas login`, then `npx eas init`. Links the Expo project; needs your account.
 2. **Development build** (unlocks live Recite on phones, Sentry, remote push): `npx eas build --profile development --platform all`.
 3. **Internal testing:** `npx eas build --profile preview --platform all`. Android gives an APK; iOS needs Apple credentials.
+   - **Download page:** Expo deletes test builds after 14 days, so never link to `expo.dev/artifacts`. Download the APK, then `gh release create android-<build> tadabbur.apk` (the file must be named `tadabbur.apk`). The page links to the newest release and never needs editing. Publish page changes by copying `web/download/` to the `gh-pages` branch.
 4. **Store builds:** `npx eas build --profile production --platform all`, then `npx eas submit --profile production` (needs the ASC app ID, team ID and Play service-account JSON, all kept outside the repo).
 5. **Over-the-air JS fixes:** `npx eas update --channel production --message "…"`.
 

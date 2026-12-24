@@ -21,6 +21,7 @@ WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=8080 HOSTNAME=0.0.0.0
 COPY --from=build /repo/apps/review-admin/.next/standalone ./
 COPY --from=build /repo/apps/review-admin/.next/static ./apps/review-admin/.next/static
+COPY --from=build /repo/apps/review-admin/public ./apps/review-admin/public
 USER node
 EXPOSE 8080
 CMD ["node", "apps/review-admin/server.js"]

@@ -138,8 +138,8 @@ function Listen({ ayahs }: { ayahs: Ayah[] }) {
   const playing = current !== null;
   return (
     <View style={{ gap: spacing.lg }}>
-      <View style={[styles.player, { backgroundColor: c.primary }]}>
-        <Ornament size={180} color={c.onPrimary} opacity={0.08} style={styles.playerOrnament} />
+      <View style={[styles.player, { backgroundColor: c.hero }]}>
+        <Ornament size={180} color={c.onHero} opacity={0.08} style={styles.playerOrnament} />
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={playing ? t('hifz.stop') : t('hifz.play')}
@@ -156,12 +156,12 @@ function Listen({ ayahs }: { ayahs: Ayah[] }) {
           )}
         </Pressable>
         <View style={{ flex: 1, gap: 2 }}>
-          <Txt variant="title" color={c.onPrimary}>
+          <Txt variant="title" color={c.onHero}>
             {playing
               ? t('hifz.nowPlaying', { key: ayahs[current]!.verse_key })
               : t('hifz.listenTitle')}
           </Txt>
-          <Txt variant="caption" color={c.onPrimary} style={{ opacity: 0.85 }}>
+          <Txt variant="caption" color={c.onHero} style={{ opacity: 0.85 }}>
             {playing && repeat > 1
               ? t('hifz.round', { round, total: repeat })
               : t('hifz.reciterCredit', { name: RECITER.name })}

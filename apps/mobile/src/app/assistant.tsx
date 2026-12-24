@@ -231,12 +231,12 @@ function AskChat() {
       >
         {!turns.length ? (
           <View style={{ gap: spacing.md }}>
-            <View style={[styles.welcome, { backgroundColor: c.primary }]}>
-              <Ornament size={160} color={c.onPrimary} opacity={0.08} style={styles.ornament} />
-              <Txt variant="title" color={c.onPrimary}>
+            <View style={[styles.welcome, { backgroundColor: c.hero }]}>
+              <Ornament size={160} color={c.onHero} opacity={0.08} style={styles.ornament} />
+              <Txt variant="title" color={c.onHero}>
                 {t('assistant.welcomeTitle')}
               </Txt>
-              <Txt color={c.onPrimary} style={{ opacity: 0.9 }}>
+              <Txt color={c.onHero} style={{ opacity: 0.9 }}>
                 {t('assistant.welcomeBody')}
               </Txt>
             </View>

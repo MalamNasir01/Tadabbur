@@ -1,5 +1,6 @@
-import { StyleSheet, Text, type TextProps } from 'react-native';
+import { StyleSheet, Text, type TextProps, useWindowDimensions } from 'react-native';
 
+import { quranPadding } from '@/lib/quranBox';
 import { usePrefs } from '@/store/prefs';
 import { typography, useTheme } from '@/theme';
 
@@ -16,6 +17,9 @@ export function QuranText({
   const c = useTheme();
   const pref = usePrefs((s) => s.quranFontSize);
   const fontSize = size ?? pref;
+  const { fontScale } = useWindowDimensions();
+  // Room for the marks above the first line and below the last, which phones would cut off.
+  const pad = quranPadding(fontSize * fontScale, typography.quran.lineHeightRatio);
   return (
     <Text
       accessibilityLanguage="ar"
@@ -26,6 +30,10 @@ export function QuranText({
           color: c.text,
           fontSize,
           lineHeight: Math.round(fontSize * typography.quran.lineHeightRatio),
+          paddingTop: pad.top,
+          paddingBottom: pad.bottom,
+          marginTop: -pad.top,
+          marginBottom: -Math.round(pad.bottom / 2),
         },
         style,
       ]}

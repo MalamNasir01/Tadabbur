@@ -1,3 +1,4 @@
+import { palette } from '@tadabbur/design-tokens';
 import { Platform, Pressable, StyleSheet, View, type ViewProps } from 'react-native';
 
 import { radii, spacing, useTheme } from '@/theme';
@@ -40,13 +41,13 @@ const styles = StyleSheet.create({
     // A soft lift so white cards read as pages on the warm background.
     ...Platform.select({
       ios: {
-        shadowColor: '#3B2F14',
+        shadowColor: palette.ink,
         shadowOpacity: 0.07,
         shadowRadius: 12,
         shadowOffset: { width: 0, height: 4 },
       },
       android: { elevation: 1 },
-      default: { boxShadow: '0 4px 12px rgba(59,47,20,0.07)' },
+      default: { boxShadow: '0 4px 12px rgba(26,36,32,0.08)' },
     }),
   },
 });
