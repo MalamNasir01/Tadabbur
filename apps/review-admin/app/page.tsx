@@ -25,12 +25,39 @@ export default function Home() {
   return <Queue session={session} />;
 }
 
+/** What went wrong with a sign-in email, in words the person can act on. */
+function sendProblem(error: { code?: string; message: string }): string {
+  switch (error.code) {
+    case 'over_email_send_rate_limit': {
+      const wait = /after (\d+) second/.exec(error.message)?.[1];
+      return wait
+        ? `We just emailed you a link. Check your inbox and spam. You can ask for another in ${wait} seconds.`
+        : 'Too many emails were requested. Please try again in an hour.';
+    }
+    case 'otp_disabled': // Supabase's answer when the address has no account
+      return 'No reviewer account for this email. Check the spelling.';
+    default:
+      return 'We could not send the email. Please try again, or tell the Tadabbur team.';
+  }
+}
+
 function SignIn() {
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [sent, setSent] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const google = useGoogleEnabled();
+  const sendLink = async () => {
+    // Existing reviewer accounts only: reviewers are added by the product owner.
+    const { error } = await supabase.auth.signInWithOtp({
+      email: email.trim(),
+      // The email holds a sign-in link back to this site (and a code once custom SMTP
+      // lets us edit the template), so both paths work.
+      options: { shouldCreateUser: false, emailRedirectTo: window.location.origin },
+    });
+    setMsg(error ? sendProblem(error) : null);
+    if (!error) setSent(true);
+  };
   useEffect(() => {
     // Google or an expired email link sends people back with the reason in the address.
     if (/[#?&]error=/.test(window.location.hash + window.location.search)) {
@@ -45,15 +72,7 @@ function SignIn() {
         onSubmit={async (e) => {
           e.preventDefault();
           if (!sent) {
-            // Existing reviewer accounts only: reviewers are added by the product owner.
-            const { error } = await supabase.auth.signInWithOtp({
-              email: email.trim(),
-              // The email holds a sign-in link back to this site (and a code once custom SMTP
-              // lets us edit the template), so both paths work.
-              options: { shouldCreateUser: false, emailRedirectTo: window.location.origin },
-            });
-            setMsg(error ? 'No reviewer account for this email, or sending failed.' : null);
-            if (!error) setSent(true);
+            await sendLink();
           } else {
             const { error } = await supabase.auth.verifyOtp({
               email: email.trim(),
@@ -101,8 +120,8 @@ function SignIn() {
         {sent ? (
           <>
             <p style={{ margin: 0 }}>
-              Check your email and tap <strong>Sign in</strong>. If the email shows a 6-digit code
-              instead, type it here.
+              We sent the email. Open the newest one (check spam too) and tap{' '}
+              <strong>Sign in</strong>. If it shows a 6-digit code instead, type it here.
             </p>
             <label>
               6-digit code (if your email has one)
@@ -119,6 +138,23 @@ function SignIn() {
         ) : null}
         {msg ? <p style={{ color: '#8E1B1B', margin: 0 }}>{msg}</p> : null}
         <Btn>{sent ? 'Sign in with code' : 'Email me a sign-in link'}</Btn>
+        {sent ? (
+          <button
+            type="button"
+            onClick={() => void sendLink()}
+            style={{
+              minHeight: 44,
+              border: 0,
+              background: 'none',
+              color: c.text,
+              textDecoration: 'underline',
+              fontSize: 15,
+              cursor: 'pointer',
+            }}
+          >
+            Send a new link
+          </button>
+        ) : null}
         <p style={{ color: c.textMuted, fontSize: 13, margin: 0 }}>
           Only reviewers added by the Tadabbur team can sign in.
         </p>
