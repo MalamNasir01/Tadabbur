@@ -61,6 +61,7 @@ export default function DeleteAccount() {
                 style={{
                   display: 'block',
                   width: '100%',
+                  boxSizing: 'border-box',
                   padding: 10,
                   marginTop: 4,
                   borderRadius: 8,
@@ -103,6 +104,7 @@ export default function DeleteAccount() {
                 style={{
                   display: 'block',
                   width: '100%',
+                  boxSizing: 'border-box',
                   padding: 10,
                   marginTop: 4,
                   borderRadius: 8,
