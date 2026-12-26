@@ -3,8 +3,8 @@
 import type { Session } from '@supabase/supabase-js';
 import { useCallback, useEffect, useState } from 'react';
 
-import { api, supabase, useSession } from '../lib/client';
-import { Btn, box, c, Shell, Status } from '../lib/ui';
+import { api, supabase, useGoogleEnabled, useSession } from '../lib/client';
+import { Btn, box, c, GoogleBtn, Shell, Status } from '../lib/ui';
 
 interface QueueItem {
   verse_key: string;
@@ -30,6 +30,14 @@ function SignIn() {
   const [code, setCode] = useState('');
   const [sent, setSent] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const google = useGoogleEnabled();
+  useEffect(() => {
+    // Google or an expired email link sends people back with the reason in the address.
+    if (/[#?&]error=/.test(window.location.hash + window.location.search)) {
+      setMsg('That sign-in did not finish. Please try again.');
+      window.history.replaceState(null, '', window.location.pathname);
+    }
+  }, []);
   return (
     <Shell>
       <form
@@ -57,6 +65,25 @@ function SignIn() {
         }}
       >
         <h1 style={{ margin: 0, fontSize: 22 }}>Reviewer sign-in</h1>
+        {google ? (
+          <>
+            <GoogleBtn
+              onClick={async () => {
+                const { error } = await supabase.auth.signInWithOAuth({
+                  provider: 'google',
+                  options: {
+                    redirectTo: window.location.origin,
+                    queryParams: { prompt: 'select_account' }, // many people have two accounts
+                  },
+                });
+                if (error) setMsg('Google sign-in could not start. Please try again.');
+              }}
+            />
+            <p style={{ margin: 0, textAlign: 'center', color: c.textMuted, fontSize: 13 }}>
+              or use your email
+            </p>
+          </>
+        ) : null}
         <label>
           Email
           <input
@@ -103,6 +130,7 @@ function SignIn() {
 const input = {
   display: 'block',
   width: '100%',
+  boxSizing: 'border-box',
   padding: 10,
   marginTop: 4,
   borderRadius: 8,
@@ -178,7 +206,14 @@ function Queue({ session }: { session: Session }) {
           </button>
         ))}
       </div>
-      {error ? <p style={{ color: '#8E1B1B' }}>{error}</p> : null}
+      {error === 'reviewer or editor role required' ? (
+        <p style={{ ...box, borderColor: '#8E1B1B' }}>
+          <strong>{session.user.email}</strong> is not a reviewer account. Sign out, then sign in
+          with the email address you gave the Tadabbur team.
+        </p>
+      ) : error ? (
+        <p style={{ color: '#8E1B1B' }}>{error}</p>
+      ) : null}
       {items && items.length > 0 ? (
         <div
           style={{
